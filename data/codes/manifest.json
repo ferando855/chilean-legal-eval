@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-01T21:04:45.240868+00:00",
+  "total_articles": 4124,
+  "corpus_sha256": "88a94d6afeaae001b76992785cc0bd96c09c3d5a84e2054f3f7233d46653c188",
+  "codes": {
+    "CC": {
+      "id_norma": 172986,
+      "name": "Código Civil (DFL 1, 2000)",
+      "source_url": "https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?i=172986",
+      "bcn_title": "FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO CIVIL; DE LA LEY Nº4.808, SOBRE REGISTRO CIVIL, DE LA LEY Nº17.344, QUE AUTORIZA CAMBIO DE NOMBRES Y APELLIDOS, DE LA LEY Nº 16.618, LEY DE MENORES, DE LA LEY Nº 14.908, SOBRE ABANDONO DE FAMILIA Y PAGO DE PENSIONES ALIMENTICIAS, Y DE LA LEY Nº16.271, DE IMPUESTO A LAS HERENCIAS, ASIGNACIONES Y DONACIONES",
+      "raw_sha256": "e889e724dcca9a8b8872d11cd1365a03403f80e5409d6dfe7b6ebec9014d9042",
+      "raw_bytes": 1934068,
+      "article_count": 2529
+    },
+    "CPC": {
+      "id_norma": 22740,
+      "name": "Código de Procedimiento Civil (Ley 1552)",
+      "source_url": "https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?i=22740",
+      "bcn_title": "CODIGO DE PROCEDIMIENTO CIVIL",
+      "raw_sha256": "0539016cd8b7c67e5a7d1bd00630ce1f488f1c3c4ba990bd59d55107b803fb70",
+      "raw_bytes": 762988,
+      "article_count": 932
+    },
+    "COT": {
+      "id_norma": 25563,
+      "name": "Código Orgánico de Tribunales (Ley 7421)",
+      "source_url": "https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?i=25563",
+      "bcn_title": "CODIGO ORGANICO DE TRIBUNALES",
+      "raw_sha256": "2453a9c4a6329eca27d3f7dcc5ff362c60c375580b4358c38f264948486a9f8e",
+      "raw_bytes": 990569,
+      "article_count": 663
+    }
+  }
+}

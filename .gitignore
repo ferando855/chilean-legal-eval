@@ -1,0 +1,27 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+scripts/run_with_studio_key.sh
+
+# Rebuildable local caches / large binary indices
+data/codes/raw/
+data/codes/codes.sqlite
+data/codes/embeddings.npz
+
+# Ephemeral experiment runs (curated published artifacts live in results/)
+runs/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

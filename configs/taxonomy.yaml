@@ -1,0 +1,94 @@
+version: "1.1"
+description: "Taxonomía procesal civil chilena en 12 clases primarias + subclases finas (definiciones puramente conceptuales, sin cheat-sheet de números de artículos para evitar leakage en Condición A)"
+
+classes:
+  - id: demanda_declarativa
+    name: "Demanda declarativa (ordinaria o sumaria)"
+    description: "Escrito que inicia un juicio declarativo civil (procedimiento ordinario o sumario) solicitando al tribunal declarar un derecho, resolver o anular un contrato, condenar a indemnización de perjuicios, restituir un inmueble o rendir cuenta."
+    subclasses:
+      - ordinaria
+      - sumaria
+
+  - id: demanda_ejecutiva
+    name: "Demanda ejecutiva"
+    description: "Escrito que inicia directamente un procedimiento compulsivo o de apremio fundado en un título ejecutivo perfecto, pidiendo despachar mandamiento de ejecución y embargo o cumplimiento forzado ejecutivo de obligación de dar, hacer o no hacer."
+    subclasses:
+      - obligacion_dar
+      - hacer_no_hacer
+
+  - id: gestion_preparatoria
+    name: "Gestión preparatoria de la vía ejecutiva"
+    description: "Actuación judicial previa destinada exclusivamente a crear, perfeccionar o liquidar un título para habilitar una futura ejecución (como citación a reconocer firma o confesar deuda para vía ejecutiva, notificación judicial de protesto o de títulos a herederos, o avaluación previa de especie)."
+    subclasses:
+      - reconocer_firma_confesar_deuda
+      - notificacion_protesto_o_titulo
+
+  - id: medida_prejudicial_o_precautoria
+    name: "Medida prejudicial o precautoria"
+    description: "Solicitud destinada a preparar la entrada a un juicio declarativo (medida prejudicial preparatoria), asegurar prueba anticipada (medida prejudicial probatoria) o resguardar el resultado económico de la acción antes o durante el juicio (medida precautoria o prejudicial precautoria)."
+    subclasses:
+      - prejudicial_preparatoria
+      - prejudicial_probatoria
+      - precautoria
+
+  - id: contestacion_defensa_fondo
+    name: "Contestación de demanda y defensa de fondo"
+    description: "Escrito del demandado en un juicio declarativo respondiendo el fondo de la demanda, evacuando dúplica o deduciendo excepciones perentorias o anómalas de fondo (como prescripción extintiva, pago, cosa juzgada, transacción o nulidad sustantiva del contrato)."
+    subclasses:
+      - contestacion
+      - excepcion_anomala
+
+  - id: excepcion_dilatoria
+    name: "Excepción dilatoria"
+    description: "Oposición previa a la contestación en un juicio declarativo destinada a corregir vicios del procedimiento o la relación procesal sin entrar al fondo de la acción deducida."
+    subclasses:
+      - incompetencia
+      - ineptitud_libelo
+      - litispendencia
+      - otra_dilatoria
+
+  - id: oposicion_excepciones_ejecutivo
+    name: "Oposición de excepciones en juicio ejecutivo"
+    description: "Escrito del ejecutado oponiéndose formalmente a la ejecución tras el requerimiento de pago mediante las excepciones legales taxativas del procedimiento ejecutivo."
+    subclasses:
+      - falta_requisitos_titulo
+      - prescripcion_ejecutiva
+      - otra_ejecutiva
+
+  - id: incidente_nulidad_procesal
+    name: "Incidente de nulidad procesal"
+    description: "Incidente dentro de un juicio destinado a invalidar actuaciones judiciales o rescindir todo lo obrado por vicio de procedimiento, defecto de emplazamiento o impedimento de fuerza mayor."
+    subclasses:
+      - vicio_procedimiento
+      - falta_emplazamiento
+
+  - id: incidente_termino_anormal
+    name: "Incidente de abandono o desistimiento"
+    description: "Incidente que solicita poner término anticipado o anormal al procedimiento, ya sea por inactividad procesal prolongada de las partes (abandono del procedimiento) o por renuncia formal del actor a su demanda ya notificada (desistimiento)."
+    subclasses:
+      - abandono_procedimiento
+      - desistimiento_demanda
+
+  - id: inhabilidad_o_competencia_organica
+    name: "Implicancia, recusación o competencia orgánica"
+    description: "Escrito que promueve la inhabilidad personal de un magistrado (implicancia o recusación) o invoca reglas orgánicas de distribución, radicación, prevención o fuero entre tribunales."
+    subclasses:
+      - implicancia
+      - recusacion
+      - competencia_organica
+
+  - id: recurso_ordinario
+    name: "Recurso ordinario"
+    description: "Impugnación procesal ordinaria contra resoluciones judiciales (reposición ante el mismo tribunal, apelación para enmienda ante el superior, o recurso de hecho por concesión o denegación indebida de apelación)."
+    subclasses:
+      - reposicion
+      - apelacion
+      - hecho
+
+  - id: recurso_extraordinario
+    name: "Recurso extraordinario"
+    description: "Impugnación de derecho estricto o jurisdicción disciplinaria destinada a invalidar sentencias por vicios formales taxativos (casación en la forma), infracción de ley con influencia sustancial (casación en el fondo) o falta o abuso grave de los jueces (recurso de queja)."
+    subclasses:
+      - casacion_forma
+      - casacion_fondo
+      - queja

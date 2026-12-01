@@ -1,0 +1,67 @@
+[
+  {
+    "model_id": "Qwen3.8-27B-oQ4e-mtp",
+    "plain_ok": true,
+    "schema_ok": true,
+    "schema_warning": null,
+    "schema_valid_json": true,
+    "tools_ok": true,
+    "tools_called": [
+      "get_article"
+    ],
+    "plain_latency_ms": 503.6,
+    "notes": []
+  },
+  {
+    "model_id": "Inkling-2-Mini-oQ6e-mtp",
+    "plain_ok": true,
+    "schema_ok": true,
+    "schema_warning": null,
+    "schema_valid_json": true,
+    "tools_ok": true,
+    "tools_called": [
+      "get_article"
+    ],
+    "plain_latency_ms": 6116.7,
+    "notes": []
+  },
+  {
+    "model_id": "gemma-4-26B-A4B-it-oQ6e-mtp",
+    "plain_ok": true,
+    "schema_ok": true,
+    "schema_warning": null,
+    "schema_valid_json": true,
+    "tools_ok": true,
+    "tools_called": [
+      "get_article"
+    ],
+    "plain_latency_ms": 9138.8,
+    "notes": []
+  },
+  {
+    "model_id": "Qwen3.6-35B-A3B-oQ6e-mtp",
+    "plain_ok": true,
+    "schema_ok": true,
+    "schema_warning": null,
+    "schema_valid_json": true,
+    "tools_ok": true,
+    "tools_called": [
+      "get_article"
+    ],
+    "plain_latency_ms": 147.4,
+    "notes": []
+  },
+  {
+    "model_id": "Qwen3.8-Flash-Next-oQ4e-mtp",
+    "plain_ok": true,
+    "schema_ok": true,
+    "schema_warning": null,
+    "schema_valid_json": true,
+    "tools_ok": true,
+    "tools_called": [
+      "get_article"
+    ],
+    "plain_latency_ms": 25425.9,
+    "notes": []
+  }
+]

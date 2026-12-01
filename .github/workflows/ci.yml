@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run unit tests & dataset/corpus integrity checks
+        run: uv run pytest -v
+
+      - name: Verify dataset builders against official BCN snapshot
+        run: |
+          uv run python scripts/build_gold_dataset.py
+          uv run python scripts/build_hard_normative.py
+
+      - name: Verify offline report regeneration from checked-in results
+        run: |
+          uv run legal-eval report results/hard-v1
+          if [ -f results/test-v1/predictions.jsonl ]; then
+            uv run legal-eval report results/test-v1
+          fi

@@ -1,0 +1,31 @@
+{
+  "run_id": "hard-v1",
+  "base_url": "http://127.0.0.1:8000/v1 (local oMLX v0.8.4, Apple M3 Ultra 512GB)",
+  "dataset_path": "data/dataset/hard_normative.jsonl",
+  "dataset_size": 36,
+  "conditions": [
+    "A_closed",
+    "B1_rag",
+    "B2_tools",
+    "B_oracle"
+  ],
+  "models": [
+    "Qwen3.8-27B-oQ4e-mtp",
+    "Inkling-2-Mini-oQ6e-mtp",
+    "gemma-4-26B-A4B-it-oQ6e-mtp",
+    "Qwen3.6-35B-A3B-oQ6e-mtp",
+    "Qwen3.8-Flash-Next-oQ4e-mtp"
+  ],
+  "has_dense_index": true,
+  "embedding_model": "embeddinggemma-2-oQ4e",
+  "concurrency": 3,
+  "defaults": {
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 512,
+    "tool_max_rounds": 3,
+    "tool_result_max_chars": 2800,
+    "rag_top_k": 5,
+    "rag_max_chars": 7000
+  }
+}
