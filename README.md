@@ -46,6 +46,28 @@ Compares **Closed-book** inference against **Code-augmented** inference over Chi
 
 ---
 
+## Stratified Benchmark (`results/test-v1`: N = 120 Standard vs. Borderline × 5 Models = 1,200 Evaluations)
+
+To test whether injecting statutory codes introduces noise on **standard** courtroom filings (60 standard + 60 contextual borderline), we evaluated all 5 local models on `data/dataset/test.jsonl` comparing `A_closed` vs. `B1_rag` (`Recall@5 = 86.4%`):
+
+![Stratified Test Dashboard](results/test-v1/dashboard.png)
+
+| Model | `A_closed` F1 / Subclase | `B1_rag` F1 / Subclase | Standard Acc (`A → B1`) | Δ Subclase `A→B1` (McNemar) | Schema OK (`B1`) | p50 (`A → B1`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Inkling-2-Mini-oQ6e-mtp` | 100.0% / 91.7% | **100.0% / 98.3%** | 100% → 100% | **+6.7 pp** (`+8/-0`, `p=0.0078 **`) | 100.0% | 17.3s → **10.6s** |
+| `Qwen3.6-35B-A3B-oQ6e-mtp` | 96.6% / 87.5% | **99.2% / 95.8%** | 100% → 100% | **+8.3 pp** (`+10/-0`, `p=0.0019 **`) | 99.2% | 3.1s → 4.4s |
+| `Qwen3.8-27B-oQ4e-mtp` | 100.0% / 93.3% | **100.0% / 96.7%** | 100% → 100% | +3.3 pp (`+6/-2`, `p=0.2891`) | 100.0% | 16.3s → 39.3s |
+| `gemma-4-26B-A4B-it-oQ6e-mtp` | 98.3% / 89.2% | 97.7% / **95.0%** | 100% → 100% | +5.8 pp (`+10/-3`, `p=0.0923`) | 97.5%* | 3.2s → 4.8s |
+| `Qwen3.8-Flash-Next-oQ4e-mtp` | 99.2% / 92.5% | 99.2% / **94.2%** | 100% → 100% | +1.7 pp (`+6/-4`, `p=0.7539`) | 100.0% | 4.7s → 8.2s |
+
+**Highlights from `test-v1`:**
+- **Zero regression on Standard filings (`100% → 100%` across all 5 models):** adding official BCN articles never hurt standard filings while yielding statistically significant Level-2 gains on `Qwen3.6-35B` (`+8.3 pp`, `p = 0.0019 **`) and `Inkling-2-Mini` (`+6.7 pp`, `p = 0.0078 **`).
+- **Unexpected latency win on reasoning models:** `Inkling-2-Mini` actually became **39% faster** with RAG (`17.3s → 10.6s` p50) because having the exact statute in context shortened its internal reasoning trace.
+- **\*Operational failure mode caught:** `gemma-4-26B-A4B`'s 3 Level-1 regressions in `B1_rag` were **not** legal errors—they were empty completions (`ct=0`, `finish_reason=None`) on 3 concurrent long-prefill `CPC:464` prompts, underscoring why production pipelines require schema-check + retry/fallback.
+- **Zero hallucinated citations:** `0.0%` across all `2,577` cited articles in `test-v1`. Full report: [`results/test-v1/report.md`](results/test-v1/report.md).
+
+---
+
 ## Experimental Architecture
 
 ```mermaid
@@ -126,7 +148,8 @@ chilean-legal-eval/
 ├── docs/
 │   └── methodology.md               # Anti-leakage design, BCN parsing, statistical tests
 ├── results/
-│   └── hard-v1/                     # Checked-in predictions, summary, report & dashboard
+│   ├── hard-v1/                     # 720 evals: 4-arm A vs B1_rag vs B2_tools vs B_oracle
+│   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline (A vs B1_rag)
 ├── scripts/                         # Deterministic dataset builders & BCN cross-validators
 ├── src/legal_eval/                  # Core package (ingest, hybrid index, client, tools, runner, metrics, report)
 └── tests/                           # Offline unit tests + dataset/anti-leakage integrity checks

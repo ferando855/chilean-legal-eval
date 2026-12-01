@@ -162,9 +162,41 @@ class OMLXClient:
             payload.update(extra_body)
 
         t0 = time.perf_counter()
+        last_exc: Exception | None = None
+        resp: httpx.Response | None = None
+        for attempt in range(3):
+            try:
+                resp = self._client.post("/chat/completions", json=payload)
+                if resp.status_code in {429, 502, 503, 504} and attempt < 2:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                last_exc = None
+                break
+            except (httpx.ConnectError, httpx.ReadTimeout, httpx.RemoteProtocolError) as exc:
+                last_exc = exc
+                if attempt < 2:
+                    time.sleep(2.0 * (attempt + 1))
+            except Exception as exc:
+                last_exc = exc
+                break
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        if last_exc is not None or resp is None:
+            return ChatResult(
+                content="",
+                tool_calls=[],
+                finish_reason="exception",
+                prompt_tokens=0,
+                completion_tokens=0,
+                total_tokens=0,
+                latency_ms=elapsed_ms,
+                decode_tok_s=None,
+                warning_header=None,
+                raw_status=0,
+                error=f"{type(last_exc).__name__}: {last_exc}" if last_exc else "no_response",
+            )
+
         try:
-            resp = self._client.post("/chat/completions", json=payload)
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
             warning = resp.headers.get("warning") or resp.headers.get("Warning")
             if resp.status_code >= 400:
                 return ChatResult(
@@ -206,7 +238,6 @@ class OMLXClient:
                 raw_status=resp.status_code,
             )
         except Exception as exc:
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
             return ChatResult(
                 content="",
                 tool_calls=[],

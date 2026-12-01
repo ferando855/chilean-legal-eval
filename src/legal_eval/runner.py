@@ -113,6 +113,8 @@ def _load_completed_keys(pred_path: Path) -> set[tuple[str, str, str]]:
                 continue
             try:
                 rec = json.loads(line)
+                if rec.get("api_error"):
+                    continue
                 done.add((rec["model_id"], rec["condition"], rec["example_id"]))
             except Exception:
                 continue

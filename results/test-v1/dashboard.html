@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chilean Legal Eval — oMLX Benchmark Dashboard</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #2a323d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --a: #6e7681;
+    --b1: #58a6ff;
+    --b2: #a371f7;
+    --bo: #3fb950;
+    --hurt: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 24px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .card h2 { font-size: 15px; margin: 0 0 12px; color: var(--text); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .pos { color: var(--bo); font-weight: 600; }
+  .neg { color: var(--hurt); font-weight: 600; }
+  .neu { color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+  <h1>Benchmark Local oMLX — Clasificación de Escritos Judiciales Chilenos</h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Macro-F1 por Modelo y Condición (Closed-book vs. CC/CPC/COT)</h2>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--a)"></i>A_closed (Closed-book)</span>
+        <span><i class="dot" style="background:var(--b1)"></i>B1_rag (Híbrido BM25+Emb)</span>
+        <span><i class="dot" style="background:var(--b2)"></i>B2_tools (Tool-calling)</span>
+        <span><i class="dot" style="background:var(--bo)"></i>B_oracle (Artículos gold)</span>
+      </div>
+      <div id="chart-f1"></div>
+    </div>
+
+    <div class="card">
+      <h2>Precisión en Subclase Fina (Nivel 2) — Distinción normativa exacta (CC/CPC/COT)</h2>
+      <div id="chart-sublabel"></div>
+    </div>
+
+    <div class="card">
+      <h2>Transiciones pareadas A → B (Test exacto de McNemar) y Latencia p50</h2>
+      <div id="table-wrap"></div>
+    </div>
+  </div>
+
+<script>
+const DATA = {"summary": {"models": {"Inkling-2-Mini-oQ6e-mtp": {"A_closed": {"n": 120, "macro_f1": 1.0, "macro_f1_ci95": [1.0, 1.0], "accuracy": 1.0, "sublabel_accuracy": 0.9167, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9333, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9, "macro_f1": 1.0}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 1.0, "medida_prejudicial_o_precautoria": 1.0, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 17329.0, "latency_p95_ms": 41966.8, "decode_tok_s_median": 19.6, "avg_prompt_tokens": 1552.2, "avg_completion_tokens": 314.0, "avg_retrieval_recall": 0.0, "total_cited": 256, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}, "B1_rag": {"n": 120, "macro_f1": 1.0, "macro_f1_ci95": [1.0, 1.0], "accuracy": 1.0, "sublabel_accuracy": 0.9833, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 1.0, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9667, "macro_f1": 1.0}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 1.0, "medida_prejudicial_o_precautoria": 1.0, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 10573.2, "latency_p95_ms": 27201.1, "decode_tok_s_median": 23.9, "avg_prompt_tokens": 2633.0, "avg_completion_tokens": 267.4, "avg_retrieval_recall": 0.8639, "total_cited": 264, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}}, "Qwen3.6-35B-A3B-oQ6e-mtp": {"A_closed": {"n": 120, "macro_f1": 0.9663, "macro_f1_ci95": [0.9245, 0.9927], "accuracy": 0.9667, "sublabel_accuracy": 0.875, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9667, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 0.9333, "sublabel_accuracy": 0.7833, "macro_f1": 0.9306}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 0.9091, "medida_prejudicial_o_precautoria": 0.8889, "contestacion_defensa_fondo": 0.9091, "excepcion_dilatoria": 0.8889, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [{"gold": "medida_prejudicial_o_precautoria", "pred": "gestion_preparatoria", "count": 2}, {"gold": "excepcion_dilatoria", "pred": "contestacion_defensa_fondo", "count": 2}], "valid_json_rate": 1.0, "valid_schema_rate": 0.9917, "grammar_warning_rate": 0.0, "latency_p50_ms": 3146.6, "latency_p95_ms": 3775.5, "decode_tok_s_median": 44.9, "avg_prompt_tokens": 1540.9, "avg_completion_tokens": 140.2, "avg_retrieval_recall": 0.0, "total_cited": 258, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}, "B1_rag": {"n": 120, "macro_f1": 0.9916, "macro_f1_ci95": [0.9702, 1.0], "accuracy": 0.9917, "sublabel_accuracy": 0.9583, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 1.0, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 0.9833, "sublabel_accuracy": 0.9167, "macro_f1": 0.9832}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 0.9524, "medida_prejudicial_o_precautoria": 0.9474, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [{"gold": "medida_prejudicial_o_precautoria", "pred": "gestion_preparatoria", "count": 1}], "valid_json_rate": 1.0, "valid_schema_rate": 0.9917, "grammar_warning_rate": 0.0, "latency_p50_ms": 4357.7, "latency_p95_ms": 6205.4, "decode_tok_s_median": 34.6, "avg_prompt_tokens": 2624.2, "avg_completion_tokens": 148.8, "avg_retrieval_recall": 0.8639, "total_cited": 274, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}}, "Qwen3.8-27B-oQ4e-mtp": {"A_closed": {"n": 120, "macro_f1": 1.0, "macro_f1_ci95": [1.0, 1.0], "accuracy": 1.0, "sublabel_accuracy": 0.9333, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9833, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.8833, "macro_f1": 1.0}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 1.0, "medida_prejudicial_o_precautoria": 1.0, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 16332.7, "latency_p95_ms": 45771.2, "decode_tok_s_median": 8.4, "avg_prompt_tokens": 1540.9, "avg_completion_tokens": 137.8, "avg_retrieval_recall": 0.0, "total_cited": 253, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}, "B1_rag": {"n": 120, "macro_f1": 1.0, "macro_f1_ci95": [1.0, 1.0], "accuracy": 1.0, "sublabel_accuracy": 0.9667, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 1.0, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9333, "macro_f1": 1.0}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 1.0, "medida_prejudicial_o_precautoria": 1.0, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 39328.6, "latency_p95_ms": 97825.4, "decode_tok_s_median": 3.4, "avg_prompt_tokens": 2624.2, "avg_completion_tokens": 142.3, "avg_retrieval_recall": 0.8639, "total_cited": 250, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}}, "Qwen3.8-Flash-Next-oQ4e-mtp": {"A_closed": {"n": 120, "macro_f1": 0.9916, "macro_f1_ci95": [0.9708, 1.0], "accuracy": 0.9917, "sublabel_accuracy": 0.925, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9667, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 0.9833, "sublabel_accuracy": 0.8833, "macro_f1": 0.9832}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 0.9524, "medida_prejudicial_o_precautoria": 0.9474, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [{"gold": "medida_prejudicial_o_precautoria", "pred": "gestion_preparatoria", "count": 1}], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 4688.6, "latency_p95_ms": 5790.5, "decode_tok_s_median": 28.2, "avg_prompt_tokens": 1540.9, "avg_completion_tokens": 133.7, "avg_retrieval_recall": 0.0, "total_cited": 263, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}, "B1_rag": {"n": 120, "macro_f1": 0.9916, "macro_f1_ci95": [0.9699, 1.0], "accuracy": 0.9917, "sublabel_accuracy": 0.9417, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.95, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 0.9833, "sublabel_accuracy": 0.9333, "macro_f1": 0.9832}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 1.0, "medida_prejudicial_o_precautoria": 1.0, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 0.9524, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 0.9474, "recurso_extraordinario": 1.0}, "top_confusions": [{"gold": "recurso_ordinario", "pred": "incidente_nulidad_procesal", "count": 1}], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 8157.8, "latency_p95_ms": 11252.2, "decode_tok_s_median": 16.9, "avg_prompt_tokens": 2624.2, "avg_completion_tokens": 138.3, "avg_retrieval_recall": 0.8639, "total_cited": 266, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}}, "gemma-4-26B-A4B-it-oQ6e-mtp": {"A_closed": {"n": 120, "macro_f1": 0.9833, "macro_f1_ci95": [0.9535, 1.0], "accuracy": 0.9833, "sublabel_accuracy": 0.8917, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.95, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 0.9667, "sublabel_accuracy": 0.8333, "macro_f1": 0.9663}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 0.9524, "medida_prejudicial_o_precautoria": 0.9474, "contestacion_defensa_fondo": 0.9524, "excepcion_dilatoria": 0.9474, "oposicion_excepciones_ejecutivo": 1.0, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [{"gold": "medida_prejudicial_o_precautoria", "pred": "gestion_preparatoria", "count": 1}, {"gold": "excepcion_dilatoria", "pred": "contestacion_defensa_fondo", "count": 1}], "valid_json_rate": 1.0, "valid_schema_rate": 1.0, "grammar_warning_rate": 0.0, "latency_p50_ms": 3225.6, "latency_p95_ms": 4956.2, "decode_tok_s_median": 37.0, "avg_prompt_tokens": 1518.8, "avg_completion_tokens": 117.8, "avg_retrieval_recall": 0.0, "total_cited": 255, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}, "B1_rag": {"n": 120, "macro_f1": 0.9769, "macro_f1_ci95": [0.9431, 0.9956], "accuracy": 0.9667, "sublabel_accuracy": 0.95, "tiers": {"standard": {"n": 60, "accuracy": 1.0, "sublabel_accuracy": 0.9833, "macro_f1": 1.0}, "borderline": {"n": 60, "accuracy": 0.9333, "sublabel_accuracy": 0.9167, "macro_f1": 0.9475}}, "per_class_f1": {"demanda_declarativa": 1.0, "demanda_ejecutiva": 1.0, "gestion_preparatoria": 0.9524, "medida_prejudicial_o_precautoria": 0.9474, "contestacion_defensa_fondo": 1.0, "excepcion_dilatoria": 1.0, "oposicion_excepciones_ejecutivo": 0.8235, "incidente_nulidad_procesal": 1.0, "incidente_termino_anormal": 1.0, "inhabilidad_o_competencia_organica": 1.0, "recurso_ordinario": 1.0, "recurso_extraordinario": 1.0}, "top_confusions": [{"gold": "medida_prejudicial_o_precautoria", "pred": "gestion_preparatoria", "count": 1}], "valid_json_rate": 0.975, "valid_schema_rate": 0.975, "grammar_warning_rate": 0.0, "latency_p50_ms": 4784.1, "latency_p95_ms": 7979.6, "decode_tok_s_median": 24.9, "avg_prompt_tokens": 2505.1, "avg_completion_tokens": 115.7, "avg_retrieval_recall": 0.8639, "total_cited": 241, "citation_hallucination_rate": 0.0, "avg_tool_calls": 0.0, "avg_tool_calls_standard": 0.0, "avg_tool_calls_borderline": 0.0}}}, "paired_comparisons": {"Inkling-2-Mini-oQ6e-mtp": {"A_vs_B1_rag": {"n_paired": 120, "both_right": 120, "both_wrong": 0, "helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "mcnemar_p_value": 1.0, "helped_ids": [], "hurt_ids": [], "both_wrong_ids": [], "sublabel": {"helped": 8, "hurt": 0, "net_gain": 8, "delta_accuracy": 0.0667, "mcnemar_p_value": 0.00781}, "by_tier": {"standard": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}, "borderline": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}}, "helped_examples": [], "hurt_examples": []}}, "Qwen3.6-35B-A3B-oQ6e-mtp": {"A_vs_B1_rag": {"n_paired": 120, "both_right": 116, "both_wrong": 1, "helped": 3, "hurt": 0, "net_gain": 3, "delta_accuracy": 0.025, "mcnemar_p_value": 0.25, "helped_ids": ["C04-B05", "C06-B03", "C06-B06"], "hurt_ids": [], "both_wrong_ids": ["C04-B02"], "sublabel": {"helped": 10, "hurt": 0, "net_gain": 10, "delta_accuracy": 0.0833, "mcnemar_p_value": 0.00195}, "by_tier": {"standard": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}, "borderline": {"helped": 3, "hurt": 0, "net_gain": 3, "delta_accuracy": 0.05, "p_value": 0.25}}, "helped_examples": [{"id": "C04-B05", "tier": "borderline", "gold": "medida_prejudicial_o_precautoria/prejudicial_preparatoria", "a_pred": "gestion_preparatoria/reconocer_firma_confesar_deuda", "b_pred": "medida_prejudicial_o_precautoria/prejudicial_preparatoria", "retrieved": ["CPC:273", "CPC:286", "CC:69", "CPC:282", "CPC:254"]}, {"id": "C06-B03", "tier": "borderline", "gold": "excepcion_dilatoria/otra_dilatoria", "a_pred": "contestacion_defensa_fondo/excepcion_anomala", "b_pred": "excepcion_dilatoria/otra_dilatoria", "retrieved": ["CC:2357", "CPC:303", "CC:2358", "CPC:520", "CPC:234"]}, {"id": "C06-B06", "tier": "borderline", "gold": "excepcion_dilatoria/otra_dilatoria", "a_pred": "contestacion_defensa_fondo/excepcion_anomala", "b_pred": "excepcion_dilatoria/otra_dilatoria", "retrieved": ["CPC:304", "CPC:303", "CPC:305", "CPC:245", "CPC:234"]}], "hurt_examples": []}}, "Qwen3.8-27B-oQ4e-mtp": {"A_vs_B1_rag": {"n_paired": 120, "both_right": 120, "both_wrong": 0, "helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "mcnemar_p_value": 1.0, "helped_ids": [], "hurt_ids": [], "both_wrong_ids": [], "sublabel": {"helped": 6, "hurt": 2, "net_gain": 4, "delta_accuracy": 0.0333, "mcnemar_p_value": 0.28906}, "by_tier": {"standard": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}, "borderline": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}}, "helped_examples": [], "hurt_examples": []}}, "Qwen3.8-Flash-Next-oQ4e-mtp": {"A_vs_B1_rag": {"n_paired": 120, "both_right": 118, "both_wrong": 0, "helped": 1, "hurt": 1, "net_gain": 0, "delta_accuracy": 0.0, "mcnemar_p_value": 1.0, "helped_ids": ["C04-B05"], "hurt_ids": ["C11-B02"], "both_wrong_ids": [], "sublabel": {"helped": 6, "hurt": 4, "net_gain": 2, "delta_accuracy": 0.0167, "mcnemar_p_value": 0.75391}, "by_tier": {"standard": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}, "borderline": {"helped": 1, "hurt": 1, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}}, "helped_examples": [{"id": "C04-B05", "tier": "borderline", "gold": "medida_prejudicial_o_precautoria/prejudicial_preparatoria", "a_pred": "gestion_preparatoria/reconocer_firma_confesar_deuda", "b_pred": "medida_prejudicial_o_precautoria/prejudicial_preparatoria", "retrieved": ["CPC:273", "CPC:286", "CC:69", "CPC:282", "CPC:254"]}], "hurt_examples": [{"id": "C11-B02", "tier": "borderline", "gold": "recurso_ordinario/reposicion", "a_pred": "recurso_ordinario/reposicion", "b_pred": "incidente_nulidad_procesal/vicio_procedimiento", "retrieved": ["CPC:181", "CPC:261", "CPC:806", "CPC:781", "CPC:98"]}]}}, "gemma-4-26B-A4B-it-oQ6e-mtp": {"A_vs_B1_rag": {"n_paired": 120, "both_right": 115, "both_wrong": 1, "helped": 1, "hurt": 3, "net_gain": -2, "delta_accuracy": -0.0167, "mcnemar_p_value": 0.625, "helped_ids": ["C06-B03"], "hurt_ids": ["C07-B03", "C07-B04", "C07-B05"], "both_wrong_ids": ["C04-B02"], "sublabel": {"helped": 10, "hurt": 3, "net_gain": 7, "delta_accuracy": 0.0583, "mcnemar_p_value": 0.09229}, "by_tier": {"standard": {"helped": 0, "hurt": 0, "net_gain": 0, "delta_accuracy": 0.0, "p_value": 1.0}, "borderline": {"helped": 1, "hurt": 3, "net_gain": -2, "delta_accuracy": -0.0333, "p_value": 0.625}}, "helped_examples": [{"id": "C06-B03", "tier": "borderline", "gold": "excepcion_dilatoria/otra_dilatoria", "a_pred": "contestacion_defensa_fondo/excepcion_anomala", "b_pred": "excepcion_dilatoria/otra_dilatoria", "retrieved": ["CC:2357", "CPC:303", "CC:2358", "CPC:520", "CPC:234"]}], "hurt_examples": [{"id": "C07-B03", "tier": "borderline", "gold": "oposicion_excepciones_ejecutivo/otra_ejecutiva", "a_pred": "oposicion_excepciones_ejecutivo/otra_ejecutiva", "b_pred": "None/None", "retrieved": ["CPC:464", "CPC:459", "CC:1684", "CC:1603", "CC:1600"]}, {"id": "C07-B04", "tier": "borderline", "gold": "oposicion_excepciones_ejecutivo/falta_requisitos_titulo", "a_pred": "oposicion_excepciones_ejecutivo/falta_requisitos_titulo", "b_pred": "None/None", "retrieved": ["CPC:464", "CPC:434", "CPC:234", "CPC:467", "CPC:474"]}, {"id": "C07-B05", "tier": "borderline", "gold": "oposicion_excepciones_ejecutivo/otra_ejecutiva", "a_pred": "oposicion_excepciones_ejecutivo/otra_ejecutiva", "b_pred": "None/None", "retrieved": ["CPC:464", "CPC:3", "CPC:438", "CPC:434", "CPC:234"]}]}}}}, "meta": {"run_id": "test-v1", "base_url": "http://127.0.0.1:8000/v1 (local oMLX v0.8.4, Apple M3 Ultra 512GB)", "dataset_path": "data/dataset/test.jsonl", "dataset_size": 120, "conditions": ["A_closed", "B1_rag"], "models": ["Qwen3.8-27B-oQ4e-mtp", "Inkling-2-Mini-oQ6e-mtp", "gemma-4-26B-A4B-it-oQ6e-mtp", "Qwen3.6-35B-A3B-oQ6e-mtp", "Qwen3.8-Flash-Next-oQ4e-mtp"], "has_dense_index": true, "embedding_model": "embeddinggemma-2-oQ4e", "concurrency": 3, "defaults": {"temperature": 0.0, "seed": 42, "max_tokens": 512, "tool_max_rounds": 3, "tool_result_max_chars": 2800, "rag_top_k": 5, "rag_max_chars": 7000}}};
+const summary = DATA.summary;
+const meta = DATA.meta || {};
+const models = Object.keys(summary.models || {});
+const conds = ["A_closed", "B1_rag", "B2_tools", "B_oracle"];
+const colors = { A_closed: "#6e7681", B1_rag: "#58a6ff", B2_tools: "#a371f7", B_oracle: "#3fb950" };
+
+document.getElementById("subtitle").textContent =
+  `Run: ${meta.run_id || "—"} · N=${meta.dataset_size || "—"} · Embeddings: ${meta.embedding_model || "BM25"}`;
+
+function shortModel(id) {
+  return id.replace("-oQ4e-mtp","").replace("-oQ6e-mtp","").replace("-it","");
+}
+
+function renderGroupedBar(containerId, valueFn) {
+  const W = 700, H = 250, padL = 44, padR = 16, padT = 18, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const gCount = Math.max(1, models.length);
+  const groupW = plotW / gCount;
+  const barW = Math.min(24, (groupW - 18) / conds.length);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let p = 0; p <= 100; p += 20) {
+    const y = padT + plotH * (1 - p / 100);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2a323d" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL - 8}" y="${y + 4}" fill="#8b949e" font-size="10.5" text-anchor="end">${p}%</text>`;
+  }
+
+  models.forEach((m, mi) => {
+    const gx = padL + mi * groupW;
+    const active = conds.filter(c => summary.models[m] && summary.models[m][c]);
+    const totalBarsW = active.length * (barW + 3);
+    const startX = gx + (groupW - totalBarsW) / 2;
+    active.forEach((c, ci) => {
+      const v = valueFn(summary.models[m][c]) || 0;
+      const pct = Math.max(0, Math.min(100, v * 100));
+      const bh = plotH * (pct / 100);
+      const bx = startX + ci * (barW + 3);
+      const by = padT + plotH - bh;
+      svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="3" fill="${colors[c]}"/>`;
+      svg += `<text x="${bx + barW/2}" y="${Math.max(padT + 10, by - 4)}" fill="#e6edf3" font-size="9.5" text-anchor="middle">${pct.toFixed(1)}</text>`;
+    });
+    svg += `<text x="${gx + groupW/2}" y="${H - 14}" fill="#c9d1d9" font-size="11" text-anchor="middle">${shortModel(m)}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById(containerId).innerHTML = svg;
+}
+
+renderGroupedBar("chart-f1", m => m.macro_f1);
+renderGroupedBar("chart-sublabel", m => m.sublabel_accuracy);
+
+let rowsHtml = `<table><thead><tr>
+  <th>Modelo</th><th>Condición</th><th>Macro-F1</th><th>Acc Global</th><th>Acc Subclase</th>
+  <th>Frontera</th><th>Helped / Hurt (Sub)</th><th>p (Subclase)</th><th>p50 (ms)</th><th>tok/s</th>
+</tr></thead><tbody>`;
+
+models.forEach(m => {
+  conds.forEach(c => {
+    const d = summary.models[m] && summary.models[m][c];
+    if (!d) return;
+    const comp = (summary.paired_comparisons && summary.paired_comparisons[m] && summary.paired_comparisons[m]["A_vs_" + c]) || null;
+    const subc = (comp && comp.sublabel) ? comp.sublabel : comp;
+    const bdr = (d.tiers && d.tiers.borderline) ? d.tiers.borderline.accuracy : null;
+    let hh = `<span class="neu">baseline</span>`;
+    let pval = "—";
+    if (subc) {
+      const cls = subc.net_gain > 0 ? "pos" : (subc.net_gain < 0 ? "neg" : "neu");
+      hh = `<span class="${cls}">+${subc.helped} / -${subc.hurt} (${subc.net_gain >= 0 ? "+" : ""}${subc.net_gain})</span>`;
+      const p = subc.mcnemar_p_value;
+      pval = p.toFixed(4) + (p < 0.01 ? " **" : (p < 0.05 ? " *" : ""));
+    }
+    rowsHtml += `<tr>
+      <td>${shortModel(m)}</td>
+      <td>${c}</td>
+      <td>${(d.macro_f1*100).toFixed(1)}%</td>
+      <td>${(d.accuracy*100).toFixed(1)}%</td>
+      <td>${(d.sublabel_accuracy*100).toFixed(1)}%</td>
+      <td>${bdr !== null ? (bdr*100).toFixed(1) + "%" : "—"}</td>
+      <td>${hh}</td>
+      <td>${pval}</td>
+      <td>${d.latency_p50_ms != null ? d.latency_p50_ms.toFixed(0) : "—"}</td>
+      <td>${d.decode_tok_s_median != null ? d.decode_tok_s_median.toFixed(1) : "—"}</td>
+    </tr>`;
+  });
+});
+rowsHtml += `</tbody></table>`;
+document.getElementById("table-wrap").innerHTML = rowsHtml;
+</script>
+</body>
+</html>
