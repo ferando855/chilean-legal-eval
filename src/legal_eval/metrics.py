@@ -33,7 +33,7 @@ def bootstrap_macro_f1_ci(
     n_boot: int = 2000,
     seed: int = 42,
 ) -> tuple[float, float, float]:
-    """Return (point_macro_f1, ci_low_95, ci_high_95)."""
+    """Stratified per-class bootstrap 95% CI for Macro-F1 so balanced splits never drop classes."""
     point = float(f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0))
     n = len(y_true)
     if n == 0:
@@ -41,12 +41,29 @@ def bootstrap_macro_f1_ci(
     rng = np.random.default_rng(seed)
     yt = np.array(y_true)
     yp = np.array(y_pred)
+    class_indices = [np.where(yt == lbl)[0] for lbl in labels]
+    class_indices = [arr for arr in class_indices if len(arr) > 0]
     scores = np.empty(n_boot, dtype=np.float64)
     for i in range(n_boot):
-        idx = rng.integers(0, n, size=n)
+        idx = np.concatenate([rng.choice(arr, size=len(arr), replace=True) for arr in class_indices])
         scores[i] = f1_score(yt[idx], yp[idx], labels=labels, average="macro", zero_division=0)
     lo, hi = np.percentile(scores, [2.5, 97.5])
     return round(point, 4), round(float(lo), 4), round(float(hi), 4)
+
+
+def holm_bonferroni(p_values: dict[str, float]) -> dict[str, float]:
+    """Compute Holm-Bonferroni step-down adjusted p-values for a family of tests."""
+    m = len(p_values)
+    if m == 0:
+        return {}
+    ordered = sorted(p_values.items(), key=lambda kv: kv[1])
+    adjusted: dict[str, float] = {}
+    running_max = 0.0
+    for rank, (key, p) in enumerate(ordered):
+        adj = min(1.0, (m - rank) * p)
+        running_max = max(running_max, adj)
+        adjusted[key] = round(running_max, 5)
+    return adjusted
 
 
 def exact_mcnemar(
@@ -68,12 +85,16 @@ def exact_mcnemar(
     for ex_id in shared:
         a = base_records[ex_id]
         b = aug_records[ex_id]
+        gold_l = a.get("gold_label")
+        gold_s = a.get("gold_sublabel")
+        if not gold_l or gold_l != b.get("gold_label") or gold_s != b.get("gold_sublabel"):
+            raise ValueError(f"Missing or divergent gold labels for example_id={ex_id}")
         if include_sublabel:
-            a_ok = (a["pred_label"] == a["gold_label"]) and (a["pred_sublabel"] == a["gold_sublabel"])
-            b_ok = (b["pred_label"] == b["gold_label"]) and (b["pred_sublabel"] == b["gold_sublabel"])
+            a_ok = (a.get("pred_label") == gold_l) and (a.get("pred_sublabel") == gold_s)
+            b_ok = (b.get("pred_label") == gold_l) and (b.get("pred_sublabel") == gold_s)
         else:
-            a_ok = a["pred_label"] == a["gold_label"]
-            b_ok = b["pred_label"] == b["gold_label"]
+            a_ok = a.get("pred_label") == gold_l
+            b_ok = b.get("pred_label") == gold_l
         if a_ok and b_ok:
             both_right += 1
         elif (not a_ok) and b_ok:
@@ -292,5 +313,26 @@ def evaluate_run(
                         for ex_id in comp["hurt_ids"][:6]
                     ]
                     summary["paired_comparisons"][model_id][f"A_vs_{cond}"] = comp
+
+    # Attach Holm-Bonferroni adjusted p-values per condition family across models
+    for cond in ("B1_rag", "B2_tools", "B_oracle"):
+        comp_key = f"A_vs_{cond}"
+        p_l1 = {
+            m: summary["paired_comparisons"][m][comp_key]["mcnemar_p_value"]
+            for m in summary["paired_comparisons"]
+            if comp_key in summary["paired_comparisons"][m]
+        }
+        p_l2 = {
+            m: summary["paired_comparisons"][m][comp_key]["sublabel"]["mcnemar_p_value"]
+            for m in summary["paired_comparisons"]
+            if comp_key in summary["paired_comparisons"][m]
+            and "sublabel" in summary["paired_comparisons"][m][comp_key]
+        }
+        adj_l1 = holm_bonferroni(p_l1)
+        adj_l2 = holm_bonferroni(p_l2)
+        for m, val in adj_l1.items():
+            summary["paired_comparisons"][m][comp_key]["holm_p_value"] = val
+        for m, val in adj_l2.items():
+            summary["paired_comparisons"][m][comp_key]["sublabel"]["holm_p_value"] = val
 
     return summary

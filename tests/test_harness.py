@@ -7,8 +7,9 @@ from pathlib import Path
 
 from legal_eval.bcn_ingest import clean_bcn_html, normalize_article_num
 from legal_eval.index import LegalCodeIndex, extract_citations
-from legal_eval.metrics import bootstrap_macro_f1_ci, exact_mcnemar
+from legal_eval.metrics import bootstrap_macro_f1_ci, exact_mcnemar, holm_bonferroni
 from legal_eval.prompts import load_taxonomy, parse_classification_json
+from legal_eval.tools import LegalToolExecutor
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -34,17 +35,45 @@ def test_normalize_article_num() -> None:
 def test_extract_citations() -> None:
     txt = (
         "Conforme a los artículos 1682 y 1683 del Código Civil, art. 464 N° 7 del CPC, "
-        "arts. 195 y 196 del COT y artículos 152 a 154 del Código de Procedimiento Civil."
+        "artículos 303 N° 4 y 305 del CPC, arts. 195 y 196 del COT y "
+        "artículos 152 a 154 del Código de Procedimiento Civil."
     )
     cits = extract_citations(txt)
     assert ("CC", "1682") in cits
     assert ("CC", "1683") in cits
     assert ("CPC", "464") in cits
+    assert ("CPC", "303") in cits
+    assert ("CPC", "305") in cits
     assert ("COT", "195") in cits
     assert ("COT", "196") in cits
     assert ("CPC", "152") in cits
     assert ("CPC", "153") in cits
     assert ("CPC", "154") in cits
+
+
+def test_bcn_hyphen_and_letter_articles_no_collision() -> None:
+    idx = LegalCodeIndex(ROOT / "data/codes")
+    a1792 = idx.get_article("CC", "1792")
+    a1792_8 = idx.get_article("CC", "1792-8")
+    a225_2 = idx.get_article("CC", "225-2")
+    assert a1792 is not None and a1792_8 is not None and a225_2 is not None
+    assert a1792.text.startswith("Art. 1792.")
+    assert a1792_8.text.startswith("Art. 1792-8.")
+    assert a1792.text != a1792_8.text
+    assert idx.get_article("CC", "1792 foo") is None
+
+
+def test_tool_executor_full_cot196_and_malformed_args() -> None:
+    idx = LegalCodeIndex(ROOT / "data/codes")
+    exe = LegalToolExecutor(idx)
+    res, uids = exe.execute("get_article", {"code": "COT", "article": "196"})
+    assert uids == ["COT:196"]
+    assert "14)" in res and "18)" in res
+
+    err1, u1 = exe.execute("search_code", "[]")
+    assert "Error" in err1 and u1 == []
+    err2, u2 = exe.execute("search_code", '{"query": "abandono", "top_k": "dos"}')
+    assert "Error" in err2 and u2 == []
 
 
 def test_index_lookup_neighbors_and_bm25() -> None:
@@ -104,8 +133,11 @@ def test_exact_mcnemar_and_bootstrap() -> None:
     assert res["hurt"] == 0
     assert res["mcnemar_p_value"] < 0.05
 
-    f1, lo, hi = bootstrap_macro_f1_ci(["a", "b", "a", "b"], ["a", "b", "a", "a"], ["a", "b"], n_boot=300)
-    assert 0.0 <= lo <= f1 <= hi <= 1.0
+    f1, lo, hi = bootstrap_macro_f1_ci(["a", "b", "a", "b"], ["a", "b", "a", "b"], ["a", "b"], n_boot=300)
+    assert f1 == 1.0 and lo == 1.0 and hi == 1.0
+
+    adj = holm_bonferroni({"m1": 0.004, "m2": 0.012, "m3": 0.04, "m4": 0.5})
+    assert adj["m1"] == 0.016 and adj["m2"] == 0.036 and adj["m3"] == 0.08
 
 
 def test_gold_dataset_integrity() -> None:
@@ -113,7 +145,12 @@ def test_gold_dataset_integrity() -> None:
     valid_map = {c["id"]: set(c["subclasses"]) for c in tax["classes"]}
     idx = LegalCodeIndex(ROOT / "data/codes")
 
-    for name, expected_n in [("dev.jsonl", 24), ("test.jsonl", 120), ("hard_normative.jsonl", 36)]:
+    for name, expected_n in [
+        ("dev.jsonl", 24),
+        ("test.jsonl", 120),
+        ("hard_normative.jsonl", 36),
+        ("v2_expanded.jsonl", 72),
+    ]:
         rows = [
             json.loads(line)
             for line in (ROOT / "data/dataset" / name).read_text(encoding="utf-8").splitlines()
@@ -124,7 +161,10 @@ def test_gold_dataset_integrity() -> None:
             assert r["gold_label"] in valid_map
             assert r["gold_sublabel"] in valid_map[r["gold_label"]]
             for uid in r["gold_articles"]:
-                assert idx.get_by_uid(uid) is not None, f"Missing {uid} in {r['id']}"
+                art = idx.get_by_uid(uid)
+                assert art is not None, f"Missing {uid} in {r['id']}"
+                if name == "v2_expanded.jsonl":
+                    assert "derogado" not in art.text.lower()[:40], f"Revoked gold article {uid} in {r['id']}"
 
 
 def test_taxonomy_has_no_article_number_leakage() -> None:

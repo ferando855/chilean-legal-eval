@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01T21:04:45.240868+00:00",
-  "total_articles": 4124,
-  "corpus_sha256": "88a94d6afeaae001b76992785cc0bd96c09c3d5a84e2054f3f7233d46653c188",
+  "generated_at": "2026-12-02T00:19:24.946038+00:00",
+  "total_articles": 4163,
+  "corpus_sha256": "d7210ba7166e2c3b61f1df28283c2f75e2085804bc353d221b8013ed581d79a5",
   "codes": {
     "CC": {
       "id_norma": 172986,
@@ -10,7 +10,7 @@
       "bcn_title": "FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO CIVIL; DE LA LEY Nº4.808, SOBRE REGISTRO CIVIL, DE LA LEY Nº17.344, QUE AUTORIZA CAMBIO DE NOMBRES Y APELLIDOS, DE LA LEY Nº 16.618, LEY DE MENORES, DE LA LEY Nº 14.908, SOBRE ABANDONO DE FAMILIA Y PAGO DE PENSIONES ALIMENTICIAS, Y DE LA LEY Nº16.271, DE IMPUESTO A LAS HERENCIAS, ASIGNACIONES Y DONACIONES",
       "raw_sha256": "e889e724dcca9a8b8872d11cd1365a03403f80e5409d6dfe7b6ebec9014d9042",
       "raw_bytes": 1934068,
-      "article_count": 2529
+      "article_count": 2567
     },
     "CPC": {
       "id_norma": 22740,
@@ -28,7 +28,7 @@
       "bcn_title": "CODIGO ORGANICO DE TRIBUNALES",
       "raw_sha256": "2453a9c4a6329eca27d3f7dcc5ff362c60c375580b4358c38f264948486a9f8e",
       "raw_bytes": 990569,
-      "article_count": 663
+      "article_count": 664
     }
   }
 }

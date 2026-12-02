@@ -39,10 +39,13 @@ BCN_CODES: dict[str, dict[str, Any]] = {
 
 ARTICLE_HEADER_RE = re.compile(
     r"^\s*(?:Art(?:[íi]culo|\.)?)\s+"
-    r"(?P<num>\d+(?:\.\d{3})*|final|[uú]nico)"
+    r"(?P<num>\d+(?:\.\d{3})*(?:-\d+)?|final|[uú]nico)"
     r"(?:\s*[°ºo\.]\s*|\s*)"
-    r"(?P<suffix>(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|decies|"
-    r"[a-z](?=\s*[\.\-:\)])))?"
+    r"(?P<suffix>"
+    r"(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|decies)"
+    r"(?:\s+[a-z](?=\s*[\.\-:\)\s]|$))?|"
+    r"[a-z](?=\s*[\.\-:\)])"
+    r")?"
     r"(?:\s*[\.\-–°º:]+\s*|\s+|$)",
     re.IGNORECASE,
 )
@@ -53,9 +56,9 @@ HIST_NUM_RE = re.compile(r"^\s*\(\d+(?:\s*bis)?\)\s*\.?\s*", re.IGNORECASE)
 
 @dataclass(slots=True)
 class LegalArticle:
-    uid: str  # e.g. "CPC:464"
+    uid: str  # e.g. "CPC:464", "CC:1792-8", "COT:323 bis a"
     code: str  # "CC" | "CPC" | "COT"
-    article_num: str  # normalized, e.g. "464", "79 bis", "final"
+    article_num: str  # normalized, e.g. "464", "79 bis", "1792-8", "323 bis a", "final"
     order_idx: int
     id_parte: int | None
     hierarchy: list[str]
@@ -64,15 +67,13 @@ class LegalArticle:
 
 
 def normalize_article_num(raw_num: str, suffix: str | None = None) -> str:
-    """Normalize article numbers like '1.683', '464°', '79 bis', 'Final'."""
+    """Normalize article numbers like '1.683', '1792-8', '464°', '79 bis', '323 bis A', 'Final'."""
     n = raw_num.strip().lower().replace(".", "")
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode("ascii")
     if suffix:
-        suf = suffix.strip().lower()
+        suf = re.sub(r"\s+", " ", suffix.strip().lower())
         suf = unicodedata.normalize("NFKD", suf).encode("ascii", "ignore").decode("ascii")
-        if suf in {"bis", "ter", "quater", "quinquies", "sexies", "septies", "octies", "nonies", "decies"}:
-            return f"{n} {suf}"
-        if len(suf) == 1 and suf.isalpha():
+        if suf:
             return f"{n} {suf}"
     return n
 
@@ -232,12 +233,25 @@ def parse_norma_json(code: str, payload: dict[str, Any]) -> list[LegalArticle]:
     raw_articles: list[LegalArticle] = []
     _extract_articles_from_nodes(code, id_norma, roots, [], raw_articles)
 
-    # Deduplicate by uid, keeping the longest/most complete version if duplicates exist
+    # Verify no silent collisions across distinct BCN id_parte nodes
     dedup: dict[str, LegalArticle] = {}
+    collisions: list[tuple[str, int | None, int | None]] = []
     for art in raw_articles:
         prev = dedup.get(art.uid)
-        if prev is None or len(art.text) > len(prev.text):
+        if prev is None:
             dedup[art.uid] = art
+        elif prev.id_parte == art.id_parte:
+            if len(art.text) > len(prev.text):
+                dedup[art.uid] = art
+        else:
+            collisions.append((art.uid, prev.id_parte, art.id_parte))
+
+    if collisions:
+        sample = ", ".join(f"{u} ({p1} vs {p2})" for u, p1, p2 in collisions[:8])
+        raise ValueError(
+            f"Article UID collision across distinct BCN id_parte nodes in {code} "
+            f"({len(collisions)} total): {sample}"
+        )
 
     # Preserve original order
     ordered = sorted(dedup.values(), key=lambda a: a.order_idx)

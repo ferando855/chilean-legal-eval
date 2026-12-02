@@ -100,11 +100,23 @@ class LegalToolExecutor:
         self,
         index: LegalCodeIndex,
         embed_fn: Any | None = None,
-        max_result_chars: int = 2800,
+        max_result_chars: int = 6000,
     ) -> None:
         self.index = index
         self.embed_fn = embed_fn
         self.max_result_chars = max_result_chars
+
+    @staticmethod
+    def _parse_bounded_int(val: Any, default: int, lo: int, hi: int) -> int | None:
+        if val is None or val == "":
+            return default
+        if isinstance(val, bool):
+            return None
+        try:
+            parsed = int(val)
+        except (TypeError, ValueError):
+            return None
+        return max(lo, min(hi, parsed))
 
     def execute(self, name: str, raw_arguments: str | dict[str, Any]) -> tuple[str, list[str]]:
         """Execute a tool call safely. Returns (result_text, retrieved_uids)."""
@@ -118,9 +130,14 @@ class LegalToolExecutor:
         else:
             return "Error: formato de argumentos inválido.", []
 
+        if not isinstance(args, dict):
+            return "Error: los argumentos de la herramienta deben ser un objeto JSON.", []
+
         if name == "get_article":
             code = str(args.get("code", "")).strip()
             article = str(args.get("article", "")).strip()
+            if not code or not article:
+                return "Error: parámetros requeridos 'code' y 'article'.", []
             art = self.index.get_article(code, article)
             if art is None:
                 return f"Artículo no encontrado: {code}:{article}.", []
@@ -129,8 +146,11 @@ class LegalToolExecutor:
         if name == "get_neighbor_articles":
             code = str(args.get("code", "")).strip()
             article = str(args.get("article", "")).strip()
-            window = int(args.get("window", 1) or 1)
-            window = max(1, min(2, window))
+            if not code or not article:
+                return "Error: parámetros requeridos 'code' y 'article'.", []
+            window = self._parse_bounded_int(args.get("window"), default=1, lo=1, hi=2)
+            if window is None:
+                return "Error: parámetro 'window' debe ser un entero entre 1 y 2.", []
             arts = self.index.get_neighbors(code, article, window=window)
             if not arts:
                 return f"Artículo base no encontrado: {code}:{article}.", []
@@ -141,8 +161,9 @@ class LegalToolExecutor:
             if not query:
                 return "Error: parámetro 'query' vacío.", []
             code = args.get("code")
-            top_k = int(args.get("top_k", 3) or 3)
-            top_k = max(1, min(5, top_k))
+            top_k = self._parse_bounded_int(args.get("top_k"), default=3, lo=1, hi=5)
+            if top_k is None:
+                return "Error: parámetro 'top_k' debe ser un entero entre 1 y 5.", []
             q_emb: np.ndarray | None = None
             if self.embed_fn is not None and self.index.has_dense_index:
                 try:

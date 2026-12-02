@@ -13,7 +13,7 @@ defaults:
   seed: 42
   max_tokens: 512
   tool_max_rounds: 3
-  tool_result_max_chars: 2800
+  tool_result_max_chars: 6000
   rag_top_k: 5
   rag_max_chars: 7000
 

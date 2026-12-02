@@ -50,7 +50,7 @@ _CODE_PAT = (
 
 _SUBPART_PAT = (
     r"(?:"
-    r"(?:N[°º]?|n[úu]meros?|numeral(?:es)?)\s*\d+[°ºa-z]?(?:\s*(?:,|y|e)\s*(?:N[°º]?\s*)?\d+[°ºa-z]?)*|"
+    r"(?:N[°º]?|n[úu]meros?|numeral(?:es)?)\s*\d+[°ºa-z]?(?:\s*(?:,|y|e)\s*(?:N[°º]|n[úu]meros?|numeral(?:es)?)\s*\d+[°ºa-z]?)*|"
     r"inc(?:iso)?\.?\s*(?:\d+[°º]?|primero|segundo|tercero|cuarto|quinto|final|pen[úu]ltimo)"
     r"(?:\s*(?:,|y|e)\s*(?:\d+[°º]?|primero|segundo|tercero|cuarto|quinto|final))*"
     r")"
@@ -59,13 +59,14 @@ _SUBPART_PAT = (
 # Captures expressions like:
 # - "art. 464 N° 7 del CPC"
 # - "artículo 254 N° 4 y N° 5 del CPC"
+# - "artículos 303 N° 4 y 305 del CPC" -> captures BOTH CPC:303 and CPC:305
 # - "artículos 1458, 1682 inciso final y 1684 del Código Civil"
 # - "artículo 437 del mismo cuerpo legal" (resolved via last seen code)
 CITATION_SPAN_RE = re.compile(
     r"(?:\bart(?:[íi]culos?|\.?s?\.?)\s+|(?:\by\s+))"
-    r"(?P<nums>\d+(?:\.\d{3})*(?:\s*[°º])?(?:\s*(?:bis|ter|qu[aá]ter))?"
+    r"(?P<nums>\d+(?:\.\d{3})*(?:-\d+)?(?:\s*[°º])?(?:\s*(?:bis|ter|qu[aá]ter)(?:\s+[a-z])?)?"
     r"(?:\s*" + _SUBPART_PAT + r")*"
-    r"(?:\s*(?:,|y|e|a|al|-|–)\s*\d+(?:\.\d{3})*(?:\s*[°º])?(?:\s*(?:bis|ter|qu[aá]ter))?"
+    r"(?:\s*(?:,|y|e|a|al|-|–)\s*\d+(?:\.\d{3})*(?:-\d+)?(?:\s*[°º])?(?:\s*(?:bis|ter|qu[aá]ter)(?:\s+[a-z])?)?"
     r"(?:\s*" + _SUBPART_PAT + r")*)*)"
     r"(?:\s*(?:y\s+siguientes|y\s+ss\.?))?"
     r"(?:\s*(?:del|de\s+la|de|en\s+el)?\s*(?P<code>" + _CODE_PAT + r"))",
@@ -75,7 +76,8 @@ CITATION_SPAN_RE = re.compile(
 # Extracts individual article numbers inside a matched `nums` clause while ignoring "N° 7" / "inc. 2" / "inciso final"
 _SUBPART_STRIP_RE = re.compile(_SUBPART_PAT, re.IGNORECASE)
 _SINGLE_ART_RE = re.compile(
-    r"(?P<num>\d+(?:\.\d{3})*)(?:\s*[°º])?(?:\s+(?P<suf>bis|ter|qu[aá]ter))?",
+    r"(?P<num>\d+(?:\.\d{3})*(?:-\d+)?|final|[uú]nico)(?:\s*[°º])?"
+    r"(?:\s+(?P<suf>(?:bis|ter|qu[aá]ter)(?:\s+[a-z]\b)?|(?!(?:y|e|a|o)\b)[a-z]\b))?",
     re.IGNORECASE,
 )
 
@@ -278,13 +280,11 @@ class LegalCodeIndex:
 
     def get_article(self, code: str, article_num: str) -> RetrievedArticle | None:
         norm_code = normalize_code_name(code) or code.strip().upper()
-        # Normalize article num like "464°" or "79 bis"
-        cleaned = article_num.strip().lower().replace("art.", "").replace("artículo", "").strip()
-        m = _SINGLE_ART_RE.match(cleaned)
-        if m:
-            norm_num = normalize_article_num(m.group("num"), m.group("suf"))
-        else:
-            norm_num = normalize_article_num(cleaned)
+        cleaned = re.sub(r"^(?:art(?:[íi]culo|\.)?)\s+", "", article_num.strip(), flags=re.IGNORECASE).strip()
+        m = _SINGLE_ART_RE.fullmatch(cleaned)
+        if not m:
+            return None
+        norm_num = normalize_article_num(m.group("num"), m.group("suf"))
         uid = f"{norm_code}:{norm_num}"
         rec = self._articles_by_uid.get(uid)
         if rec is None:
@@ -362,7 +362,7 @@ class LegalCodeIndex:
                 norm_code = normalize_code_name(code) or code.strip().upper()
                 rows = conn.execute(
                     """
-                    SELECT uid, bm25(articles_fts, 2.0, 1.0) AS rank
+                    SELECT uid, bm25(articles_fts, 0.0, 0.0, 2.0, 1.0) AS rank
                     FROM articles_fts
                     WHERE articles_fts MATCH ? AND code = ?
                     ORDER BY rank
@@ -373,7 +373,7 @@ class LegalCodeIndex:
             else:
                 rows = conn.execute(
                     """
-                    SELECT uid, bm25(articles_fts, 2.0, 1.0) AS rank
+                    SELECT uid, bm25(articles_fts, 0.0, 0.0, 2.0, 1.0) AS rank
                     FROM articles_fts
                     WHERE articles_fts MATCH ?
                     ORDER BY rank
