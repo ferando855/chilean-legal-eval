@@ -418,7 +418,7 @@ def _evaluate_single(
     elif condition == "B2_tools":
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": build_user_prompt(example["text"])},
+            {"role": "user", "content": build_user_prompt(example["text"], tools_enabled=True)},
         ]
         seen_uids: set[str] = set()
         t_start = time.perf_counter()

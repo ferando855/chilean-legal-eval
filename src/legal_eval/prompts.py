@@ -102,12 +102,24 @@ def build_system_prompt(taxonomy: dict[str, Any], condition: str) -> str:
     return base
 
 
-def build_user_prompt(filing_text: str, retrieved_block: str | None = None) -> str:
+def build_user_prompt(
+    filing_text: str,
+    retrieved_block: str | None = None,
+    *,
+    tools_enabled: bool = False,
+) -> str:
     if retrieved_block is not None:
         return (
             f"<normativa_relevante>\n{retrieved_block}\n</normativa_relevante>\n\n"
             f"<escrito_judicial>\n{filing_text.strip()}\n</escrito_judicial>\n\n"
             "Clasifica el escrito judicial devolviendo únicamente el JSON estricto."
+        )
+    if tools_enabled:
+        return (
+            f"<escrito_judicial>\n{filing_text.strip()}\n</escrito_judicial>\n\n"
+            "Consulta los artículos legales pertinentes del CC, CPC o COT usando las herramientas "
+            "disponibles si el escrito cita normas o presenta ambigüedad procesal; luego entrega "
+            "únicamente el JSON estricto de clasificación."
         )
     return (
         f"<escrito_judicial>\n{filing_text.strip()}\n</escrito_judicial>\n\n"

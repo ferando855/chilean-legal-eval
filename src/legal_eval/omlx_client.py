@@ -170,6 +170,16 @@ class OMLXClient:
                 if resp.status_code in {429, 502, 503, 504} and attempt < 2:
                     time.sleep(2.0 * (attempt + 1))
                     continue
+                if resp.status_code == 200 and attempt < 2:
+                    try:
+                        preview_body = resp.json()
+                        preview_choice = (preview_body.get("choices") or [{}])[0]
+                        preview_msg = preview_choice.get("message") or {}
+                        if not (preview_msg.get("content") or "").strip() and not (preview_msg.get("tool_calls") or []):
+                            time.sleep(1.5 * (attempt + 1))
+                            continue
+                    except Exception:
+                        pass
                 last_exc = None
                 break
             except (httpx.ConnectError, httpx.ReadTimeout, httpx.RemoteProtocolError) as exc:

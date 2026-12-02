@@ -35,6 +35,5 @@ jobs:
       - name: Verify offline report regeneration from checked-in results
         run: |
           uv run legal-eval report results/hard-v1
-          if [ -f results/test-v1/predictions.jsonl ]; then
-            uv run legal-eval report results/test-v1
-          fi
+          uv run legal-eval report results/test-v1
+          uv run legal-eval report results/v2-expanded

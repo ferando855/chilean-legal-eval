@@ -10,6 +10,28 @@ Compares **Closed-book** inference against **Code-augmented** inference over Chi
 
 ---
 
+## Flagship Benchmark (`results/v2-expanded`: 72 Cataloged Cases × 5 Models × 4 Conditions = 1,440 Evaluations)
+
+Evaluated with the audited v1.1 harness (`4,163` collision-free BCN articles, fixed 4-column FTS5 weights, `tool_result_max_chars=6000`, non-conflicting `B2_tools` user prompt, empty-completion retry, `--concurrency 2`) across **all 12 classes and all 31 subclasses** (`24 borderline`, `24 adversarial_distractor` with Civil Code distractors, `24 strict_normative`; **0 revoked gold articles**):
+
+![v2-expanded Benchmark Dashboard](results/v2-expanded/dashboard.png)
+
+| Model (Size) | `A_closed` F1 / Sub | `B1_rag` F1 / Sub | `B2_tools` F1 / Sub (Calls) | `B_oracle` F1 / Sub | Δ Sub `A→B1` (`p` / `p_holm`) | Δ Sub `A→B2` (`p` / `p_holm`) | p50 `A → B1 → B2` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Inkling-2-Mini-oQ6e-mtp` (17.5 GB) | 98.6% / 90.3% | **100.0% / 98.6%** | **100.0% / 98.6%** (`1.53`) | 100.0% / 98.6% | +8.3 pp (`0.0312` / `0.0938`) | +8.3 pp (`0.0312` / `0.0938`) | 16.6s → 17.8s → **12.2s** |
+| `Qwen3.8-27B-oQ4e-mtp` (17.1 GB) | 97.2% / 87.5% | 98.6% / **97.2%** | **100.0% / 98.6%** (`3.01`) | 98.6% / 98.6% | +9.7 pp (`0.0156` / `0.0625`) | **+11.1 pp** (`0.0078` / **`0.0391`**) | 7.2s → 14.9s → 23.6s |
+| `Qwen3.8-Flash-Next-oQ4e-mtp` (103.9 GB) | 95.9% / 86.1% | 98.6% / **95.8%** | **100.0% / 98.6%** (`3.12`) | 98.6% / 95.8% | +9.7 pp (`0.0391` / `0.0938`) | **+12.5 pp** (`0.0117` / **`0.0469`**) | 9.0s → 24.3s → 39.0s |
+| `Qwen3.6-35B-A3B-oQ6e-mtp` (29.7 GB) | 90.0% / 73.6% | 98.6% / **91.7%** | **100.0%** / 84.7% (`1.99`) | 97.2% / 91.7% | **+18.1 pp** (`0.0044` / **`0.0221`**) | +11.1 pp (`0.1153` / `0.2306`) | **3.3s → 3.6s → 4.9s** |
+| `gemma-4-26B-A4B-it-oQ6e-mtp` (22.4 GB) | 94.4% / 80.6% | 97.2% / **91.7%** | **98.6%** / 88.9% (`1.21`) | 98.6% / 91.7% | +11.1 pp (`0.0768` / `0.0938`) | +8.3 pp (`0.1796` / `0.2306`) | **3.0s → 4.2s → 5.7s** |
+
+**Headline takeaways from `v2-expanded` (1,440 evals · `100.0%` schema OK · `0` API errors · `100.0%` `B1_rag` Recall@5):**
+- **Every single model gained `+8.3` to `+18.1 pp` on Level-2 subclass accuracy**, and **4 of 5 models reached `100.0%` Level-1 Macro-F1** under `B2_tools` (`gemma-4-26B-A4B` hit `98.6%`).
+- **Adversarial Civil Code distractors (`24` cases) did not derail code-augmented models:** subclass accuracy on `adversarial_distractor` improved across the board (`gemma-4-26B`: `79.2% → 91.7%`; `Qwen3.6-35B`: `83.3% → 91.7%`; `Qwen3.8-27B`: `87.5% → 100.0%`; `Qwen3.8-Flash-Next`: `95.8% → 100.0%`; `Inkling-2-Mini`: `100.0% → 100.0%`).
+- **Prompt alignment unlocked tool calling for Gemma-4 and Qwen3.6:** removing the conflicting *"return only strict JSON"* instruction from the `B2_tools` user prompt raised `gemma-4-26B-A4B` from `0.00` tool calls (`hard-v1`) to `1.21` calls (`98.6%` L1 / `88.9%` Subclase) and `Qwen3.6-35B-A3B` from `0.42` to `1.99` calls (`100.0%` L1).
+- **Speed/quality Pareto:** `B1_rag` still beats `B2_tools` on Level-2 subclass accuracy and latency for fast MoE models (`Qwen3.6-35B`: `91.7%` in `3.6s` vs `84.7%` in `4.9s`; `gemma-4-26B`: `91.7%` in `4.2s` vs `88.9%` in `5.7s`), whereas `B2_tools` matches or edges out `B1_rag` on `Qwen3.8-27B`, `Qwen3.8-Flash-Next`, and `Inkling-2-Mini` (`100.0%` L1 / `98.6%` Subclase). Full report: [`results/v2-expanded/report.md`](results/v2-expanded/report.md) · [`results/v2-expanded/dashboard.html`](results/v2-expanded/dashboard.html).
+
+---
+
 ## Key Empirical Findings (`hard-v1`: 5 Local Models × 4 Conditions = 720 Evaluations)
 
 ![Benchmark Dashboard](results/hard-v1/dashboard.png)
@@ -168,6 +190,7 @@ chilean-legal-eval/
 ├── docs/
 │   └── methodology.md               # Anti-leakage design, BCN parsing, statistical tests
 ├── results/
+│   ├── v2-expanded/                 # 1,440 evals: 72 cataloged cases across 31 subclasses (v1.1 harness)
 │   ├── hard-v1/                     # 720 evals: 4-arm A vs B1_rag vs B2_tools vs B_oracle
 │   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline (A vs B1_rag)
 ├── scripts/                         # Deterministic dataset builders & BCN cross-validators

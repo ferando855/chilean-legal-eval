@@ -156,9 +156,10 @@ def compute_group_metrics(
     acc = float(accuracy_score(y_true, y_pred))
     sub_acc = float(sum(sub_ok) / n)
 
-    # Tier breakdown
+    # Tier breakdown (dynamic so standard/borderline/adversarial_distractor/strict_normative all appear)
     tiers: dict[str, dict[str, Any]] = {}
-    for tier in ("standard", "borderline"):
+    present_tiers = sorted({str(r.get("tier") or "unknown") for r in records})
+    for tier in present_tiers:
         sub = [r for r in records if r["tier"] == tier]
         if sub:
             yt = [r["gold_label"] for r in sub]
@@ -275,18 +276,22 @@ def evaluate_run(
                         "delta_accuracy": sub_comp["delta_accuracy"],
                         "mcnemar_p_value": sub_comp["mcnemar_p_value"],
                     }
-                    # Also split flips by tier
-                    tier_flips: dict[str, dict[str, int]] = {}
-                    for tier in ("standard", "borderline"):
+                    # Also split flips by tier (dynamic)
+                    tier_flips: dict[str, dict[str, Any]] = {}
+                    for tier in sorted({str(v.get("tier") or "unknown") for v in base_by_id.values()}):
                         b_t = {k: v for k, v in base_by_id.items() if v["tier"] == tier}
                         a_t = {k: v for k, v in aug_by_id.items() if v["tier"] == tier}
                         mc_t = exact_mcnemar(b_t, a_t)
+                        mc_ts = exact_mcnemar(b_t, a_t, include_sublabel=True)
                         tier_flips[tier] = {
                             "helped": mc_t["helped"],
                             "hurt": mc_t["hurt"],
                             "net_gain": mc_t["net_gain"],
                             "delta_accuracy": mc_t["delta_accuracy"],
                             "p_value": mc_t["mcnemar_p_value"],
+                            "sublabel_net_gain": mc_ts["net_gain"],
+                            "sublabel_delta_accuracy": mc_ts["delta_accuracy"],
+                            "sublabel_p_value": mc_ts["mcnemar_p_value"],
                         }
                     comp["by_tier"] = tier_flips
                     # Sample qualitative examples for helped & hurt

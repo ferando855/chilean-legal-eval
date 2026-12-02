@@ -38,7 +38,7 @@ models:
     # preflight probe verifies exact reasoning parameter & budget.
     disable_thinking_body:
       reasoning_effort: "low"
-    max_tokens: 1024
+    max_tokens: 1536
     supports_tools: true
 
   - id: "gemma-4-26B-A4B-it-oQ6e-mtp"
@@ -81,5 +81,5 @@ models:
     tier: "optional"
     disable_thinking_body:
       reasoning_effort: "low"
-    max_tokens: 1024
+    max_tokens: 1536
     supports_tools: true
