@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,8 @@ from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeEl
 from legal_eval.index import LegalCodeIndex, RetrievedArticle, format_articles_block
 from legal_eval.omlx_client import OMLXClient
 from legal_eval.prompts import (
+    SPRINT2_FIELDS,
+    MultiPetitionPrediction,
     build_response_format,
     build_system_prompt,
     build_user_prompt,
@@ -65,6 +68,16 @@ class PredictionRecord:
     hallucinated_citations: list[str]
     raw_content_preview: str
     api_error: str | None = None
+    pred_otrosies: list[str] | None = None
+    citation_alerts: list[str] | None = None
+    has_problematic_citations: bool | None = None
+
+    def to_dict(self, *, multi_petition: bool) -> dict[str, Any]:
+        record = asdict(self)
+        if not multi_petition:
+            for key in ("pred_otrosies", "citation_alerts", "has_problematic_citations"):
+                record.pop(key)
+        return record
 
 
 def load_dataset(path: Path) -> list[dict[str, Any]]:
@@ -126,7 +139,7 @@ def run_benchmark(
     run_dir: Path,
     run_id: str,
     models_cfg_path: Path,
-    taxonomy_path: Path,
+    taxonomy_path: Path = Path("configs/taxonomy.yaml"),
     dataset_path: Path,
     codes_dir: Path,
     selected_models: list[str] | None = None,
@@ -134,6 +147,7 @@ def run_benchmark(
     base_url_override: str | None = None,
     limit: int | None = None,
     concurrency: int = 1,
+    citation_audit: bool = True,
 ) -> Path:
     run_dir.mkdir(parents=True, exist_ok=True)
     pred_path = run_dir / "predictions.jsonl"
@@ -141,11 +155,49 @@ def run_benchmark(
     models_cfg = load_models_config(models_cfg_path)
     taxonomy = load_taxonomy(taxonomy_path)
     dataset = load_dataset(dataset_path)
+    sprint2_dataset = any(any(key in row for key in SPRINT2_FIELDS) for row in dataset)
+    multi_petition = "otrosies_vocabulary" in taxonomy
+    if sprint2_dataset and not multi_petition:
+        raise ValueError("Sprint 2 datasets require --taxonomy configs/taxonomy_v2.yaml.")
+
+    index = LegalCodeIndex(codes_dir)
+    s2_meta: dict[str, Any] = {}
+    if multi_petition:
+        taxonomy_classes = {row["id"]: row for row in taxonomy["classes"]}
+        for row in dataset:
+            cls = taxonomy_classes.get(row["gold_label"])
+            if cls is None or row["gold_sublabel"] not in cls["subclasses"]:
+                raise ValueError(f"Dataset label outside the selected taxonomy: {row['id']}")
+        s2_meta = {
+            "taxonomy_version": taxonomy["version"],
+            "taxonomy_labels": list(taxonomy_classes),
+            "taxonomy_sha256": hashlib.sha256(taxonomy_path.read_bytes()).hexdigest(),
+            "dataset_sha256": hashlib.sha256(dataset_path.read_bytes()).hexdigest(),
+            "corpus_sha256": index._corpus_sha256,
+            "deterministic_citation_audit": citation_audit,
+        }
+    meta_path = run_dir / "run_meta.json"
+    if pred_path.is_file() and pred_path.stat().st_size:
+        previous_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
+        if (s2_meta or "taxonomy_sha256" in previous_meta) and (
+            not s2_meta or any(previous_meta.get(key) != value for key, value in s2_meta.items())
+        ):
+            raise ValueError("Sprint 2 run configuration changed. Use a new run ID.")
+
     if limit:
         dataset = dataset[:limit]
 
-    index = LegalCodeIndex(codes_dir)
     response_format = build_response_format(taxonomy)
+    audits: dict[str, Any] = {}
+    if citation_audit:
+        fields = ("start", "end", "article_num", "uid", "subpart", "category")
+        for ex in dataset:
+            if any(key in ex for key in SPRINT2_FIELDS):
+                audit = index.check_citations(ex["text"])
+                audits[ex["id"]] = {
+                    "summary": audit["summary"],
+                    "citations": [{key: cite[key] for key in fields} for cite in audit["citations"]],
+                }
 
     server_cfg = models_cfg["server"]
     defaults = models_cfg["defaults"]
@@ -229,8 +281,9 @@ def run_benchmark(
             "embedding_model": index.embedding_model_name,
             "concurrency": concurrency,
             "defaults": defaults,
+            **s2_meta,
         }
-        (run_dir / "run_meta.json").write_text(
+        meta_path.write_text(
             json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8"
         )
 
@@ -283,8 +336,8 @@ def run_benchmark(
                     sys_prompt = build_system_prompt(taxonomy, cond)
                     write_lock = threading.Lock()
 
-                    def _run_one(ex: dict[str, Any]) -> PredictionRecord:
-                        return _evaluate_single(
+                    def _run_one(ex: dict[str, Any]) -> dict[str, Any]:
+                        record = _evaluate_single(
                             client=client,
                             index=index,
                             tool_executor=tool_executor,
@@ -304,12 +357,23 @@ def run_benchmark(
                             rag_max_chars=int(defaults.get("rag_max_chars", 7000)),
                             tool_max_rounds=int(defaults.get("tool_max_rounds", 3)),
                         )
+                        result = record.to_dict(multi_petition=multi_petition)
+                        if multi_petition:
+                            result["taxonomy_version"] = taxonomy["version"]
+                        if any(key in ex for key in SPRINT2_FIELDS):
+                            result.update({key: ex[key] for key in (
+                                *SPRINT2_FIELDS, "split", "sede", "procedimiento", "pair_id",
+                                "variant", "target_mention", "expected_citations",
+                            ) if key in ex})
+                            if ex["id"] in audits:
+                                result["citation_audit"] = audits[ex["id"]]
+                        return result
 
                     if concurrency <= 1:
                         for ex in cond_items:
                             rec = _run_one(ex)
                             with pred_path.open("a", encoding="utf-8") as f:
-                                f.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+                                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                             completed.add((model_id, cond, ex["id"]))
                             progress.advance(task)
                     else:
@@ -320,7 +384,7 @@ def run_benchmark(
                                 rec = fut.result()
                                 with write_lock:
                                     with pred_path.open("a", encoding="utf-8") as f:
-                                        f.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+                                        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                                     completed.add((model_id, cond, ex["id"]))
                                     progress.advance(task)
 
@@ -418,7 +482,11 @@ def _evaluate_single(
     elif condition == "B2_tools":
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": build_user_prompt(example["text"], tools_enabled=True)},
+            {
+                "role": "user", "content": build_user_prompt(
+                    example["text"], tools_enabled=True, multi_petition="otrosies_vocabulary" in taxonomy,
+                ),
+            },
         ]
         seen_uids: set[str] = set()
         t_start = time.perf_counter()
@@ -522,6 +590,8 @@ def _evaluate_single(
     pred, is_valid_json, is_valid_schema, parse_error = parse_classification_json(
         final_content, taxonomy
     )
+    if "otrosies_vocabulary" in taxonomy and api_error:
+        is_valid_schema = False
     cited = pred.cited_articles if pred else []
     hallucinated = _find_hallucinated_citations(cited, index)
     decode_tok_s = (
@@ -536,7 +606,7 @@ def _evaluate_single(
         model_short=model_short,
         condition=condition,
         example_id=example["id"],
-        tier=example["tier"],
+        tier=example.get("tier", "unknown"),
         gold_label=example["gold_label"],
         gold_sublabel=example["gold_sublabel"],
         gold_articles=list(example.get("gold_articles") or []),
@@ -563,4 +633,7 @@ def _evaluate_single(
         hallucinated_citations=hallucinated,
         raw_content_preview=(final_content or "")[:240],
         api_error=api_error,
+        pred_otrosies=pred.otrosies if isinstance(pred, MultiPetitionPrediction) else None,
+        citation_alerts=pred.citation_alerts if isinstance(pred, MultiPetitionPrediction) else None,
+        has_problematic_citations=pred.has_problematic_citations if isinstance(pred, MultiPetitionPrediction) else None,
     )

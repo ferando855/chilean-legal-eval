@@ -17,6 +17,71 @@ def _pct(val: float | None) -> str:
     return f"{val * 100:.1f}%"
 
 
+def _write_sprint2_sections(
+    lines: list[str], groups: list[tuple[str, str, dict[str, Any]]],
+) -> None:
+    lines += [
+        "## 5. Sprint 2 · Petición principal y otrosíes", "",
+        "| Modelo | Condición | N | Inválidas | Acc. primaria | Acc. subclase | "
+        "N con otrosíes anotados | F1 por escrito | F1 micro | F1 macro | Coincidencia exacta |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for model, cond, m in groups:
+        lines.append(
+            f"| `{model}` | `{cond}` | {m['n']} | {m['invalid_predictions']} | "
+            f"{_pct(m['primary_acc'])} | {_pct(m['subclass_acc'])} | {m.get('otrosies_n', '—')} | "
+            f"{_pct(m.get('otrosies_sample_f1'))} | {_pct(m.get('otrosies_micro_f1'))} | "
+            f"{_pct(m.get('otrosies_macro_f1'))} | {_pct(m.get('otrosies_exact_match'))} |"
+        )
+
+    lines += [
+        "", "### Fuero taxonómico y sede efectiva", "",
+        "| Modelo | Condición | Estrato | N | Inválidas | Acc. primaria | Acc. subclase | Macro-F1 |",
+        "|---|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for model, cond, m in groups:
+        for axis in ("fuero", "sede"):
+            for label, row in m[f"per_{axis}"].items():
+                lines.append(
+                    f"| `{model}` | `{cond}` | {axis} · {label} | {row['n']} | {row['invalid']} | "
+                    f"{_pct(row['primary_acc'])} | {_pct(row['subclass_acc'])} | {_pct(row['macro_f1'])} |"
+                )
+
+    trap_groups = [(m, c, row["citation_traps"]) for m, c, row in groups if "citation_traps" in row]
+    if not trap_groups:
+        return
+    lines += [
+        "", "### Citas de control y trampa", "",
+        "| Modelo | Condición | Pares completos | Misma clase primaria | Ambos aciertos primarios | "
+        "Acc. control | Acc. trampa | Δ trampa − control |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for model, cond, audit in trap_groups:
+        delta = audit["trap_accuracy_delta"]
+        delta_pp = f"{delta * 100:+.1f} pp" if delta is not None else "—"
+        lines.append(
+            f"| `{model}` | `{cond}` | {audit['n_pairs']} | "
+            f"{audit['pairs_primary_stable']} | {audit['pairs_both_primary_correct']} | "
+            f"{_pct(audit['control_accuracy'])} | {_pct(audit['trap_accuracy'])} | {delta_pp} |"
+        )
+    lines += [
+        "",
+        "| Modelo | Condición | Casos | N | Acierto alerta modelo | Categorías exactas modelo | "
+        "Resumen determinista exacto | Menciones deterministas exactas |",
+        "|---|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for model, cond, audit in trap_groups:
+        for label, row in [
+            ("Total", audit), *audit["by_variant"].items(), *audit["by_trap_category"].items(),
+        ]:
+            lines.append(
+                f"| `{model}` | `{cond}` | {label} | {row['n']} | "
+                f"{_pct(row['model_flag_accuracy'])} | {_pct(row['model_alerts_exact_match'])} | "
+                f"{_pct(row['deterministic_summary_exact_match'])} | "
+                f"{_pct(row['deterministic_mentions_exact_match'])} |"
+            )
+
+
 def generate_markdown_report(summary: dict[str, Any], run_meta: dict[str, Any] | None = None) -> str:
     lines: list[str] = []
     lines.append("# Benchmark: Clasificación de Escritos Judiciales Chilenos (oMLX Local)")
@@ -124,16 +189,27 @@ def generate_markdown_report(summary: dict[str, Any], run_meta: dict[str, Any] |
                 f"(de {m.get('total_cited', 0)} citas) · confusiones: {confs}"
             )
     lines.append("")
+    sprint2_groups = [
+        (model, cond, m)
+        for model, conditions in summary["models"].items()
+        for cond, m in conditions.items()
+        if "invalid_predictions" in m
+    ]
+    if sprint2_groups:
+        _write_sprint2_sections(lines, sprint2_groups)
+        lines.append("")
     return "\n".join(lines)
 
 
 def write_run_report(run_dir: Path, taxonomy_path: Path) -> tuple[Path, Path]:
-    taxonomy = load_taxonomy(taxonomy_path)
-    labels = [c["id"] for c in taxonomy["classes"]]
     pred_path = run_dir / "predictions.jsonl"
     meta_path = run_dir / "run_meta.json"
     run_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else None
 
+    labels = (run_meta or {}).get("taxonomy_labels")
+    if labels is None:
+        taxonomy = load_taxonomy(taxonomy_path)
+        labels = [c["id"] for c in taxonomy["classes"]]
     summary = evaluate_run(pred_path, labels)
     summary_path = run_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")

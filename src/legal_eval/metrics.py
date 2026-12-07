@@ -12,6 +12,14 @@ import numpy as np
 from scipy.stats import binomtest
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
+from legal_eval.prompts import CITATION_ALERTS, SPRINT2_FIELDS
+
+
+_SPRINT2_STRATA = {
+    "fuero": {"civil", "laboral", "familia", "procesal_transversal"},
+    "sede": {"civil", "laboral", "familia"},
+}
+
 
 def load_predictions(pred_path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
@@ -90,11 +98,11 @@ def exact_mcnemar(
         if not gold_l or gold_l != b.get("gold_label") or gold_s != b.get("gold_sublabel"):
             raise ValueError(f"Missing or divergent gold labels for example_id={ex_id}")
         if include_sublabel:
-            a_ok = (a.get("pred_label") == gold_l) and (a.get("pred_sublabel") == gold_s)
-            b_ok = (b.get("pred_label") == gold_l) and (b.get("pred_sublabel") == gold_s)
+            a_ok = _subclass_correct(a)
+            b_ok = _subclass_correct(b)
         else:
-            a_ok = a.get("pred_label") == gold_l
-            b_ok = b.get("pred_label") == gold_l
+            a_ok = _scored_primary(a) == gold_l
+            b_ok = _scored_primary(b) == gold_l
         if a_ok and b_ok:
             both_right += 1
         elif (not a_ok) and b_ok:
@@ -136,6 +144,186 @@ def _percentile(values: list[float], p: float) -> float | None:
     return round(float(np.percentile(values, p)), 1)
 
 
+def _is_sprint2(record: dict[str, Any]) -> bool:
+    return any(field in record for field in SPRINT2_FIELDS)
+
+
+def _scored_primary(record: dict[str, Any]) -> str:
+    # Earlier v2 runs serialized pred_otrosies even on civil datasets without Sprint 2 annotations.
+    requires_valid_schema = (
+        record.get("taxonomy_version") == "2.0" or "pred_otrosies" in record or _is_sprint2(record)
+    )
+    if requires_valid_schema and (not record.get("is_valid_schema") or record.get("api_error")):
+        return "__INVALID__"
+    return record.get("pred_label") or "__INVALID__"
+
+
+def _subclass_correct(record: dict[str, Any]) -> bool:
+    return (
+        _scored_primary(record) == record["gold_label"]
+        and record.get("pred_sublabel") == record["gold_sublabel"]
+    )
+
+
+def _f1(tp: int, fp: int, fn: int, *, empty: float = 0.0) -> float:
+    return (2 * tp) / (2 * tp + fp + fn) if tp or fp or fn else empty
+
+
+def _otrosies_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
+    annotated = [r for r in records if r.get("expected_otrosies", r.get("gold_otrosies")) is not None]
+    if not annotated:
+        return {}
+    expected: Counter[str] = Counter()
+    predicted: Counter[str] = Counter()
+    matched: Counter[str] = Counter()
+    sample_scores: list[float] = []
+    exact_matches = 0
+    for r in annotated:
+        gold = set(r.get("expected_otrosies", r.get("gold_otrosies")))
+        expected.update(gold)
+        if _scored_primary(r) == "__INVALID__" or r.get("pred_otrosies") is None:
+            sample_scores.append(0.0)
+            continue
+        pred = set(r["pred_otrosies"])
+        common = gold & pred
+        predicted.update(pred)
+        matched.update(common)
+        sample_scores.append(_f1(len(common), len(pred - gold), len(gold - pred), empty=1.0))
+        exact_matches += gold == pred
+
+    f1_by_label = {
+        label: _f1(matched[label], predicted[label] - matched[label], expected[label] - matched[label])
+        for label in sorted(expected.keys() | predicted.keys())
+    }
+    tp, g, p = sum(matched.values()), sum(expected.values()), sum(predicted.values())
+    sample_f1 = round(sum(sample_scores) / len(annotated), 4)
+    return {
+        "otrosies_n": len(annotated),
+        "otrosies_f1": sample_f1,
+        "otrosies_sample_f1": sample_f1,
+        "otrosies_micro_f1": round(_f1(tp, p - tp, g - tp), 4),
+        "otrosies_macro_f1": round(float(np.mean(list(f1_by_label.values()))), 4) if f1_by_label else None,
+        "otrosies_exact_match": round(exact_matches / len(annotated), 4),
+        "otrosies_support": {
+            label: {"n": expected[label], "f1": round(f1, 4)} for label, f1 in f1_by_label.items()
+        },
+    }
+
+
+def _stratum_metrics(records: list[dict[str, Any]], key: str) -> dict[str, Any]:
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in records:
+        if r.get(key):
+            groups[r[key]].append(r)
+    breakdown = {}
+    for group in sorted(_SPRINT2_STRATA[key] | groups.keys()):
+        members = groups.get(group)
+        if not members:
+            breakdown[group] = {
+                "n": 0, "invalid": 0, "support": {}, "status": "not_evaluated",
+                "primary_acc": None, "subclass_acc": None, "macro_f1": None,
+            }
+            continue
+        support = Counter(r["gold_label"] for r in members)
+        # Taxonomic fueros share the global confusion counts, including incoming errors.
+        population = records if key == "fuero" else members
+        macro = f1_score(
+            [r["gold_label"] for r in population],
+            [_scored_primary(r) for r in population],
+            labels=sorted(support), average="macro", zero_division=0,
+        )
+        breakdown[group] = {
+            "n": len(members),
+            "invalid": sum(_scored_primary(r) == "__INVALID__" for r in members),
+            "support": dict(sorted(support.items())),
+            "primary_acc": round(sum(_scored_primary(r) == r["gold_label"] for r in members) / len(members), 4),
+            "subclass_acc": round(sum(_subclass_correct(r) for r in members) / len(members), 4),
+            "macro_f1": round(float(macro), 4),
+        }
+    return breakdown
+
+
+def _citation_scores(records: list[dict[str, Any]]) -> dict[str, Any]:
+    flag_matches = alert_matches = flag_n = alert_n = 0
+    summary_matches = mention_matches = audit_n = mention_n = 0
+    for r in records:
+        gold = r["expected_citation_audit"]
+        gold_alerts = {category for category in CITATION_ALERTS if gold.get(category, 0)}
+        if _scored_primary(r) != "__INVALID__":
+            flag = r.get("has_problematic_citations")
+            if type(flag) is bool:
+                flag_n += 1
+                flag_matches += flag == bool(gold_alerts)
+            alerts = r.get("citation_alerts")
+            if alerts is not None:
+                alert_n += 1
+                alert_matches += set(alerts) == gold_alerts
+        audit = r.get("citation_audit")
+        if audit is not None:
+            audit_n += 1
+            summary_matches += audit["summary"] == gold
+            if r.get("expected_citations") is not None:
+                mention_n += 1
+                mention_matches += (
+                    audit["citations"] == r["expected_citations"]
+                )
+
+    n = len(records)
+    return {
+        "n": n,
+        "model_flag_n": flag_n,
+        "model_flag_accuracy": round(flag_matches / n, 4) if n else None,
+        "model_alerts_n": alert_n,
+        "model_alerts_exact_match": round(alert_matches / n, 4) if n else None,
+        "deterministic_audit_n": audit_n,
+        "deterministic_summary_exact_match": round(summary_matches / audit_n, 4) if audit_n else None,
+        "deterministic_mention_n": mention_n,
+        "deterministic_mentions_exact_match": round(mention_matches / mention_n, 4) if mention_n else None,
+    }
+
+
+def _paired_citations(records: list[dict[str, Any]]) -> dict[str, Any]:
+    pairs: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    by_variant: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    by_trap: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in records:
+        variant = r.get("variant")
+        if variant in {"control", "trap"} and r.get("pair_id"):
+            pairs[r["pair_id"]][variant] = r
+        if r.get("expected_citation_audit") is None:
+            continue
+        if variant:
+            by_variant[variant].append(r)
+        if variant == "trap" and r.get("target_mention") is not None and r.get("expected_citations"):
+            category = r["expected_citations"][r["target_mention"]]["category"]
+            by_trap[category].append(r)
+
+    complete = [p for p in pairs.values() if {"control", "trap"} <= p.keys()]
+    stable = both_correct = control_correct = trap_correct = 0
+    for pair in complete:
+        control, trap = pair["control"], pair["trap"]
+        a, b = _scored_primary(control), _scored_primary(trap)
+        control_ok, trap_ok = a == control["gold_label"], b == trap["gold_label"]
+        stable += a == b and a != "__INVALID__"
+        both_correct += control_ok and trap_ok
+        control_correct += control_ok
+        trap_correct += trap_ok
+
+    scores = _citation_scores([r for r in records if r.get("expected_citation_audit") is not None])
+    n_pairs = len(complete)
+    return {
+        **scores,
+        "n_pairs": n_pairs,
+        "pairs_primary_stable": stable,
+        "pairs_both_primary_correct": both_correct,
+        "control_accuracy": round(control_correct / n_pairs, 4) if n_pairs else None,
+        "trap_accuracy": round(trap_correct / n_pairs, 4) if n_pairs else None,
+        "trap_accuracy_delta": round((trap_correct - control_correct) / n_pairs, 4) if n_pairs else None,
+        "by_variant": {k: _citation_scores(v) for k, v in sorted(by_variant.items())},
+        "by_trap_category": {k: _citation_scores(v) for k, v in sorted(by_trap.items())},
+    }
+
+
 def compute_group_metrics(
     records: list[dict[str, Any]],
     all_labels: list[str],
@@ -146,11 +334,12 @@ def compute_group_metrics(
         return {"n": 0}
 
     y_true = [r["gold_label"] for r in records]
-    y_pred = [r["pred_label"] or "__INVALID__" for r in records]
-    sub_ok = [
-        (r["pred_label"] == r["gold_label"]) and (r["pred_sublabel"] == r["gold_sublabel"])
-        for r in records
-    ]
+    y_pred = [_scored_primary(r) for r in records]
+    sub_ok = [_subclass_correct(r) for r in records]
+    sprint2 = any(_is_sprint2(r) for r in records)
+    if sprint2:
+        # Keep all supported classes, even when reporting a partial run.
+        all_labels = sorted(set(y_true))
 
     macro_f1, ci_lo, ci_hi = bootstrap_macro_f1_ci(y_true, y_pred, all_labels, n_boot=n_boot)
     acc = float(accuracy_score(y_true, y_pred))
@@ -160,13 +349,12 @@ def compute_group_metrics(
     tiers: dict[str, dict[str, Any]] = {}
     present_tiers = sorted({str(r.get("tier") or "unknown") for r in records})
     for tier in present_tiers:
-        sub = [r for r in records if r["tier"] == tier]
+        sub = [r for r in records if r.get("tier", "unknown") == tier]
         if sub:
             yt = [r["gold_label"] for r in sub]
-            yp = [r["pred_label"] or "__INVALID__" for r in sub]
+            yp = [_scored_primary(r) for r in sub]
             t_sub_ok = sum(
-                (r["pred_label"] == r["gold_label"]) and (r["pred_sublabel"] == r["gold_sublabel"])
-                for r in sub
+                _subclass_correct(r) for r in sub
             )
             tiers[tier] = {
                 "n": len(sub),
@@ -182,11 +370,11 @@ def compute_group_metrics(
     per_class_f1 = {lbl: round(float(val), 4) for lbl, val in zip(all_labels, per_class_vals)}
 
     # Confusion matrix (top confusions)
-    cm = confusion_matrix(y_true, y_pred, labels=all_labels)
+    cm = confusion_matrix(y_true, y_pred, labels=all_labels) if len(all_labels) > 1 else None
     top_confusions: list[dict[str, Any]] = []
     for i, gold_lbl in enumerate(all_labels):
         for j, pred_lbl in enumerate(all_labels):
-            if i != j and cm[i, j] > 0:
+            if cm is not None and i != j and cm[i, j] > 0:
                 top_confusions.append(
                     {"gold": gold_lbl, "pred": pred_lbl, "count": int(cm[i, j])}
                 )
@@ -215,10 +403,10 @@ def compute_group_metrics(
 
     # Tool stats
     tool_counts = [int(r.get("tool_calls_count") or 0) for r in records]
-    tool_std = [int(r.get("tool_calls_count") or 0) for r in records if r["tier"] == "standard"]
-    tool_bdr = [int(r.get("tool_calls_count") or 0) for r in records if r["tier"] == "borderline"]
+    tool_std = [int(r.get("tool_calls_count") or 0) for r in records if r.get("tier", "unknown") == "standard"]
+    tool_bdr = [int(r.get("tool_calls_count") or 0) for r in records if r.get("tier", "unknown") == "borderline"]
 
-    return {
+    result = {
         "n": n,
         "macro_f1": macro_f1,
         "macro_f1_ci95": [ci_lo, ci_hi],
@@ -233,8 +421,8 @@ def compute_group_metrics(
         "latency_p50_ms": _percentile(latencies, 50),
         "latency_p95_ms": _percentile(latencies, 95),
         "decode_tok_s_median": _percentile(tok_s_vals, 50),
-        "avg_prompt_tokens": round(float(np.mean([r["prompt_tokens"] for r in records])), 1),
-        "avg_completion_tokens": round(float(np.mean([r["completion_tokens"] for r in records])), 1),
+        "avg_prompt_tokens": round(float(np.mean([r.get("prompt_tokens", 0) for r in records])), 1),
+        "avg_completion_tokens": round(float(np.mean([r.get("completion_tokens", 0) for r in records])), 1),
         "avg_retrieval_recall": avg_retrieval_recall,
         "total_cited": total_cited,
         "citation_hallucination_rate": citation_halluc_rate,
@@ -242,6 +430,20 @@ def compute_group_metrics(
         "avg_tool_calls_standard": round(float(np.mean(tool_std)), 2) if tool_std else 0.0,
         "avg_tool_calls_borderline": round(float(np.mean(tool_bdr)), 2) if tool_bdr else 0.0,
     }
+
+    if sprint2:
+        result.update(
+            primary_acc=result["accuracy"],
+            subclass_acc=result["sublabel_accuracy"],
+            invalid_predictions=y_pred.count("__INVALID__"),
+            class_support=dict(sorted(Counter(y_true).items())),
+            per_fuero=_stratum_metrics(records, "fuero"),
+            per_sede=_stratum_metrics(records, "sede"),
+            **_otrosies_metrics(records),
+        )
+        if any("expected_citation_audit" in r or "pair_id" in r for r in records):
+            result["citation_traps"] = _paired_citations(records)
+    return result
 
 
 def evaluate_run(

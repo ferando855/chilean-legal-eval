@@ -8,6 +8,7 @@ import os
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 from rich.console import Console
@@ -126,6 +127,7 @@ def cmd_run(args: argparse.Namespace) -> None:
         base_url_override=args.base_url or os.environ.get("OMLX_BASE_URL"),
         limit=args.limit,
         concurrency=args.concurrency,
+        citation_audit=args.citation_audit,
     )
     summary_path, md_path = write_run_report(run_dir, Path(args.taxonomy))
     console.print(f"[green]Run complete.[/green]\n  Predictions: {pred_path}\n  Summary: {summary_path}\n  Report: {md_path}")
@@ -135,6 +137,135 @@ def cmd_report(args: argparse.Namespace) -> None:
     run_dir = Path(args.run_dir)
     summary_path, md_path = write_run_report(run_dir, Path(args.taxonomy))
     console.print(f"[green]Report generated:[/green] {md_path} ({summary_path})")
+
+
+def cmd_deadline_list(args: argparse.Namespace) -> None:
+    from legal_eval.deadlines import list_deadlines
+
+    rows = list_deadlines(fuero=args.fuero, code=args.code)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return
+    table = Table(title="Plazos procesales")
+    table.add_column("ID", no_wrap=True, min_width=max((len(row["id"]) for row in rows), default=2))
+    table.add_column("Fuero")
+    table.add_column("Fundamento")
+    table.add_column("Plazo")
+    for row in rows:
+        table.add_row(row["id"], row["fuero"], row["uid"], row["name"])
+    console.print(table)
+
+
+def cmd_deadline_calc(args: argparse.Namespace) -> None:
+    from legal_eval.deadlines import DeadlineContext, calculate_deadline
+
+    context = DeadlineContext(
+        ordinary_case_confirmed=not args.unconfirmed,
+        outside_jurisdiction=args.outside_jurisdiction,
+        multiple_parties=args.multiple_parties,
+        procedural_suspension=args.procedural_suspension,
+        court_includes_holidays=args.court_includes_holidays,
+        administrative_claim=args.administrative_claim,
+        prescription_interrupted=args.prescription_interrupted,
+        prescription_suspended=args.prescription_suspended,
+        special_case=args.special_case,
+    )
+    try:
+        index = LegalCodeIndex(args.codes_dir)
+    except (FileNotFoundError, ValueError):
+        raise SystemExit("No se pudo verificar el corpus local de plazos.") from None
+    result = calculate_deadline(args.deadline_id, args.start, index=index, context=context)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        deadline = result["end_date"] or "fecha pendiente"
+        print(f"{args.deadline_id} | {deadline} | {result['status']}")
+        for warning in result["warnings"]:
+            print(warning)
+    if result["status"] == "invalid_input":
+        raise SystemExit(2)
+
+
+def cmd_analyze_pdf(args: argparse.Namespace) -> None:
+    from legal_eval.ocr_pipeline import PDFLimits, analyze_pdf
+
+    if args.out:
+        if args.out.resolve() == args.pdf_path.resolve() or (
+            args.out.exists() and args.pdf_path.exists() and args.out.samefile(args.pdf_path)
+        ):
+            raise SystemExit("La salida JSON debe ser distinta del PDF de entrada.")
+    try:
+        result = analyze_pdf(
+            args.pdf_path, codes_dir=args.codes_dir, classify=args.classify, model=args.model,
+            force_ocr=args.force_ocr, ocr_model=args.ocr_model, base_url=args.base_url,
+            follow_references=args.cross_references,
+            limits=PDFLimits(
+                max_bytes=args.max_bytes, max_pages=args.max_pages, max_pixels_per_page=args.max_pixels_per_page,
+                min_chars_per_page=args.min_chars_per_page, timeout_seconds=args.timeout_seconds,
+            ),
+        )
+    except (FileNotFoundError, ValueError):
+        raise SystemExit("Revisa los parámetros de análisis y el corpus local.") from None
+    payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    if args.out:
+        temporary = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=args.out.parent, prefix=".legal-eval-", delete=False,
+            ) as stream:
+                temporary = Path(stream.name)
+                stream.write(payload)
+            temporary.replace(args.out)
+        except OSError:
+            raise SystemExit("No se pudo escribir la salida JSON.") from None
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+    else:
+        print(payload, end="")
+
+
+def _add_sprint2_commands(sub: argparse._SubParsersAction) -> None:
+    from legal_eval.ocr_pipeline import DEFAULT_OCR_MODEL, LOCAL_BASE_URL, PDFLimits
+
+    p_deadline = sub.add_parser("deadline", help="List or calculate Chilean procedural deadlines")
+    deadline_sub = p_deadline.add_subparsers(dest="deadline_cmd", required=True)
+    p_list = deadline_sub.add_parser("list", help="List verified deadlines")
+    p_list.add_argument("--fuero")
+    p_list.add_argument("--code")
+    p_list.add_argument("--json", action="store_true")
+    p_list.set_defaults(func=cmd_deadline_list)
+
+    p_calc = deadline_sub.add_parser("calc", help="Calculate from an effective trigger date")
+    p_calc.add_argument("deadline_id")
+    p_calc.add_argument("--start", required=True, help="Effective trigger date in YYYY-MM-DD")
+    p_calc.add_argument("--codes-dir", type=Path, default=Path("data/codes"))
+    p_calc.add_argument("--json", action="store_true")
+    for option in (
+        "unconfirmed", "outside-jurisdiction", "multiple-parties", "procedural-suspension",
+        "court-includes-holidays", "administrative-claim", "prescription-interrupted",
+        "prescription-suspended", "special-case",
+    ):
+        p_calc.add_argument(f"--{option}", action="store_true")
+    p_calc.set_defaults(func=cmd_deadline_calc)
+
+    limits = PDFLimits()
+    p_pdf = sub.add_parser("analyze-pdf", help="Extract text and audit citations from a local PDF")
+    p_pdf.add_argument("pdf_path", type=Path)
+    p_pdf.add_argument("--codes-dir", type=Path, default=Path("data/codes"))
+    p_pdf.add_argument("--force-ocr", action="store_true")
+    p_pdf.add_argument("--ocr-model", default=DEFAULT_OCR_MODEL)
+    p_pdf.add_argument("--base-url", default=LOCAL_BASE_URL)
+    p_pdf.add_argument("--classify", action="store_true")
+    p_pdf.add_argument("--model")
+    p_pdf.add_argument("--out", type=Path)
+    p_pdf.add_argument("--cross-references", action=argparse.BooleanOptionalAction, default=True)
+    p_pdf.add_argument("--max-bytes", type=int, default=limits.max_bytes)
+    p_pdf.add_argument("--max-pages", type=int, default=limits.max_pages)
+    p_pdf.add_argument("--max-pixels-per-page", type=int, default=limits.max_pixels_per_page)
+    p_pdf.add_argument("--min-chars-per-page", type=int, default=limits.min_chars_per_page)
+    p_pdf.add_argument("--timeout-seconds", type=float, default=limits.timeout_seconds)
+    p_pdf.set_defaults(func=cmd_analyze_pdf)
 
 
 def main() -> None:
@@ -148,7 +279,7 @@ def main() -> None:
     p_ing.add_argument("--force", action="store_true")
     p_ing.set_defaults(func=cmd_ingest)
 
-    p_emb = sub.add_parser("build-embeddings", help="Build dense embeddings via oMLX")
+    p_emb = sub.add_parser("build-embeddings", aliases=["index"], help="Build dense embeddings via oMLX")
     p_emb.add_argument("--codes-dir", default="data/codes")
     p_emb.add_argument("--models-config", default="configs/models.yaml")
     p_emb.add_argument("--base-url", default=None)
@@ -175,6 +306,7 @@ def main() -> None:
     p_run.add_argument("--conditions", nargs="*", default=None)
     p_run.add_argument("--limit", type=int, default=None)
     p_run.add_argument("--concurrency", type=int, default=1)
+    p_run.add_argument("--citation-audit", action=argparse.BooleanOptionalAction, default=True)
     p_run.set_defaults(func=cmd_run)
 
     p_rep = sub.add_parser("report", help="Recompute metrics and Markdown report for a run")
@@ -182,7 +314,10 @@ def main() -> None:
     p_rep.add_argument("--taxonomy", default="configs/taxonomy.yaml")
     p_rep.set_defaults(func=cmd_report)
 
+    _add_sprint2_commands(sub)
     args = parser.parse_args()
+    if args.cmd == "analyze-pdf" and args.classify and not args.model:
+        parser.error("analyze-pdf --classify requires --model")
     args.func(args)
 
 

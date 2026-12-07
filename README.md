@@ -13,7 +13,49 @@ The published benchmarks compare **Closed-book** and **Code-augmented** inferenc
 - **Official BCN corpus.** Ten statutes and **7,102 articles** (6,334 `vigente`, 738 `derogado`, 30 `parcialmente_derogado`). The zero-PII corpus is stored as [compressed JSON Lines](data/codes/corpus_articles.jsonl.gz). Loading requires an exact SHA-256 and article count match against [the manifest](data/codes/manifest.json).
 - **Cross-reference graph.** SQLite's `article_refs` contains **2,882 directed edges** with **32 of 32 canonical pairs** verified. Search can follow one outgoing hop from the cited article or division.
 - **Deterministic citation verification.** `check_citations` reports `valid_vigente`, `derogado`, `parcialmente_derogado`, `not_found`, or `ambiguous_code`. It disambiguates historical Libro IV citations, identifies repealed incisos, and treats transitory provisions outside the indexed scope as `not_found`.
-- **Local MCP server.** `chilean-legal-mcp` exposes six tools over stdio or localhost Streamable HTTP. Install the extra with `uv sync --extra mcp`. [Setup and tool reference](docs/mcp-server.md)
+- **Local MCP server.** `chilean-legal-mcp` exposes eight tools over stdio or localhost Streamable HTTP. Install the extra with `uv sync --extra mcp`. [Setup and tool reference](docs/mcp-server.md)
+
+---
+
+## Sprint 2 multi-fuero evaluation and local PDF analysis
+
+Taxonomy v2.0 defines 16 principal classes, 41 subclasses, and nine types of *otrosíes*. It adds urban lease monitorio, labor, family, and electronic appearance filings. Closed-book prompts use conceptual definitions. The frozen runs below use taxonomy v1.1. [Taxonomy v2.0](configs/taxonomy_v2.yaml) · [Taxonomy v1.1](configs/taxonomy.yaml)
+
+The sealed Sprint 2 split contains 64 synthetic filings across eight balanced classes. Each of the 32 pairs differs in one citation. Evaluation tracks principal and subclass accuracy, set agreement for *otrosíes*, and citation-trap outcomes. Reports show macro-F1 by taxonomic fuero and effective court jurisdiction, plus citation scores for model alerts and the deterministic verifier. [Sealed split](data/dataset/sprint2_multifuero.jsonl) · [Adjudication and scoring rules](docs/sprint2-legal-spec.md)
+
+```bash
+uv run legal-eval run --run-id sprint2-multifuero \
+  --taxonomy configs/taxonomy_v2.yaml \
+  --dataset data/dataset/sprint2_multifuero.jsonl
+```
+
+### Procedural deadlines
+
+The offline engine computes 18 BCN-verified terms. It supports calendar days, Monday-to-Saturday business days, months, and years. The national calendar covers 2024–2030. Confirm the effective trigger and check applicable extraordinary and territorial holidays. The eight-tool MCP server includes `list_deadlines` and `calculate_deadline`. [Catalog](configs/deadlines_catalog.yaml) · [MCP setup](docs/mcp-server.md)
+
+```bash
+uv run legal-eval deadline list --fuero civil --code CPC
+uv run legal-eval deadline calc cpc_contestacion_ordinario --start 2026-03-30 --json
+```
+
+The example returns 2026-04-22 under the ordinary nationwide calendar, with omitted dates and legal sources in the JSON.
+
+### Local PDF citation audit
+
+```bash
+# Native PDF and deterministic audit
+uv run legal-eval analyze-pdf escrito.pdf --out analisis.json
+
+# Request OCR for all pages and classify using a model ID available on the local server
+uv run legal-eval analyze-pdf escrito.pdf --force-ocr --ocr-model GLM-OCR \
+  --classify --model local-model --base-url http://127.0.0.1:8000/v1 --out analisis.json
+```
+
+Native extraction uses the bundled Python dependency `pypdf`. Empty or short pages and pages with too many replacement characters use OCR. OCR requires Poppler's `pdftoppm` or both `pypdfium2` and Pillow, plus an OpenAI-compatible server with the configured OCR model. OCR and optional classification use only HTTP or HTTPS loopback endpoints at `127.0.0.1`, `localhost`, or `::1`. Page images and transcriptions stay on the host. [GLM-OCR model documentation](https://huggingface.co/zai-org/GLM-OCR#prompt-limited)
+
+The JSON contains the transcription, page offsets, citation audit, optional outgoing cross-references, and candidate deadlines with their trigger events. Supply a verified trigger separately to `deadline calc` to compute a date. When classification is requested, `audit_result` contains the schema-defined audit record with page methods and citation offsets. Processing failures return a typed review issue and a null classification. The full JSON includes the transcript, so store that file with the same access controls as the source PDF.
+
+Defaults are 25 MiB, 50 pages, 4 million pixels per rendered page, and 120 seconds. The OCR threshold is 20 alphanumeric characters or more than 2% Unicode replacement characters per page. See `analyze-pdf --help` for limit and cross-reference options. The output records the extractor and renderer versions, model IDs, and verified corpus hash.
 
 ---
 
@@ -127,8 +169,8 @@ An independent legal and code audit (conducted after publishing `v1`) verified f
 flowchart LR
     BCN["BCN / LeyChile API<br/>10 statutes"] --> Ingest["bcn_ingest.py<br/>7,102 articles"]
     Ingest --> Index["index.py<br/>Citation lookup, SQLite FTS5 BM25, local embeddings (RRF), cross-references"]
-    Index --> MCP["chilean-legal-mcp<br/>6 local tools"]
-    Dataset["Zero-PII Gold Datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72)"] --> Runner["runner.py (Resumable)"]
+    Index --> MCP["chilean-legal-mcp<br/>8 local tools"]
+    Dataset["Zero-PII Gold Datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72) · sprint2_multifuero (64)"] --> Runner["runner.py (Resumable)"]
     Index -->|"B1_rag / B_oracle"| Runner
     Index -->|"B2_tools (3 bounded tools)"| Runner
     Runner --> OMLX["Local OpenAI-Compatible Server<br/>(oMLX / vLLM / Ollama)"]
@@ -146,6 +188,9 @@ See [`docs/methodology.md`](docs/methodology.md) for full methodology, BCN HTML 
 ## Quickstart
 
 ### 1. Offline Verification (No GPU or Server Required)
+
+CI runs 198 tests, verifies all four dataset builders, and regenerates the three frozen evaluation reports from stored predictions.
+
 ```bash
 uv sync --locked --extra dev --extra mcp
 uv run pytest -v
@@ -185,9 +230,11 @@ uv run legal-eval run \
 ```text
 chilean-legal-eval/
 ├── configs/
+│   ├── deadlines_catalog.yaml       # Verified deadlines and holiday rules
 │   ├── models.yaml                  # Model matrix, reasoning policy, budgets
 │   ├── statutes_catalog.yaml        # Coverage, statute metadata, and canonical references
-│   └── taxonomy.yaml                # 12 conceptual classes + 31 subclasses (zero article-to-class cheat sheet)
+│   ├── taxonomy.yaml                # Frozen v1.1 civil taxonomy
+│   └── taxonomy_v2.yaml             # 16 primary classes, 41 subclasses, nine otrosíes
 ├── data/
 │   ├── codes/
 │   │   ├── corpus_articles.jsonl.gz # Compressed snapshot of 7,102 official BCN articles
@@ -196,18 +243,20 @@ chilean-legal-eval/
 │       ├── dev.jsonl                # 24 calibration cases (12 standard / 12 borderline)
 │       ├── test.jsonl               # 120 stratified cases (60 standard / 60 borderline)
 │       ├── hard_normative.jsonl     # 36 strict-statutory challenge cases
-│       └── v2_expanded.jsonl        # 72 cataloged cases (24 borderline / 24 adversarial / 24 strict)
+│       ├── v2_expanded.jsonl        # 72 cataloged cases (24 borderline / 24 adversarial / 24 strict)
+│       └── sprint2_multifuero.jsonl  # 64 synthetic filings in 32 citation pairs
 ├── docs/
 │   ├── mcp-server.md                # Local MCP setup and tool reference
 │   ├── methodology.md              # Anti-leakage design, BCN parsing, statistical tests
-│   └── sprint1-legal-spec.md        # Scope and legal acceptance cases
+│   ├── sprint1-legal-spec.md        # Corpus and legal acceptance cases
+│   └── sprint2-legal-spec.md        # Multi-petition, deadline, and PDF audit contract
 ├── results/
 │   ├── v2-expanded/                 # 1,440 evals: 72 cataloged cases across 31 subclasses (v1.1 harness)
 │   ├── hard-v1/                     # 720 evals: 4-arm A vs B1_rag vs B2_tools vs B_oracle
 │   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline (A vs B1_rag)
 ├── scripts/                         # Deterministic dataset builders & BCN cross-validators
-├── src/legal_eval/                  # Core package (ingest, hybrid index, graph, MCP, evaluation and reports)
-└── tests/                           # Corpus, dataset, benchmark harness and MCP integration checks
+├── src/legal_eval/                  # Corpus, deadline engine, PDF pipeline, MCP, evaluation and reports
+└── tests/                           # Corpus, benchmarks, deadlines, MCP, and local PDF pipeline
 ```
 
 ## License

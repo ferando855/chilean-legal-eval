@@ -1,0 +1,385 @@
+version: "1.0"
+corpus_sha256: "647e0b0101ba5d957cb4293fa4998ecd15856161b7badb4f2624a860affa7f97"
+# La suspensión de días feriados opera al contar. La prórroga sería un traslado
+# adicional después de contar. Ninguna de estas entradas dispone ese traslado.
+deadlines:
+  - id: cpc_contestacion_ordinario
+    name: Contestación en juicio ordinario
+    fuero: civil
+    code: CPC
+    article_num: '258'
+    uid: CPC:258
+    subpart: null
+    unit: days
+    quantity: 18
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación válida al demandado en el territorio jurisdiccional del tribunal de la demanda.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Caso base de un demandado y hasta diez demandantes. Otro territorio o el extranjero requieren tabla (CPC:259). Para pluralidad
+      rige CPC:260. La comuna por sí sola no modifica el plazo.
+    verified_excerpt: será de dieciocho días si el demandado es notificado en el territorio jurisdiccional del tribunal
+
+  - id: cpc_replica_duplica
+    name: Réplica o dúplica en juicio ordinario
+    fuero: civil
+    code: CPC
+    article_num: '311'
+    uid: CPC:311
+    subpart: null
+    unit: days
+    quantity: 6
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación del traslado de la contestación al actor o de la réplica al demandado.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Cada traslado abre su propio plazo. Usar la notificación pertinente conforme a CPC:65.
+    verified_excerpt: De la contestación se comunicará traslado al actor por el término de seis días, y de la réplica al demandado por
+      igual término.
+
+  - id: cpc_oposicion_ejecutivo
+    name: Oposición a la ejecución en el territorio del tribunal
+    fuero: civil
+    code: CPC
+    article_num: '459'
+    uid: CPC:459
+    subpart: null
+    unit: days
+    quantity: 8
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Requerimiento de pago en el territorio jurisdiccional del tribunal en que se interpuso la demanda.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: El hito es el requerimiento (CPC:462). Para requerimientos en otro territorio o en el extranjero, revisar CPC:460 y CPC:461.
+    verified_excerpt: tendrá el término de ocho días útiles para oponerse a la ejecución.
+
+  - id: cpc_reposicion_ordinaria
+    name: Reposición ordinaria de auto o decreto
+    fuero: civil
+    code: CPC
+    article_num: '181'
+    uid: CPC:181
+    subpart: inciso segundo
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación del auto o decreto a quien pide su reposición.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Aplicar al supuesto ordinario sin nuevos antecedentes. El inciso primero regula una facultad distinta.
+    verified_excerpt: su reposición, dentro de cinco días fatales después de notificado.
+
+  - id: cpc_apelacion_sentencia_definitiva
+    name: Apelación de sentencia definitiva
+    fuero: civil
+    code: CPC
+    article_num: '189'
+    uid: CPC:189
+    subpart: inciso segundo
+    unit: days
+    quantity: 10
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de la sentencia definitiva a la parte que apela.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Primera instancia, resolución apelable (CPC:187), régimen general. Excluir el supuesto especial del inciso final de CPC:189.
+    verified_excerpt: Este plazo se aumentará a diez días tratándose de sentencias definitivas.
+
+  - id: cpc_apelacion_interlocutoria
+    name: Apelación ordinaria de interlocutoria apelable
+    fuero: civil
+    code: CPC
+    article_num: '189'
+    uid: CPC:189
+    subpart: inciso primero
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de la interlocutoria de primera instancia a la parte que apela.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Verificar apelabilidad según CPC:187 y ausencia de plazo especial.
+    verified_excerpt: La apelación deberá interponerse en el término fatal de cinco días
+
+  - id: cpc_casacion_forma_fondo
+    name: Casación en el régimen general
+    fuero: civil
+    code: CPC
+    article_num: '770'
+    uid: CPC:770
+    subpart: inciso primero
+    unit: days
+    quantity: 15
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de la sentencia recurrida.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Excluir mínima cuantía (CPC:791) y casación formal contra sentencia de primera instancia. Esta última sigue el plazo de apelación.
+      Si se deducen forma y fondo contra la misma resolución, deben presentarse juntos.
+    verified_excerpt: dentro de los quince días siguientes a la fecha de notificación de la sentencia contra la cual se recurre
+
+  - id: cpc_abandono_procedimiento
+    name: Período de inactividad para el abandono ordinario
+    fuero: civil
+    code: CPC
+    article_num: '152'
+    uid: CPC:152
+    subpart: null
+    unit: months
+    quantity: 6
+    day_type: calendario_meses
+    direction: forward
+    trigger_event: Fecha de la última resolución recaída en gestión útil para dar curso progresivo a los autos.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Requiere cese de todas las partes. Se calcula el último día del período completo (CC:49). Una gestión útil posterior exige
+      revisar el hito. Excluir los supuestos especiales de apremio de CPC:153.
+    verified_excerpt: han cesado en su prosecución durante seis meses
+
+  - id: cc_prescripcion_ejecutiva
+    name: Prescripción general de la acción ejecutiva
+    fuero: civil
+    code: CC
+    article_num: '2515'
+    uid: CC:2515
+    subpart: inciso primero
+    unit: years
+    quantity: 3
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Fecha en que la obligación se hizo exigible (CC:2514).
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Supone plazo general sin suspensión ni interrupción. Revisar CC:2518 y CC:2520. La conversión en ordinaria está prevista
+      en el inciso segundo.
+    verified_excerpt: en general de tres años para las acciones ejecutivas
+
+  - id: cc_prescripcion_ordinaria
+    name: Prescripción general de la acción ordinaria
+    fuero: civil
+    code: CC
+    article_num: '2515'
+    uid: CC:2515
+    subpart: inciso primero
+    unit: years
+    quantity: 5
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Fecha en que la obligación se hizo exigible (CC:2514).
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Supone plazo general sin suspensión ni interrupción. Revisar CC:2518 y CC:2520. Para la conversión de una ejecutiva usar
+      el inciso segundo sin reiniciar cinco años.
+    verified_excerpt: en general de tres años para las acciones ejecutivas y de cinco para las ordinarias.
+
+  - id: ley_18101_oposicion_monitorio
+    name: Pago u oposición al requerimiento monitorio de rentas
+    fuero: civil
+    code: LEY_18101
+    article_num: 18-c
+    uid: LEY_18101:18-c
+    subpart: inciso primero
+    unit: days
+    quantity: 10
+    day_type: corridos
+    direction: forward
+    trigger_event: Notificación de la demanda y de la resolución que requiere el pago al deudor único.
+    counting_basis_uid: CC:50
+    prorrogable_si_vence_inhabil: false
+    caveats: LEY_18101:18-d sitúa el primer requerimiento en la notificación. El segundo no reinicia el plazo. LEY_18101:18-e vincula
+      pago y plazo de oposición. LEY_18101:18-f regula la oposición escrita y el plazo común si hay varios deudores.
+    verified_excerpt: en el plazo de diez días corridos, cumpla con su obligación
+
+  - id: ley_18101_restitucion_plazo_fijo
+    name: Restitución judicial en arriendo a plazo fijo de hasta un año
+    fuero: civil
+    code: LEY_18101
+    article_num: '4'
+    uid: LEY_18101:4
+    subpart: inciso primero
+    unit: months
+    quantity: 2
+    day_type: calendario_meses
+    direction: forward
+    trigger_event: Notificación de la demanda de restitución presentada por el arrendador.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: El arrendatario puede restituir antes. Distinguir del desahucio de contratos mes a mes o indefinidos de LEY_18101:3.
+    verified_excerpt: el arrendatario tendrá derecho a un plazo de dos meses, contado desde la notificación de la demanda.
+
+  - id: ctrab_caducidad_despido
+    name: Acción por despido injustificado, indebido o improcedente
+    fuero: laboral
+    code: C_TRAB
+    article_num: '168'
+    uid: C_TRAB:168
+    subpart: inciso primero
+    unit: days
+    quantity: 60
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Separación del trabajador.
+    counting_basis_uid: CC:50
+    prorrogable_si_vence_inhabil: false
+    caveats: Días hábiles por texto expreso. El reclamo oportuno ante la Inspección del Trabajo suspende el plazo hasta concluir el trámite.
+      El límite absoluto es de noventa días hábiles desde la separación (inciso final). Sólo se calcula aquí el caso sin reclamo.
+    verified_excerpt: dentro del plazo de sesenta días hábiles, contado desde la separación
+
+  - id: ctrab_recurso_nulidad
+    name: Recurso de nulidad laboral
+    fuero: laboral
+    code: C_TRAB
+    article_num: '479'
+    uid: C_TRAB:479
+    subpart: inciso primero
+    unit: days
+    quantity: 10
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de la resolución impugnada a la parte recurrente.
+    counting_basis_uid: C_TRAB:435
+    prorrogable_si_vence_inhabil: false
+    caveats: Presentación escrita ante el tribunal que dictó la resolución. Rige el inciso final de C_TRAB:435 para los términos de días
+      del título.
+    verified_excerpt: dentro del plazo de diez días contados desde la notificación respectiva a la parte que lo entabla.
+
+  - id: ctrab_reclamacion_monitorio
+    name: Reclamación contra la resolución monitoria laboral
+    fuero: laboral
+    code: C_TRAB
+    article_num: '500'
+    uid: C_TRAB:500
+    subpart: inciso segundo
+    unit: days
+    quantity: 10
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación a la parte de la resolución que acoge o rechaza de plano las pretensiones.
+    counting_basis_uid: C_TRAB:435
+    prorrogable_si_vence_inhabil: false
+    caveats: Distinguir la reclamación de la citación directa a audiencia por falta de antecedentes suficientes.
+    verified_excerpt: dentro del plazo de diez días hábiles contado desde su notificación
+
+  - id: ltf_informe_factibilidad_monitoreo
+    name: Remisión del informe de factibilidad técnica por Gendarmería
+    fuero: familia
+    code: LEY_19968
+    article_num: 92 bis
+    uid: LEY_19968:92 bis
+    subpart: párrafo que comienza «Gendarmería de Chile deberá remitir»
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Recepción por Gendarmería del requerimiento judicial de informe técnico.
+    counting_basis_uid: CC:50
+    prorrogable_si_vence_inhabil: false
+    caveats: Plazo máximo expreso para remitir el informe sobre monitoreo telemático de la prohibición de acercamiento. El hito es la
+      recepción efectiva del requerimiento.
+    verified_excerpt: en un plazo que en caso alguno podrá ser superior a cinco días hábiles contado desde la recepción del requerimiento.
+
+  - id: ltf_apelacion_sentencia_definitiva
+    name: Apelación escrita de sentencia definitiva de primera instancia en familia
+    fuero: familia
+    code: CPC
+    article_num: '189'
+    uid: CPC:189
+    subpart: inciso segundo
+    unit: days
+    quantity: 10
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación eficaz de la sentencia definitiva de primera instancia a la parte que apela.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: LEY_19968:67 remite expresamente a los recursos y formas del CPC. Sus numerales segundo y tercero
+      delimitan las resoluciones apelables y exigen escrito. CPC:189 aporta el número de días. Se presupone
+      una parte con representación letrada, compatibilidad y ausencia de un plazo especial.
+    verified_excerpt: Este plazo se aumentará a diez días tratándose de sentencias definitivas.
+
+  - id: ley_18092_prescripcion_portador
+    name: Prescripción cambiaria de la acción del portador
+    fuero: civil
+    code: LEY_18092
+    article_num: '98'
+    uid: LEY_18092:98
+    subpart: null
+    unit: years
+    quantity: 1
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Vencimiento efectivo de la letra de cambio.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Introducir el vencimiento ya determinado según LEY_18092:51. Distinguirlo del último día del año de prescripción. Revisar
+      interrupción por obligado (LEY_18092:100) y compatibilidad para pagaré (LEY_18092:107).
+    verified_excerpt: es de un año, contado desde el día del vencimiento del documento.
+
+holiday_rules:
+  calendar_id: cl_nacional_recurrente_v1
+  scope: "Feriados nacionales recurrentes. Agregar por separado los feriados extraordinarios y territoriales aplicables a la sede y al año."
+  timezone: America/Santiago
+  reference_years: [2025, 2026, 2027, 2028, 2029, 2030]
+  # Fuentes oficiales de calendario externas al corpus, salvo las dos reglas laborales.
+  sources:
+    ley_2977: "https://www.bcn.cl/leychile/navegar?idLey=2977"
+    ley_18432: "https://www.bcn.cl/leychile/navegar?idLey=18432"
+    ley_3810: "https://www.bcn.cl/leychile/Navegar?idNorma=24262&idVersion=1921-11-24"
+    ley_19668: "https://www.bcn.cl/leychile/navegar?idLey=19668"
+    ley_20148: "https://www.bcn.cl/leychile/navegar?idLey=20148"
+    ley_20299: "https://www.bcn.cl/leychile/navegar?idLey=20299"
+    ley_20983: "https://www.bcn.cl/leychile/navegar?i=1098384"
+    ley_21357: "https://www.bcn.cl/leychile/navegar?i=1161743"
+  weekly: {weekday_iso: 7, name: Domingo, source: ley_2977}
+  fixed:
+    - {date: "01-01", name: Año Nuevo, source: ley_2977}
+    - {date: "05-01", name: Día Nacional del Trabajo, uid: "C_TRAB:35"}
+    - {date: "05-21", name: Glorias Navales, source: ley_2977}
+    - {date: "07-16", name: Virgen del Carmen, source: ley_20148}
+    - {date: "08-15", name: Asunción de la Virgen, source: ley_2977}
+    - {date: "09-18", name: Independencia Nacional, source: ley_2977}
+    - {date: "09-19", name: Glorias del Ejército, source: ley_2977}
+    - {date: "11-01", name: Todos los Santos, source: ley_2977}
+    - {date: "12-08", name: Inmaculada Concepción, source: ley_2977}
+    - {date: "12-25", name: Navidad, source: ley_2977}
+  easter:
+    algorithm: computus_gregoriano
+    anchor: domingo_de_pascua
+    offsets_days: {viernes_santo: -2, sabado_santo: -1}
+    source: ley_2977
+  # Se sustituye la fecha nominal por la observada. Los demás días conservan su fecha.
+  move_to_monday:
+    dates:
+      - {date: "06-29", name: San Pedro y San Pablo, source: ley_18432}
+      - {date: "10-12", name: Encuentro de Dos Mundos, source: ley_3810}
+    offsets_by_iso_weekday: {1: 0, 2: -1, 3: -2, 4: -3, 5: 3, 6: 0, 7: 0}
+    source: ley_19668
+  evangelical_churches:
+    date: "10-31"
+    offsets_by_iso_weekday: {1: 0, 2: -4, 3: 2, 4: 0, 5: 0, 6: 0, 7: 0}
+    source: ley_20299
+  additional_days:
+    - {if_date: "01-01", if_iso_weekday: 7, add: "01-02", source: ley_20983}
+    - {if_date: "09-18", if_iso_weekday: 6, add: "09-17", source: ley_20983}
+    - {if_date: "09-18", if_iso_weekday: 2, add: "09-17", uid: "C_TRAB:35 ter"}
+    - {if_date: "09-18", if_iso_weekday: 3, add: "09-20", uid: "C_TRAB:35 ter"}
+  indigenous_peoples:
+    name: Día Nacional de los Pueblos Indígenas
+    rule: "Fecha civil en Santiago del solsticio de invierno del hemisferio sur."
+    source: ley_21357
+    ephemeris_url_template: "https://aa.usno.navy.mil/api/seasons?year={year}"
+    # Evento Solstice del mes de junio. La efeméride devuelve tiempo universal.
+    dates:
+      - {utc: "2025-06-21T02:42:00Z", date: "2025-06-20"}
+      - {utc: "2026-06-21T08:24:00Z", date: "2026-06-21"}
+      - {utc: "2027-06-21T14:11:00Z", date: "2027-06-21"}
+      - {utc: "2028-06-20T20:02:00Z", date: "2028-06-20"}
+      - {utc: "2029-06-21T01:48:00Z", date: "2029-06-20"}
+      - {utc: "2030-06-21T07:31:00Z", date: "2030-06-21"}

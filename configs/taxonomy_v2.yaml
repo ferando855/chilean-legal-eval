@@ -1,0 +1,160 @@
+version: "2.0"
+description: "Clasificación de escritos por petición principal y de solicitudes accesorias por su finalidad."
+
+classes:
+  - id: demanda_declarativa
+    fuero: civil
+    name: "Demanda declarativa (ordinaria o sumaria)"
+    description: "Escrito que inicia un juicio declarativo civil (procedimiento ordinario o sumario) solicitando al tribunal declarar un derecho, resolver o anular un contrato, condenar a indemnización de perjuicios, restituir un inmueble o rendir cuenta."
+    subclasses:
+      - ordinaria
+      - sumaria
+
+  - id: demanda_ejecutiva
+    fuero: civil
+    name: "Demanda ejecutiva"
+    description: "Escrito que inicia directamente un procedimiento compulsivo o de apremio fundado en un título ejecutivo perfecto, pidiendo despachar mandamiento de ejecución y embargo o cumplimiento forzado ejecutivo de obligación de dar, hacer o no hacer."
+    subclasses:
+      - obligacion_dar
+      - hacer_no_hacer
+
+  - id: gestion_preparatoria
+    fuero: civil
+    name: "Gestión preparatoria de la vía ejecutiva"
+    description: "Actuación judicial previa destinada exclusivamente a crear, perfeccionar o liquidar un título para habilitar una futura ejecución (como citación a reconocer firma o confesar deuda para vía ejecutiva, notificación judicial de protesto o de títulos a herederos, o avaluación previa de especie)."
+    subclasses:
+      - reconocer_firma_confesar_deuda
+      - notificacion_protesto_o_titulo
+
+  - id: medida_prejudicial_o_precautoria
+    fuero: civil
+    name: "Medida prejudicial o precautoria"
+    description: "Solicitud destinada a preparar la entrada a un juicio declarativo (medida prejudicial preparatoria), asegurar prueba anticipada (medida prejudicial probatoria) o resguardar el resultado económico de la acción antes o durante el juicio (medida precautoria o prejudicial precautoria)."
+    subclasses:
+      - prejudicial_preparatoria
+      - prejudicial_probatoria
+      - precautoria
+
+  - id: contestacion_defensa_fondo
+    fuero: civil
+    name: "Contestación de demanda y defensa de fondo"
+    description: "Escrito del demandado en un juicio declarativo respondiendo el fondo de la demanda, evacuando dúplica o deduciendo excepciones perentorias o anómalas de fondo (como prescripción extintiva, pago, cosa juzgada, transacción o nulidad sustantiva del contrato)."
+    subclasses:
+      - contestacion
+      - excepcion_anomala
+
+  - id: excepcion_dilatoria
+    fuero: civil
+    name: "Excepción dilatoria"
+    description: "Oposición previa a la contestación en un juicio declarativo destinada a corregir vicios del procedimiento o la relación procesal sin entrar al fondo de la acción deducida."
+    subclasses:
+      - incompetencia
+      - ineptitud_libelo
+      - litispendencia
+      - otra_dilatoria
+
+  - id: oposicion_excepciones_ejecutivo
+    fuero: civil
+    name: "Oposición de excepciones en juicio ejecutivo"
+    description: "Escrito del ejecutado oponiéndose formalmente a la ejecución tras el requerimiento de pago mediante las excepciones legales taxativas del procedimiento ejecutivo."
+    subclasses:
+      - falta_requisitos_titulo
+      - prescripcion_ejecutiva
+      - otra_ejecutiva
+
+  - id: incidente_nulidad_procesal
+    fuero: civil
+    name: "Incidente de nulidad procesal"
+    description: "Incidente dentro de un juicio destinado a invalidar actuaciones judiciales o rescindir todo lo obrado por vicio de procedimiento, defecto de emplazamiento o impedimento de fuerza mayor."
+    subclasses:
+      - vicio_procedimiento
+      - falta_emplazamiento
+
+  - id: incidente_termino_anormal
+    fuero: civil
+    name: "Incidente de abandono o desistimiento"
+    description: "Incidente que solicita poner término anticipado o anormal al procedimiento, ya sea por inactividad procesal prolongada de las partes (abandono del procedimiento) o por renuncia formal del actor a su demanda ya notificada (desistimiento)."
+    subclasses:
+      - abandono_procedimiento
+      - desistimiento_demanda
+
+  - id: inhabilidad_o_competencia_organica
+    fuero: civil
+    name: "Implicancia, recusación o competencia orgánica"
+    description: "Escrito que promueve la inhabilidad personal de un magistrado (implicancia o recusación) o invoca reglas orgánicas de distribución, radicación, prevención o fuero entre tribunales."
+    subclasses:
+      - implicancia
+      - recusacion
+      - competencia_organica
+
+  - id: recurso_ordinario
+    fuero: civil
+    name: "Recurso ordinario"
+    description: "Impugnación procesal ordinaria contra resoluciones judiciales (reposición ante el mismo tribunal, apelación para enmienda ante el superior, o recurso de hecho por concesión o denegación indebida de apelación)."
+    subclasses:
+      - reposicion
+      - apelacion
+      - hecho
+
+  - id: recurso_extraordinario
+    fuero: civil
+    name: "Recurso extraordinario"
+    description: "Impugnación de derecho estricto o jurisdicción disciplinaria destinada a invalidar sentencias por vicios formales taxativos (casación en la forma), infracción de ley con influencia sustancial (casación en el fondo) o falta o abuso grave de los jueces (recurso de queja)."
+    subclasses:
+      - casacion_forma
+      - casacion_fondo
+      - queja
+
+  - id: arrendamiento_monitorio
+    fuero: civil
+    name: "Monitorio de arrendamiento urbano"
+    description: "El arrendador pide requerir de pago al arrendatario por rentas adeudadas y obtener la restitución consecuencial del inmueble, o el deudor se opone al requerimiento en ese procedimiento."
+    subclasses:
+      - demanda_de_cobro
+      - oposicion_al_requerimiento
+
+  - id: demanda_laboral
+    fuero: laboral
+    name: "Demanda laboral o reclamación monitoria"
+    description: "Petición de prestaciones derivadas de la relación de trabajo, impugnación de su término o solicitud de tutela por la vía monitoria laboral, incluida la reclamación contra lo resuelto de plano."
+    subclasses:
+      - cobro_de_prestaciones
+      - impugnacion_del_despido
+      - monitorio_laboral
+
+  - id: demanda_de_familia
+    fuero: familia
+    name: "Demanda de familia"
+    description: "Petición para que el tribunal se pronuncie sobre alimentos, cuidado personal o relación directa y regular."
+    subclasses:
+      - alimentos
+      - cuidado_personal
+      - relacion_directa_regular
+
+  - id: comparecencia_electronica
+    fuero: procesal_transversal
+    name: "Comparecencia electrónica"
+    description: "Escrito cuya petición principal es constituir o ratificar electrónicamente patrocinio o mandato judicial, o proponer para la propia parte una modalidad de notificación electrónica."
+    subclasses:
+      - constitucion_de_patrocinio_o_poder
+      - propuesta_de_notificacion
+
+otrosies_vocabulary:
+  - id: patrocinio_y_poder
+    description: "Constituir, delegar, acreditar o ratificar patrocinio o mandato judicial."
+  - id: notificacion_electronica
+    description: "Proponer una vía electrónica para recibir notificaciones."
+  - id: acompana_documentos
+    description: "Pedir que se incorporen al expediente documentos que presenta la parte."
+  - id: medida_precautoria_accesoria
+    description: "Solicitar una medida cautelar para asegurar el resultado de la pretensión principal."
+  - id: oficios_o_exhortos
+    description: "Solicitar que se libre una comunicación a otra autoridad, tribunal o entidad para una diligencia."
+  - id: exhibicion_o_peritaje
+    description: "Pedir que se ordene exhibir antecedentes en poder ajeno o realizar una diligencia pericial."
+  - id: reserva_acciones_o_derechos
+    description: "Formular reserva expresa del ejercicio posterior de una acción o un derecho."
+  - id: privilegio_pobreza_o_copias
+    description: "Solicitar el beneficio de pobreza o la expedición de copias de actuaciones."
+  - id: suspension_o_apercibimiento
+    description: "Pedir por separado la suspensión de una actuación o que se aperciba a un interviniente."

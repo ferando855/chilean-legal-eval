@@ -13,8 +13,9 @@ from typing import Annotated, Any, Literal
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import CallToolResult, InputRequiredResult, TextContent
-from pydantic import Field, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
 
+from legal_eval import deadlines
 from legal_eval.index import LegalCodeIndex, RetrievedArticle
 
 _LOG = logging.getLogger(__name__)
@@ -31,6 +32,77 @@ Code = Annotated[str, Field(max_length=80, pattern=r"\S")]
 ArticleNumber = Annotated[str, Field(max_length=80, pattern=r"\S")]
 Query = Annotated[str, Field(max_length=2_000, pattern=r"\S")]
 CitationText = Annotated[str, Field(max_length=_CITATION_INPUT_LIMIT, pattern=r"\S")]
+DeadlineFilter = Annotated[str, Field(strict=True, max_length=80, pattern=r"\S")]
+CalendarText = Annotated[str, Field(strict=True, max_length=160, pattern=r"\S")]
+
+
+def _valid_civil_date(value: str) -> str:
+    deadlines.parse_start_date(value)
+    return value
+
+
+CivilDate = Annotated[
+    str,
+    Field(strict=True, min_length=10, max_length=10, pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"),
+    AfterValidator(_valid_civil_date),
+]
+DeadlineId = Annotated[
+    str, Field(strict=True, min_length=1, max_length=80),
+]
+
+
+class DeadlineContextInput(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    ordinary_case_confirmed: bool = True
+    outside_jurisdiction: bool = False
+    multiple_parties: bool = False
+    procedural_suspension: bool = False
+    court_includes_holidays: bool = False
+    administrative_claim: bool = False
+    prescription_interrupted: bool = False
+    prescription_suspended: bool = False
+    special_case: bool = False
+
+
+class AdditionalHolidayInput(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    date: CivilDate
+    name: CalendarText
+    source: Annotated[str, Field(strict=True, max_length=300, pattern=r"\S")]
+    scope: CalendarText
+
+
+class DeadlineCalendarInput(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    version: CalendarText
+    scope: CalendarText
+    covered_years: Annotated[list[Annotated[int, Field(strict=True, ge=1, le=9999)]], Field(max_length=32)]
+    additional_holidays: Annotated[list[AdditionalHolidayInput], Field(max_length=128)]
+
+    def to_calendar(self) -> deadlines.DeadlineCalendar:
+        return deadlines.DeadlineCalendar(
+            version=self.version,
+            scope=self.scope,
+            covered_years=frozenset(self.covered_years),
+            additional_holidays=tuple(
+                deadlines.AdditionalHoliday(
+                    day=deadlines.parse_start_date(row.date),
+                    name=row.name,
+                    source=row.source,
+                    scope=row.scope,
+                )
+                for row in self.additional_holidays
+            ),
+        )
+
+
+_DEADLINE_TOOL_ARGUMENTS = {
+    "list_deadlines": {"fuero", "code"},
+    "calculate_deadline": {"deadline_id", "start_date", "calendar", "context"},
+}
 
 
 def _result(payload: dict[str, Any], *, is_error: bool = False) -> CallToolResult:
@@ -60,11 +132,15 @@ def _bounded_result(payload: dict[str, Any]) -> CallToolResult:
         article = payload["article"] = article.copy()
     else:
         article = {}
+    trace = payload.get("trace", {}).copy()
+    if trace:
+        payload["trace"] = trace
     for record, field in (
         (payload, "editorial_notes"), (article, "editorial_notes"),
         (payload, "incoming"), (payload, "outgoing"), (payload, "cross_references"),
         (payload, "articles"), (payload, "results"), (payload, "statutes"),
-        (payload, "citations"),
+        (payload, "citations"), (payload, "deadlines"),
+        (trace, "omitted_dates"), (payload, "skipped_holidays"), (payload, "skipped_sundays"),
     ):
         items = record.get(field)
         if not items:
@@ -86,14 +162,28 @@ def _bounded_result(payload: dict[str, Any]) -> CallToolResult:
     return _result({"truncated": True})
 
 
+def _invalid_arguments(fields: list[str]) -> CallToolResult:
+    return _result({"error": {
+        "code": "invalid_arguments",
+        "message": "Revisa los argumentos y los límites del esquema de la herramienta.",
+        "fields": fields,
+    }}, is_error=True)
+
+
 class LegalMCPServer(MCPServer):
     async def call_tool(
         self, name: str, arguments: dict[str, Any], context: Context | None = None,
     ) -> CallToolResult | InputRequiredResult:
         try:
+            allowed = _DEADLINE_TOOL_ARGUMENTS.get(name)
+            if allowed is not None and arguments.keys() - allowed:
+                return _invalid_arguments([])
             result = await super().call_tool(name, arguments, context)
             if isinstance(result, CallToolResult) and result.structured_content is not None:
-                return _bounded_result(result.structured_content)
+                payload = result.structured_content
+                if name == "calculate_deadline" and payload.get("status") == "invalid_input":
+                    return _invalid_arguments(payload["invalid_fields"])
+                return _bounded_result(payload)
             return result
         except Exception as exc:
             if isinstance(exc, ToolError) and isinstance(exc.__cause__, ValidationError):
@@ -102,11 +192,7 @@ class LegalMCPServer(MCPServer):
                     for error in exc.__cause__.errors(include_input=False)
                     if error["loc"]
                 ))
-                return _result({"error": {
-                    "code": "invalid_arguments",
-                    "message": "Revisa los argumentos y los límites del esquema de la herramienta.",
-                    "fields": fields,
-                }}, is_error=True)
+                return _invalid_arguments(fields)
             _LOG.exception("Error interno en herramienta MCP")
             return _result({"error": {
                 "code": "internal_error",
@@ -159,10 +245,13 @@ def _article_payload(article: RetrievedArticle | Mapping[str, Any]) -> dict[str,
 
 
 def create_mcp_server(codes_dir: Path | None = None) -> MCPServer:
-    """Register the legal tools and open the local index on the first tool call."""
+    """Register the legal tools and defer opening the corpus until a query needs it."""
     server = LegalMCPServer(
         "chilean-legal",
-        instructions="Consulta el corpus chileno de LeyChile (BCN) y verifica citas contra su versión indexada.",
+        instructions=(
+            "Consulta el corpus chileno de LeyChile (BCN), verifica citas contra su "
+            "versión indexada y calcula plazos del catálogo."
+        ),
     )
     index: LegalCodeIndex | None = None
 
@@ -299,6 +388,35 @@ def create_mcp_server(codes_dir: Path | None = None) -> MCPServer:
                     seen_notes.add(uid)
             citations.append(row)
         return {**checked, "citations": citations}
+
+    @server.tool()
+    def list_deadlines(
+        fuero: DeadlineFilter | None = None, code: DeadlineFilter | None = None,
+    ) -> dict[str, Any]:
+        """Lista las fichas de plazos, con filtros opcionales por fuero y código."""
+        return {"deadlines": deadlines.list_deadlines(fuero=fuero, code=code)}
+
+    @server.tool()
+    def calculate_deadline(
+        deadline_id: DeadlineId,
+        start_date: CivilDate,
+        calendar: DeadlineCalendarInput | None = None,
+        context: DeadlineContextInput | None = None,
+    ) -> dict[str, Any]:
+        """Calcula el último día del plazo desde la fecha civil del hito jurídico (YYYY-MM-DD).
+
+        Usa el ID de list_deadlines. Confirma el hito, los supuestos de la ficha y los
+        feriados territoriales y extraordinarios. Envía sus fechas en calendar y las
+        excepciones procesales en context. Si el caso requiere revisión, la fecha es nula.
+        El ID especial LEY_19968:58 devuelve revisión manual del cómputo inverso.
+        """
+        return deadlines.calculate_deadline(
+            deadline_id,
+            start_date,
+            index=get_index() if deadlines.is_deadline_id(deadline_id) else None,
+            calendar=calendar.to_calendar() if calendar is not None else None,
+            context=deadlines.DeadlineContext(**context.model_dump()) if context is not None else None,
+        )
 
     return server
 

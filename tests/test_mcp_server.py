@@ -4,6 +4,7 @@ import shutil
 import sys
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ from anyio import fail_after
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-from legal_eval import mcp_server
+from legal_eval import catalog, mcp_server
 
 _CODES_DIR = Path(__file__).resolve().parents[1] / "data" / "codes"
 _PRIVATE_PATH = "/" + "/".join(("Users", "private-account", "data", "codes.sqlite"))
@@ -114,7 +115,7 @@ async def _payload(session, tool, **kwargs):
     return structured if structured is not None else json.loads(result.content[0].text)
 
 
-def test_factory_registers_six_tools_without_loading_the_index(monkeypatch):
+def test_factory_registers_eight_tools_without_loading_the_index(monkeypatch):
     def unexpected_index(*args):
         pytest.fail("Listing tools should not initialize the index")
 
@@ -127,11 +128,13 @@ def test_factory_registers_six_tools_without_loading_the_index(monkeypatch):
         "get_cross_references",
         "get_neighbor_articles",
         "check_citations",
+        "list_deadlines",
+        "calculate_deadline",
     }
     assert all(tool.description for tool in tools)
 
 
-def test_stdio_executes_all_six_tools(tmp_path):
+def test_stdio_executes_the_statutory_corpus_tools(tmp_path):
     async def run():
         async with _session(
             tmp_path / "env", explicit_dir=tmp_path / "explicit"
@@ -344,6 +347,146 @@ def test_stdio_citation_budget_retains_summary_and_deduplicates_notes_and_spans(
             assert payload["summary"]["derogado"] == payload["summary"]["valid_vigente"] == 300
             assert payload["citations"][:4] == short["citations"]
             assert json.loads(result.content[0].text) == payload
+            wire = result.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
+            assert len(wire) <= mcp_server._RESPONSE_BUDGET_BYTES
+
+    asyncio.run(run())
+
+
+def test_stdio_lists_deadlines_without_a_corpus(tmp_path):
+    async def run():
+        missing_dir = tmp_path / "missing"
+        async with _session(missing_dir, use_real_index=True) as session:
+            result = await session.call_tool("list_deadlines", {})
+            assert not result.is_error
+            assert len(result.structured_content["deadlines"]) == 18
+            assert json.loads(result.content[0].text) == result.structured_content
+            wire = result.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
+            assert len(wire) <= mcp_server._RESPONSE_BUDGET_BYTES
+
+            filtered = await _payload(session, "list_deadlines", fuero="familia", code="CPC")
+            row, = filtered["deadlines"]
+            assert row["id"] == "ltf_apelacion_sentencia_definitiva"
+            assert row["uid"] == "CPC:189" and row["counting_basis_uid"] == "CPC:66"
+            assert row["verified_excerpt"] and row["trigger_event"]
+        assert not missing_dir.exists()
+
+    asyncio.run(run())
+
+
+def test_stdio_calculates_deadline_and_returns_real_corpus_link(corpus_dir):
+    async def run():
+        async with _session(corpus_dir, use_real_index=True) as session:
+            result = await _payload(
+                session, "calculate_deadline",
+                deadline_id="cpc_reposicion_ordinaria", start_date="2026-03-30",
+            )
+            assert result["status"] == "ok"
+            assert result["due_date"] == result["end_date"] == "2026-04-07"
+            assert result["counted_days"] == 5
+            assert result["legal_basis_uid"] == "CPC:181"
+            assert result["counting_basis_uid"] == "CPC:66"
+            article = await _payload(session, "get_article", code="CPC", article="181")
+            assert result["url_bcn"] == article["url_bcn"]
+            assert result["url_bcn"].startswith("https://www.bcn.cl/leychile/")
+            assert result["verified_excerpt"] in article["text"]
+
+    asyncio.run(run())
+
+
+def test_stdio_calculation_requests_manual_review(corpus_dir):
+    async def run():
+        async with _session(corpus_dir, use_real_index=True) as session:
+            for deadline_id, context, reason in (
+                ("LEY_19968:58", {}, "cómputo inverso"),
+                ("cpc_contestacion_ordinario", {"outside_jurisdiction": True}, "tabla"),
+                ("ctrab_caducidad_despido", {"administrative_claim": True}, "90 días hábiles"),
+            ):
+                result = await _payload(
+                    session, "calculate_deadline",
+                    deadline_id=deadline_id, start_date="2026-03-30", context=context,
+                )
+                assert result["status"] == "needs_review" and result["requires_manual_review"]
+                assert result["end_date"] is result["due_date"] is None
+                assert reason in result["review_reasons"][0]
+
+    asyncio.run(run())
+
+
+def test_mcp_deadline_integrity_failure_returns_no_date_or_path(monkeypatch, tmp_path):
+    altered = catalog._DEADLINES_BYTES.replace(b"quantity: 18\n", b"quantity: 1\n", 1)
+    monkeypatch.setattr(catalog, "_DEADLINES_BYTES", altered)
+    server = mcp_server.create_mcp_server(tmp_path / "missing")
+
+    result = asyncio.run(server.call_tool(
+        "calculate_deadline", {"deadline_id": "cpc_contestacion_ordinario", "start_date": "2026-03-30"},
+    ))
+
+    assert not result.is_error
+    payload = result.structured_content
+    assert payload["status"] == "needs_review"
+    assert payload["due_date"] is payload["end_date"] is None
+    assert "SHA-256" in payload["review_reasons"][0]
+    assert str(tmp_path) not in result.model_dump_json()
+
+
+def test_stdio_deadline_arguments_are_validated_before_loading_index(tmp_path):
+    async def run():
+        async with _session(tmp_path / "missing", use_real_index=True) as session:
+            good = {"deadline_id": "cpc_contestacion_ordinario", "start_date": "2026-03-30"}
+            for tool, args, fields in (
+                ("list_deadlines", {"fuero": " "}, ["fuero"]),
+                ("list_deadlines", {"code": "a" * 81}, ["code"]),
+                ("calculate_deadline", {**good, "start_date": "2026-02-30"}, ["start_date"]),
+                ("calculate_deadline", {**good, "start_date": "20260330"}, ["start_date"]),
+                ("calculate_deadline", {**good, "start_date": 20260330}, ["start_date"]),
+                ("calculate_deadline", {**good, "deadline_id": _PRIVATE_PATH}, ["deadline_id"]),
+                ("calculate_deadline", {**good, "deadline_id": "a" * 81}, ["deadline_id"]),
+                ("calculate_deadline", {**good, "context": {"outside_jurisdiction": "false"}}, ["context"]),
+                ("calculate_deadline", {**good, "context": {_PRIVATE_PATH: True}}, ["context"]),
+                ("calculate_deadline", {**good, _PRIVATE_PATH: True}, []),
+                ("calculate_deadline", {**good, "calendar": {"version": "incompleto"}}, ["calendar"]),
+            ):
+                result = await session.call_tool(tool, args)
+                assert result.is_error
+                error = result.structured_content["error"]
+                assert error["code"] == "invalid_arguments" and error["fields"] == fields
+                assert _PRIVATE_PATH not in result.model_dump_json()
+
+            result = await session.call_tool("calculate_deadline", good)
+            assert result.is_error
+            assert result.structured_content["error"]["code"] == "internal_error"
+            wire = result.model_dump_json()
+            assert str(tmp_path) not in wire and "Traceback" not in wire
+
+    asyncio.run(run())
+
+
+def test_stdio_bounds_deadline_trace_without_losing_end_date(corpus_dir):
+    async def run():
+        async with _session(corpus_dir, use_real_index=True) as session:
+            layer = [
+                {
+                    "date": (date(2026, 1, 6) + timedelta(days=offset)).isoformat(),
+                    "name": "Feriado " + "á" * 80,
+                    "source": "Fuente " + "f" * 200,
+                    "scope": "Sede " + "s" * 100,
+                }
+                for offset in range(32)
+            ]
+            result = await session.call_tool("calculate_deadline", {
+                "deadline_id": "cpc_reposicion_ordinaria",
+                "start_date": "2026-01-05",
+                "calendar": {
+                    "version": "prueba-v1", "scope": "Sede de prueba",
+                    "covered_years": [2026], "additional_holidays": layer,
+                },
+            })
+            assert not result.is_error
+            payload = result.structured_content
+            assert payload["status"] == "ok" and payload["due_date"] == "2026-02-12"
+            assert payload["truncated"] is True
+            assert 0 < len(payload["trace"]["omitted_dates"]) < 32
             wire = result.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
             assert len(wire) <= mcp_server._RESPONSE_BUDGET_BYTES
 
