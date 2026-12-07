@@ -4,64 +4,30 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**A reproducible benchmark and evaluation harness measuring how statutory code retrieval affects local LLMs on Chilean civil judicial filing classification (*escritos judiciales civiles*).**
+I started this project with a narrow empirical question: when local open-weight LLMs run on Apple Silicon (via **oMLX**) to classify Chilean court filings (*escritos judiciales*), how much does reading the actual text of the law change their answers?
 
-The published benchmarks compare **Closed-book** and **Code-augmented** inference on Apple Silicon via **oMLX**. They use a snapshot of **Código Civil (CC)**, **Código de Procedimiento Civil (CPC)**, and **Código Orgánico de Tribunales (COT)** from Chile's *Biblioteca del Congreso Nacional* (BCN / LeyChile).
+Pulling on that thread turned a three-code benchmark into a local-first toolkit for Chilean legal work. Most of the interesting engineering lived in the edge cases that usually break legal AI prototypes: official BCN HTML that injects legislative footnotes right in the middle of Spanish words, active procedural rules that still point to repealed Civil Code articles (`CPC:680 N° 9` pointing to repealed `CC:945`), a single conflicting prompt sentence that silently stopped Gemma-4 from calling tools, and Chilean procedural deadlines where Saturdays count as business days under `CPC:66`.
 
-## Sprint 1 statutory corpus and local tools
+Today the repository includes 3,360 published local-model evaluations, an audited 7,102-article snapshot of 10 official Chilean statutes from the *Biblioteca del Congreso Nacional* (BCN / LeyChile), a directed cross-reference graph, a deterministic citation verifier, an offline Chilean procedural deadlines engine, an eight-tool MCP server, and a loopback-only PDF/OCR citation audit pipeline. Everything runs locally with zero PII and is covered by 198 automated tests.
 
-- **Official BCN corpus.** Ten statutes and **7,102 articles** (6,334 `vigente`, 738 `derogado`, 30 `parcialmente_derogado`). The zero-PII corpus is stored as [compressed JSON Lines](data/codes/corpus_articles.jsonl.gz). Loading requires an exact SHA-256 and article count match against [the manifest](data/codes/manifest.json).
-- **Cross-reference graph.** SQLite's `article_refs` contains **2,882 directed edges** with **32 of 32 canonical pairs** verified. Search can follow one outgoing hop from the cited article or division.
-- **Deterministic citation verification.** `check_citations` reports `valid_vigente`, `derogado`, `parcialmente_derogado`, `not_found`, or `ambiguous_code`. It disambiguates historical Libro IV citations, identifies repealed incisos, and treats transitory provisions outside the indexed scope as `not_found`.
-- **Local MCP server.** `chilean-legal-mcp` exposes eight tools over stdio or localhost Streamable HTTP. Install the extra with `uv sync --extra mcp`. [Setup and tool reference](docs/mcp-server.md)
+## How this project evolved
 
----
+Each stage grew out of a concrete failure or gap exposed by the previous one:
 
-## Sprint 2 multi-fuero evaluation and local PDF analysis
-
-Taxonomy v2.0 defines 16 principal classes, 41 subclasses, and nine types of *otrosíes*. It adds urban lease monitorio, labor, family, and electronic appearance filings. Closed-book prompts use conceptual definitions. The frozen runs below use taxonomy v1.1. [Taxonomy v2.0](configs/taxonomy_v2.yaml) · [Taxonomy v1.1](configs/taxonomy.yaml)
-
-The sealed Sprint 2 split contains 64 synthetic filings across eight balanced classes. Each of the 32 pairs differs in one citation. Evaluation tracks principal and subclass accuracy, set agreement for *otrosíes*, and citation-trap outcomes. Reports show macro-F1 by taxonomic fuero and effective court jurisdiction, plus citation scores for model alerts and the deterministic verifier. [Sealed split](data/dataset/sprint2_multifuero.jsonl) · [Adjudication and scoring rules](docs/sprint2-legal-spec.md)
-
-```bash
-uv run legal-eval run --run-id sprint2-multifuero \
-  --taxonomy configs/taxonomy_v2.yaml \
-  --dataset data/dataset/sprint2_multifuero.jsonl
-```
-
-### Procedural deadlines
-
-The offline engine computes 18 BCN-verified terms. It supports calendar days, Monday-to-Saturday business days, months, and years. The national calendar covers 2024–2030. Confirm the effective trigger and check applicable extraordinary and territorial holidays. The eight-tool MCP server includes `list_deadlines` and `calculate_deadline`. [Catalog](configs/deadlines_catalog.yaml) · [MCP setup](docs/mcp-server.md)
-
-```bash
-uv run legal-eval deadline list --fuero civil --code CPC
-uv run legal-eval deadline calc cpc_contestacion_ordinario --start 2026-03-30 --json
-```
-
-The example returns 2026-04-22 under the ordinary nationwide calendar, with omitted dates and legal sources in the JSON.
-
-### Local PDF citation audit
-
-```bash
-# Native PDF and deterministic audit
-uv run legal-eval analyze-pdf escrito.pdf --out analisis.json
-
-# Request OCR for all pages and classify using a model ID available on the local server
-uv run legal-eval analyze-pdf escrito.pdf --force-ocr --ocr-model GLM-OCR \
-  --classify --model local-model --base-url http://127.0.0.1:8000/v1 --out analisis.json
-```
-
-Native extraction uses the bundled Python dependency `pypdf`. Empty or short pages and pages with too many replacement characters use OCR. OCR requires Poppler's `pdftoppm` or both `pypdfium2` and Pillow, plus an OpenAI-compatible server with the configured OCR model. OCR and optional classification use only HTTP or HTTPS loopback endpoints at `127.0.0.1`, `localhost`, or `::1`. Page images and transcriptions stay on the host. [GLM-OCR model documentation](https://huggingface.co/zai-org/GLM-OCR#prompt-limited)
-
-The JSON contains the transcription, page offsets, citation audit, optional outgoing cross-references, and candidate deadlines with their trigger events. Supply a verified trigger separately to `deadline calc` to compute a date. When classification is requested, `audit_result` contains the schema-defined audit record with page methods and citation offsets. Processing failures return a typed review issue and a null classification. The full JSON includes the transcript, so store that file with the same access controls as the source PDF.
-
-Defaults are 25 MiB, 50 pages, 4 million pixels per rendered page, and 120 seconds. The OCR threshold is 20 alphanumeric characters or more than 2% Unicode replacement characters per page. See `analyze-pdf --help` for limit and cross-reference options. The output records the extractor and renderer versions, model IDs, and verified corpus hash.
+| Stage | What changed | Why I built it |
+|---|---|---|
+| **v1.0 calibration** | 12-class civil taxonomy, BCN ingestion (`CC`, `CPC`, `COT`), `dev.jsonl` | Closed-book hit 100% on `dev` because subclass IDs accidentally leaked article numbers. I stripped every digit from the taxonomy and locked it with a unit test. |
+| **v1.1 benchmark** | 4,163 collision-free BCN articles, `hard-v1`, `test-v1`, `v2-expanded` (3,360 total evals across 5 models) | Wanted statistically tested answers (stratified bootstrap CIs, exact McNemar + Holm-Bonferroni) on whether small 17-22 GB local models + retrieval beat a 104 GB model closed-book. |
+| **10-statute graph & MCP** | 7,102 articles across 10 BCN statutes, 2,882 directed `article_refs` edges, `check_citations`, `chilean-legal-mcp` | Real filings cross between civil, commercial, water, lease, labor, and family law, and routinely cite repealed or partial provisions. Needed deterministic verification and reusable local tools. |
+| **Multi-fuero, deadlines & local PDF** | Taxonomy v2.0 (16 classes, 41 subclasses, 9 *otrosíes*), 64-case paired citation-trap split, 18 BCN-verified deadlines, `analyze-pdf` | Real court filings bundle accessory petitions (*otrosíes*), arrive as PDFs or scans that cannot leave the host, and carry statutory deadlines where guessing a date is unacceptable. |
 
 ---
 
-## Flagship Benchmark (`results/v2-expanded`: 72 Cataloged Cases × 5 Models × 4 Conditions = 1,440 Evaluations)
+## What the benchmarks showed
 
-Evaluated with the audited v1.1 harness (`4,163` collision-free BCN articles, fixed 4-column FTS5 weights, `tool_result_max_chars=6000`, non-conflicting `B2_tools` user prompt, empty-completion retry, `--concurrency 2`) across **all 12 classes and all 31 subclasses** (`24 borderline`, `24 adversarial_distractor` with Civil Code distractors, `24 strict_normative`; **0 revoked gold articles**):
+### Flagship run (`results/v2-expanded`: 72 cataloged cases × 5 models × 4 conditions = 1,440 evaluations)
+
+Evaluated with the audited v1.1 harness (`4,163` collision-free BCN articles, 4-column FTS5 weights, `tool_result_max_chars=6000`, non-conflicting `B2_tools` user prompt, empty-completion retry, `--concurrency 2`) across all 12 classes and all 31 subclasses (`24 borderline`, `24 adversarial_distractor` with Civil Code distractors, `24 strict_normative`; 0 revoked gold articles):
 
 ![v2-expanded Benchmark Dashboard](results/v2-expanded/dashboard.png)
 
@@ -73,36 +39,24 @@ Evaluated with the audited v1.1 harness (`4,163` collision-free BCN articles, fi
 | `Qwen3.6-35B-A3B-oQ6e-mtp` (29.7 GB) | 90.0% / 73.6% | 98.6% / **91.7%** | **100.0%** / 84.7% (`1.99`) | 97.2% / 91.7% | **+18.1 pp** (`0.0044` / **`0.0221`**) | +11.1 pp (`0.1153` / `0.2306`) | **3.3s → 3.6s → 4.9s** |
 | `gemma-4-26B-A4B-it-oQ6e-mtp` (22.4 GB) | 94.4% / 80.6% | 97.2% / **91.7%** | **98.6%** / 88.9% (`1.21`) | 98.6% / 91.7% | +11.1 pp (`0.0768` / `0.0938`) | +8.3 pp (`0.1796` / `0.2306`) | **3.0s → 4.2s → 5.7s** |
 
-**Headline takeaways from `v2-expanded` (1,440 evals · `100.0%` schema OK · `0` API errors · `100.0%` `B1_rag` Recall@5):**
-- **Every single model gained `+8.3` to `+18.1 pp` on Level-2 subclass accuracy**, and **4 of 5 models reached `100.0%` Level-1 Macro-F1** under `B2_tools` (`gemma-4-26B-A4B` hit `98.6%`).
-- **Adversarial Civil Code distractors (`24` cases) did not derail code-augmented models:** subclass accuracy on `adversarial_distractor` improved across the board (`gemma-4-26B`: `79.2% → 91.7%`; `Qwen3.6-35B`: `83.3% → 91.7%`; `Qwen3.8-27B`: `87.5% → 100.0%`; `Qwen3.8-Flash-Next`: `95.8% → 100.0%`; `Inkling-2-Mini`: `100.0% → 100.0%`).
-- **Prompt alignment unlocked tool calling for Gemma-4 and Qwen3.6:** removing the conflicting *"return only strict JSON"* instruction from the `B2_tools` user prompt raised `gemma-4-26B-A4B` from `0.00` tool calls (`hard-v1`) to `1.21` calls (`98.6%` L1 / `88.9%` Subclase) and `Qwen3.6-35B-A3B` from `0.42` to `1.99` calls (`100.0%` L1).
-- **Speed/quality Pareto:** `B1_rag` still beats `B2_tools` on Level-2 subclass accuracy and latency for fast MoE models (`Qwen3.6-35B`: `91.7%` in `3.6s` vs `84.7%` in `4.9s`; `gemma-4-26B`: `91.7%` in `4.2s` vs `88.9%` in `5.7s`), whereas `B2_tools` matches or edges out `B1_rag` on `Qwen3.8-27B`, `Qwen3.8-Flash-Next`, and `Inkling-2-Mini` (`100.0%` L1 / `98.6%` Subclase). Full report: [`results/v2-expanded/report.md`](results/v2-expanded/report.md) · [`results/v2-expanded/dashboard.html`](results/v2-expanded/dashboard.html).
+Across all 1,440 evaluations (`100.0%` valid JSON Schema, `0` API errors, `100.0%` `B1_rag` Recall@5), every model gained between `+8.3` and `+18.1 pp` on Level-2 subclass accuracy, and 4 of 5 models hit `100.0%` Level-1 Macro-F1 under `B2_tools` (`gemma-4-26B-A4B` reached `98.6%`). Adding 24 adversarial Civil Code distractors did not break code-augmented inference: every model improved or held `100.0%` on `adversarial_distractor` (`gemma-4-26B`: `79.2% → 91.7%`; `Qwen3.6-35B`: `83.3% → 91.7%`; `Qwen3.8-27B`: `87.5% → 100.0%`; `Qwen3.8-Flash-Next`: `95.8% → 100.0%`; `Inkling-2-Mini`: `100.0% → 100.0%`).
+
+Removing the conflicting "return only strict JSON" line from the `B2_tools` user prompt changed tool behavior immediately: `gemma-4-26B-A4B` went from `0.00` tool calls (`hard-v1`) to `1.21` calls (`98.6%` L1 / `88.9%` Subclase), and `Qwen3.6-35B-A3B` went from `0.42` to `1.99` calls (`100.0%` L1). Even so, on fast MoE models `B1_rag` still sits on the speed/quality frontier (`Qwen3.6-35B`: `91.7%` in `3.6s` vs `84.7%` in `4.9s`; `gemma-4-26B`: `91.7%` in `4.2s` vs `88.9%` in `5.7s`), while `B2_tools` matches or edges out `B1_rag` on `Qwen3.8-27B`, `Qwen3.8-Flash-Next`, and `Inkling-2-Mini` (`100.0%` L1 / `98.6%` Subclase).
+
+Full artifacts: [`results/v2-expanded/report.md`](results/v2-expanded/report.md) · [`results/v2-expanded/dashboard.html`](results/v2-expanded/dashboard.html).
 
 ---
 
-## Key Empirical Findings (`hard-v1`: 5 Local Models × 4 Conditions = 720 Evaluations)
+### Statutory challenge split (`results/hard-v1`: 5 local models × 4 conditions = 720 evaluations)
 
 ![Benchmark Dashboard](results/hard-v1/dashboard.png)
 
-1. **A 17–22 GB local model + statutory RAG outperforms a 4.6×–6× larger 104 GB model closed-book.**
-   - `Qwen3.8-Flash-Next` (103.9 GB) closed-book achieves **91.5% Macro-F1 / 77.8% Level-2 subclass accuracy** (`11.3s` p50).
-   - With deterministic hybrid RAG (`B1_rag`, Recall@5 = `95.8%`), **`gemma-4-26B-A4B`** (22.4 GB, 4.6× smaller) reaches **94.3% / 86.1%** in **`4.5s`** (2.5× faster), **`Qwen3.8-27B`** (17.1 GB, 6× smaller) reaches **97.1% / 91.7%**, and **`Inkling-2-Mini`** (17.5 GB, 6× smaller) achieves **100.0% / 100.0%** (`+25.0 pp` Level-2, exact McNemar `p = 0.0039`, Holm-Bonferroni `p_holm = 0.0196`).
-2. **The decisive gain is fine-grained legal precision (Level-2 subclass across 31 subclasses).**
-   - Closed-book models often identify the broad procedural family but miss 22%–44% of fine-grained statutory distinctions (`CPC:273 N° 5` prejudicial signature recognition vs. `CPC:435` executive preparatory proceeding; `COT:195` *implicancia* vs. `COT:196` *recusación*; `CPC:303/304` dilatory vs. `CPC:464` executive opposition vs. `CPC:310` anomalous defense).
-   - Across the 5-model `hard-v1` `A_closed → B1_rag` Level-2 family, **4 of 5 models** are significant at nominal `p < 0.05` and **2 of 5 survive Holm-Bonferroni correction** (`Inkling-2-Mini p_holm = 0.0196`, `Qwen3.8-27B p_holm = 0.0469`).
-   - On `H04-01` (`CPC:273 N° 5`), **all 5 models failed closed-book** by confusing it with `CPC:435`; reading the official BCN text immediately corrected `Inkling-2-Mini` and `Qwen3.8-27B`.
-3. **Deterministic Hybrid RAG (`B1_rag`) beats Agentic Tool-Calling (`B2_tools`) on fast non-thinking local models.**
-   - Despite passing an explicit tool-calling preflight probe, **`gemma-4-26B-A4B`** made **`0.00` tool calls/case** under `tool_choice="auto"`, scoring **-2.6 pp worse** in Macro-F1 than closed-book (`85.5%` vs `88.2%`), while `B1_rag` boosted it to `94.3% / 86.1%` for `+1.4s` p50 chat latency.
-   - **`Qwen3.6-35B-A3B`** under-called tools (`0.42` calls/case, Recall `16.7%`), losing `-22.2 pp` (`8/36`) in subclass accuracy relative to `B1_rag`.
-   - Conversely, reasoning-capable models used tools effectively: **`Inkling-2-Mini`** (`1.86` calls/case → `100.0% / 100.0%` in `13.5s`) and **`Qwen3.8-27B`** (`3.39` calls/case → `97.2%` subclass accuracy vs. `A_closed` `p = 0.0034`; descriptively above `B_oracle` `+3/-1`, `p = 0.625`, at `32.3s` p50 due to multi-round over-calling).
-4. **Where reading the code introduced confusion (*Hurt* cases):**
-   - `CPC:304` (*excepciones mixtas*): reading that *cosa juzgada* and *transacción* may be reserved for final judgment if complex shifted `gemma-4-26B` (RAG) and `Qwen3.8-27B` (Tools) from `excepcion_dilatoria` toward `contestacion_defensa_fondo/excepcion_anomala`.
-   - `CPC:438 N° 2` (pre-execution asset valuation): because art. 438 sits inside the Executive Proceeding title, reading it shifted `Qwen3.8-27B` from `gestion_preparatoria` to `demanda_ejecutiva`.
+Four findings from `hard-v1` shaped the rest of the codebase:
 
----
-
-## Summary Table (`results/hard-v1`)
+1. **A 17-22 GB local model with statutory RAG beats a 104 GB model closed-book.** `Qwen3.8-Flash-Next` (103.9 GB) closed-book scored `91.5%` Macro-F1 / `77.8%` Level-2 subclass accuracy (`11.3s` p50). With deterministic hybrid RAG (`B1_rag`, Recall@5 = `95.8%`), `gemma-4-26B-A4B` (22.4 GB, 4.6× smaller) reached `94.3% / 86.1%` in `4.5s`, `Qwen3.8-27B` (17.1 GB, 6× smaller) reached `97.1% / 91.7%`, and `Inkling-2-Mini` (17.5 GB, 6× smaller) hit `100.0% / 100.0%` (`+25.0 pp` Level-2, exact McNemar `p = 0.0039`, Holm-Bonferroni `p_holm = 0.0196`).
+2. **The real gap is fine-grained statutory precision (31 subclasses).** Closed-book models usually get the broad procedural family right, then miss 22% to 44% of specific statutory distinctions (`CPC:273 N° 5` prejudicial signature recognition vs `CPC:435` executive preparatory proceeding; `COT:195` *implicancia* vs `COT:196` *recusación*; `CPC:303/304` dilatory vs `CPC:464` executive opposition vs `CPC:310` anomalous defense). On `H04-01` (`CPC:273 N° 5`), all 5 models failed closed-book by confusing it with `CPC:435`; reading the official BCN text fixed `Inkling-2-Mini` and `Qwen3.8-27B` on the spot. Across the 5-model `A_closed → B1_rag` family, 4 of 5 models were significant at nominal `p < 0.05` and 2 survived Holm-Bonferroni (`Inkling-2-Mini p_holm = 0.0196`, `Qwen3.8-27B p_holm = 0.0469`).
+3. **Deterministic RAG beat agentic tool-calling on non-thinking local models.** Even after passing an explicit tool-calling preflight check, `gemma-4-26B-A4B` made `0.00` tool calls per case under `tool_choice="auto"` and dropped `-2.6 pp` in Macro-F1 relative to closed-book (`85.5%` vs `88.2%`), while `B1_rag` lifted it to `94.3% / 86.1%` for `+1.4s` p50 latency. `Qwen3.6-35B-A3B` under-called tools (`0.42` calls/case, Recall `16.7%`) and lost `-22.2 pp` (`8/36`) in subclass accuracy vs `B1_rag`. Reasoning models used tools well: `Inkling-2-Mini` (`1.86` calls/case → `100.0% / 100.0%` in `13.5s`) and `Qwen3.8-27B` (`3.39` calls/case → `97.2%` subclass accuracy vs `A_closed` `p = 0.0034`, at `32.3s` p50 due to multi-round over-calling).
+4. **Reading the statute occasionally hurt accuracy (*Hurt* cases).** On `CPC:304` (*excepciones mixtas*), reading that *cosa juzgada* and *transacción* can be reserved for final judgment pulled `gemma-4-26B` (RAG) and `Qwen3.8-27B` (Tools) away from `excepcion_dilatoria` toward `contestacion_defensa_fondo/excepcion_anomala`. On `CPC:438 N° 2` (pre-execution asset valuation), seeing art. 438 inside the Executive Proceeding title nudged `Qwen3.8-27B` from `gestion_preparatoria` to `demanda_ejecutiva`.
 
 | Model (Size) | `A_closed` F1 / Sub | `B1_rag` F1 / Sub | `B2_tools` F1 / Sub (Calls) | `B_oracle` F1 / Sub | Δ Sub `A→B1` (`p` / `p_holm`) | Schema OK | p50 `A → B1 → B2` |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -112,15 +66,13 @@ Evaluated with the audited v1.1 harness (`4,163` collision-free BCN articles, fi
 | `Qwen3.6-35B-A3B-oQ6e-mtp` (29.7 GB) | 78.2% / 55.6% | **94.3% / 80.6%** | 88.0% / 58.3% (`0.42`) | 94.3% / 80.6% | +25.0 pp (`0.0225` / `0.0674`) | 97.2–100% | 3.0s → 9.8s → 18.5s |
 | `Qwen3.8-Flash-Next-oQ4e-mtp` (103.9 GB) | 91.5% / 77.8% | **97.1% / 86.1%** | **97.1% / 88.9%** (`2.67`) | 97.1% / 86.1% | +8.3 pp (`0.5078` / `0.5078`) | 100.0% | 11.3s → 15.0s → 33.8s |
 
-- **Corpus index citation existence:** `100.0%` of cited articles existed in the BCN index (`0.0%` non-existent UIDs; note this measures index existence, not statutory currency or doctrinal relevance).
-- **Preflight checks:** `results/hard-v1/preflight.json` recorded `schema_warning=null` on all 5 models; `B1_rag` chat latency excludes precomputed query embedding/retrieval overhead, while `B2_tools` includes full tool-loop wall time.
-- Full statistical report: [`results/hard-v1/report.md`](results/hard-v1/report.md) · Interactive dashboard: [`results/hard-v1/dashboard.html`](results/hard-v1/dashboard.html).
+100.0% of cited articles existed in the BCN index (`0.0%` non-existent UIDs; existence only, not currency or doctrinal fit). `results/hard-v1/preflight.json` recorded `schema_warning=null` on all 5 models. `B1_rag` chat latency excludes precomputed query embedding and retrieval overhead, while `B2_tools` includes full tool-loop wall time. Full report: [`results/hard-v1/report.md`](results/hard-v1/report.md) · [`results/hard-v1/dashboard.html`](results/hard-v1/dashboard.html).
 
 ---
 
-## Stratified Benchmark (`results/test-v1`: N = 120 Standard vs. Borderline × 5 Models = 1,200 Evaluations)
+### Stratified test split (`results/test-v1`: N = 120 standard vs borderline × 5 models = 1,200 evaluations)
 
-To test whether injecting statutory codes introduces noise on **standard** courtroom filings (60 standard + 60 contextual borderline), we evaluated all 5 local models on `data/dataset/test.jsonl` comparing `A_closed` vs. `B1_rag` (`Recall@5 = 86.4%`):
+To check whether injecting statutory text adds noise on routine courtroom filings (60 standard + 60 borderline), I evaluated all 5 local models on `data/dataset/test.jsonl` comparing `A_closed` vs `B1_rag` (`Recall@5 = 86.4%`):
 
 ![Stratified Test Dashboard](results/test-v1/dashboard.png)
 
@@ -132,64 +84,106 @@ To test whether injecting statutory codes introduces noise on **standard** court
 | `gemma-4-26B-A4B-it-oQ6e-mtp` | 98.3% / 89.2% | 97.7% / **95.0%** | 100% → 100% | +5.8 pp (`0.0923` / `0.2769`) | 97.5%* | 3.2s → 4.8s |
 | `Qwen3.8-Flash-Next-oQ4e-mtp` | 99.2% / 92.5% | 99.2% / **94.2%** | 100% → 100% | +1.7 pp (`0.7539` / `0.7539`) | 100.0% | 4.7s → 8.2s |
 
-**Highlights from `test-v1`:**
-- **Zero Level-1 regression on Standard filings (`100% → 100%` across all 5 models):** adding official BCN articles preserved 100% Level-1 accuracy on standard filings (at Level-2 Standard, `Qwen3.8-Flash-Next` moved from `58/60` to `57/60` on `C04-S04`/`C08-S03`) while delivering Holm-significant Level-2 gains on `Qwen3.6-35B` (`+8.3 pp`, `p_holm = 0.0097`) and `Inkling-2-Mini` (`+6.7 pp`, `p_holm = 0.0312`).
-- **Observed latency speedup on `Inkling-2-Mini`:** median latency dropped `39%` under RAG (`17.3s → 10.6s`, hypothesis: direct access to the statutory text reduced internal reasoning length).
-- **\*Operational failure mode caught:** `gemma-4-26B-A4B`'s 3 Level-1 regressions in `B1_rag` (`C07-B03`, `C07-B04`, `C07-B05`) were empty responses (`completion_tokens=0`, `prompt_tokens=0`, `finish_reason=None`) under concurrency on long `CPC:464` prompts—underscoring why production pipelines need schema-check + bounded retry.
-- **Corpus index citation existence:** `0.0%` non-existent UIDs across all `2,580` citations in `test-v1`. Full report: [`results/test-v1/report.md`](results/test-v1/report.md).
+Adding official BCN articles caused zero Level-1 regressions on standard filings (`100% → 100%` across all 5 models; at Level-2 Standard, `Qwen3.8-Flash-Next` moved from `58/60` to `57/60` on `C04-S04`/`C08-S03`) and delivered Holm-significant Level-2 gains on `Qwen3.6-35B` (`+8.3 pp`, `p_holm = 0.0097`) and `Inkling-2-Mini` (`+6.7 pp`, `p_holm = 0.0312`). On `Inkling-2-Mini`, median latency actually dropped 39% under RAG (`17.3s → 10.6s`), likely because reading the article directly shortened internal reasoning.
+
+*The 3 Level-1 drops on `gemma-4-26B-A4B` in `B1_rag` (`C07-B03`, `C07-B04`, `C07-B05`) were operational empty completions (`completion_tokens=0`, `prompt_tokens=0`, `finish_reason=None`) under concurrency on long `CPC:464` prompts, which led directly to adding schema checks and bounded retries in v1.1. Across all `2,580` citations in `test-v1`, `0.0%` referenced non-existent UIDs. Full report: [`results/test-v1/report.md`](results/test-v1/report.md).
 
 ---
 
-## Expanded Cataloged Benchmark Split (`data/dataset/v2_expanded.jsonl` — 72 New Cases)
+## What is inside the toolkit
 
-To support harder, contamination-free follow-up benchmarks without modifying the frozen `v1` splits, `scripts/build_v2_expanded.py` provides **72 newly authored, zero-PII cataloged cases** covering **all 12 classes and all 31 subclasses** (6 per class: `24 borderline`, `24 adversarial_distractor` with Civil Code context distractors, `24 strict_normative`), tagged with `difficulty_tags`, `court_level`, `procedural_stage`, and `confusion_pair`, verified against the collision-free `4,163`-article BCN corpus with zero revoked `gold_articles`.
+### 10-statute BCN corpus, cross-reference graph, and citation verifier
+
+The corpus expands beyond the original `CC` / `CPC` / `COT` trio to 10 official statutes from BCN / LeyChile: **7,102 articles** (6,334 `vigente`, 738 `derogado`, 30 `parcialmente_derogado`) stored as [compressed JSON Lines](data/codes/corpus_articles.jsonl.gz). Loading enforces an exact SHA-256 and article-count match against [the manifest](data/codes/manifest.json).
+
+On top of the corpus sits a directed SQLite graph (`article_refs`, **2,882 edges** with **32 of 32 canonical cross-reference pairs** verified) and a deterministic verifier, `check_citations(text)`. It classifies every mention into `valid_vigente`, `derogado`, `parcialmente_derogado`, `not_found`, or `ambiguous_code`, separates historical *Código de Comercio* Libro IV articles from active Book I articles, catches repealed *incisos* (including editorial-note derogations), refuses to certify unverified subdivisions on repealed stubs, and marks excluded transitory provisions as `not_found` with an explicit coverage warning.
+
+### Local MCP server (`chilean-legal-mcp`)
+
+The corpus, graph, citation verifier, and procedural deadline engine are exposed as an eight-tool local MCP server over `stdio` or localhost Streamable HTTP (`127.0.0.1:8765/mcp`). Responses are capped at 32 KiB with explicit truncation markers, input arguments are bounded, and internal exceptions are sanitized so local paths and tracebacks never cross the wire.
+
+Install the optional extra with `uv sync --extra mcp`. See [`docs/mcp-server.md`](docs/mcp-server.md) for client configuration and tool schemas.
+
+### Cross-fuero and multi-petition evaluation (`taxonomy_v2.yaml` & `sprint2_multifuero.jsonl`)
+
+Real filings rarely contain one isolated request. [Taxonomy v2.0](configs/taxonomy_v2.yaml) preserves the 12 civil classes and 31 subclasses from [frozen v1.1](configs/taxonomy.yaml), then adds four cross-fuero classes (urban lease *monitorio*, labor, family, and electronic appearance) and nine types of accessory petitions (*otrosíes*) for 16 principal classes and 41 subclasses in total. Like v1.1, its definitions contain zero article numbers.
+
+The sealed multi-fuero split ([`data/dataset/sprint2_multifuero.jsonl`](data/dataset/sprint2_multifuero.jsonl)) contains 64 synthetic filings across eight balanced classes arranged in 32 control/trap pairs, where each pair keeps the facts, principal petition, and *otrosíes* identical and swaps a single citation. Reports track principal and subclass accuracy, set agreement for *otrosíes*, macro-F1 by taxonomic *fuero* and effective court jurisdiction, and signed trap-minus-control deltas. Full contract: [`docs/sprint2-legal-spec.md`](docs/sprint2-legal-spec.md).
+
+```bash
+uv run legal-eval run --run-id sprint2-multifuero \
+  --taxonomy configs/taxonomy_v2.yaml \
+  --dataset data/dataset/sprint2_multifuero.jsonl
+```
+
+### Offline Chilean procedural deadlines (`legal-eval deadline`)
+
+Calculating a Chilean procedural deadline by hand or with a generic LLM is error-prone: judicial business days run Monday to Saturday under `CPC:66` and `C_TRAB:435`, holiday shifts follow Ley 19.668 and Ley 20.299, and *Día Nacional de los Pueblos Indígenas* tracks the winter solstice in Santiago (Ley 21.357).
+
+The offline engine computes 18 BCN-verified deadlines across calendar days, Monday-to-Saturday business days, months, and years using a 2024-2030 national calendar. Its catalog is verified against a pinned SHA-256 digest before returning a date, and cases that depend on unverified facts (such as *tabla de emplazamiento*, administrative suspension under `C_TRAB:168`, or `LEY_19968:58`) fail closed with `needs_review` and a null due date. Confirm the effective trigger and any extraordinary or territorial holidays before relying on a date. Both `list_deadlines` and `calculate_deadline` are also exposed through `chilean-legal-mcp`. [Catalog](configs/deadlines_catalog.yaml) · [MCP setup](docs/mcp-server.md)
+
+```bash
+uv run legal-eval deadline list --fuero civil --code CPC
+uv run legal-eval deadline calc cpc_contestacion_ordinario --start 2026-03-30 --json
+```
+
+That example returns `2026-04-22` under the ordinary nationwide calendar, along with every skipped Sunday/holiday and its statutory source.
+
+### Local-only PDF and OCR citation audit (`legal-eval analyze-pdf`)
+
+```bash
+# Native text extraction and deterministic citation audit (fully offline)
+uv run legal-eval analyze-pdf escrito.pdf --out analisis.json
+
+# Force local OCR on all pages and run opt-in classification on localhost
+uv run legal-eval analyze-pdf escrito.pdf --force-ocr --ocr-model GLM-OCR \
+  --classify --model local-model --base-url http://127.0.0.1:8000/v1 --out analisis.json
+```
+
+Native extraction uses `pypdf`. Empty pages, pages below 20 alphanumeric characters, or pages exceeding 2% Unicode replacement characters fall back to OCR via Poppler's `pdftoppm` (or `pypdfium2` + Pillow) and a local OpenAI-compatible VLM server ([GLM-OCR reference](https://huggingface.co/zai-org/GLM-OCR#prompt-limited)). Both OCR and optional classification accept only HTTP or HTTPS loopback endpoints (`127.0.0.1`, `localhost`, `::1`), rejecting external hosts before sending a single request so page images and transcripts stay on the machine.
+
+When OCR runs on a page that already had native text, the pipeline checks for critical polarity or citation conflicts (like `"No procede."` turning into `"Procede."` or `"Art. 945 del CC."` losing its article number) and flags `needs_review` instead of classifying silently. Output JSON contains the transcription, page offsets, citation audit, optional one-hop cross-references, and candidate deadlines with their legal triggers (never inventing a due date without a verified trigger). Defaults cap processing at 25 MiB, 50 pages, 4 million pixels per rendered page, and 120 seconds. Because the JSON includes the transcript, store it with the same access controls as the source PDF.
 
 ---
 
-## Audit Log & `v1` Errata
+## Things that broke and what I fixed
 
-An independent legal and code audit (conducted after publishing `v1`) verified full reproducibility of all `hard-v1`/`test-v1` metrics and surfaced key engineering and doctrinal improvements now fixed in `main`:
+Keeping an honest record of what broke along the way mattered more to me than polishing away the rough edges:
 
-- **Fixed in `main` (v1.1):**
-  - `bcn_ingest.py`: added full support for hyphenated and lettered Chilean articles (`CC:1792-8`, `CC:225-2`, `COT:323 bis A`; recovering 39 previously-colliding BCN nodes → `4,163` total) and fail-closed `id_parte` collision detection.
-  - `index.py`: fixed 4-column SQLite FTS5 `bm25(articles_fts, 0.0, 0.0, 2.0, 1.0)` weights, strict full-match `get_article()`, and list-citation regex (`artículos 303 N° 4 y 305 del CPC`).
-  - `tools.py`: raised `tool_result_max_chars` to `6,000` so full 18-numeral articles (`COT:196`, `CPC:464`) are never truncated, plus strict malformed-argument handling.
-  - `metrics.py`: upgraded to stratified per-class bootstrap CIs and Holm-Bonferroni adjusted p-values (recomputed cleanly on `results/hard-v1` and `results/test-v1`).
-- **Known `v1` dataset errata (preserved frozen in `dev`/`test`/`hard_normative` for `v1` comparability; addressed in `v2_expanded`):**
-  - `H01-03` & `C01-B06` reference `CC:945` (revoked in CC; current substantive rule is art. 56 *Código de Aguas*).
-  - `C03-S06` (400 quintales de trigo) maps doctrinally to `CPC:438 N° 3` (*género determinado*) rather than N° 2; `H03-03`/`C03-B05` include `CPC:439` without a partly liquid debt.
-  - `C11-B04` & `H11-02` address the `CPC:201 inc. 2°` special reconsideration to a *Juzgado Civil* rather than the appellate court (*Corte de Apelaciones*).
-  - `C01-B02` & `C07-B02` pair a promissory note (*pagaré*) with `CC:2515` rather than Ley 18.092 arts. 98 & 107.
+- **Prompt leakage during `dev` calibration (v1.0 → v1.1).** Early `A_closed` runs hit 100% accuracy because subclass IDs and descriptions included article numbers (`CPC art. 303`, `otra_464`). I removed every digit from `taxonomy.yaml` and `taxonomy_v2.yaml` and added a unit test that fails CI if any article number creeps back into closed-book prompts.
+- **BCN mid-word footnotes and colliding identifiers.** LeyChile inserts `<span class="n">` modification notes right inside words (`Deroga<span class="n">...</span>do.`) and repeats numbers across hyphenated, lettered, and Book IV articles (`CC:1792-8`, `COT:323 bis A`, `C_COM:libro-iv/1`, `LEY_19968:102 a`). Fixing the HTML cleaner, unifying normalization, and adding fail-closed `id_parte` checks recovered 39 colliding articles in v1.1 and verified round-trip lookup across all 7,102 UIDs.
+- **Silent tool-calling refusal and concurrency empty completions.** `gemma-4-26B` made zero tool calls in `hard-v1` because the user prompt contradicted `tool_choice="auto"`, and long `CPC:464` prompts triggered occasional 0-token completions under concurrency. Separating the tool-loop prompt, raising `tool_result_max_chars` to `6,000` (so 18-numeral articles like `COT:196` and `CPC:464` are never truncated), and adding schema-checked retries fixed both.
+- **Frozen `v1` dataset errata.** After an independent legal audit of `v1`, four doctrinal quirks surfaced in the original splits: `H01-03`/`C01-B06` cite repealed `CC:945` (now `C_AGUAS:56`), `C03-S06` maps to `CPC:438 N° 3` rather than N° 2 (and `H03-03`/`C03-B05` cite `CPC:439` without a partly liquid debt), `C11-B04`/`H11-02` direct `CPC:201 inc. 2°` reconsideration to a *Juzgado Civil* instead of the *Corte de Apelaciones*, and `C01-B02`/`C07-B02` pair a promissory note with `CC:2515` instead of `LEY_18092:98/107`. Rather than quietly mutating published v1 numbers, I kept `dev`/`test`/`hard_normative` frozen and addressed every one in `v2_expanded` (72 cases) and `sprint2_multifuero` (64 cases).
 
 ---
 
-## Experimental Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
     BCN["BCN / LeyChile API<br/>10 statutes"] --> Ingest["bcn_ingest.py<br/>7,102 articles"]
-    Ingest --> Index["index.py<br/>Citation lookup, SQLite FTS5 BM25, local embeddings (RRF), cross-references"]
+    Ingest --> Index["index.py + graph.py<br/>Citations, SQLite FTS5 BM25, RRF, 2,882 cross-refs"]
     Index --> MCP["chilean-legal-mcp<br/>8 local tools"]
-    Dataset["Zero-PII Gold Datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72) · sprint2_multifuero (64)"] --> Runner["runner.py (Resumable)"]
+    Deadlines["deadlines.py<br/>18 BCN terms + 2024-2030 holidays"] --> MCP
+    Index --> PDF["ocr_pipeline.py<br/>Loopback PDF / OCR citation audit"]
+    Deadlines --> PDF
+    Dataset["Zero-PII Datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72) · sprint2_multifuero (64)"] --> Runner["runner.py (Resumable)"]
     Index -->|"B1_rag / B_oracle"| Runner
     Index -->|"B2_tools (3 bounded tools)"| Runner
     Runner --> OMLX["Local OpenAI-Compatible Server<br/>(oMLX / vLLM / Ollama)"]
-    Runner --> Metrics["metrics.py<br/>Stratified Bootstrap CI · Exact McNemar + Holm · Helped/Hurt"]
+    Runner --> Metrics["metrics.py<br/>Stratified Bootstrap CI · Exact McNemar + Holm · Otrosíes & Traps"]
     Metrics --> Report["report.py + visualize.py<br/>Markdown + HTML Dashboard"]
 ```
 
-### Taxonomy (12 Primary Civil Procedural Classes + 31 Fine-Grained Subclasses)
-`demanda_declarativa` · `demanda_ejecutiva` · `gestion_preparatoria` · `medida_prejudicial_o_precautoria` · `contestacion_defensa_fondo` · `excepcion_dilatoria` · `oposicion_excepciones_ejecutivo` · `incidente_nulidad_procesal` · `incidente_termino_anormal` · `inhabilidad_o_competencia_organica` · `recurso_ordinario` · `recurso_extraordinario`
-
-See [`docs/methodology.md`](docs/methodology.md) for full methodology, BCN HTML parsing details, and statistical design.
+Detailed design notes live in [`docs/methodology.md`](docs/methodology.md), [`docs/sprint1-legal-spec.md`](docs/sprint1-legal-spec.md), and [`docs/sprint2-legal-spec.md`](docs/sprint2-legal-spec.md).
 
 ---
 
 ## Quickstart
 
-### 1. Offline Verification (No GPU or Server Required)
+### 1. Offline verification (no GPU or server required)
 
-CI runs 198 tests, verifies all four dataset builders, and regenerates the three frozen evaluation reports from stored predictions.
+CI runs all 198 tests, validates all four dataset builders against the BCN snapshot, and regenerates the three frozen evaluation reports from stored predictions.
 
 ```bash
 uv sync --locked --extra dev --extra mcp
@@ -201,22 +195,23 @@ uv run legal-eval report results/test-v1
 uv run legal-eval report results/v2-expanded
 ```
 
-### 2. Run Against Your Own Local OpenAI-Compatible Server (oMLX, vLLM, Ollama, LM Studio)
+### 2. Run against a local OpenAI-compatible server (oMLX, vLLM, Ollama, LM Studio)
+
 ```bash
 cp .env.example .env
 export OMLX_BASE_URL="http://127.0.0.1:8000/v1"
 export OMLX_API_KEY="your-local-api-key"
 
-# (Optional) Refresh the ten-statute corpus from BCN / LeyChile
+# Optional: refresh the 10-statute snapshot directly from BCN / LeyChile
 uv run legal-eval ingest --profile full
 
-# Build local dense embeddings for the loaded corpus
+# Build local dense embeddings for the active corpus
 uv run legal-eval build-embeddings --batch-size 16
 
 # Verify plain chat, strict JSON Schema enforcement, and tool calling
 uv run legal-eval preflight
 
-# Run resumable evaluation (e.g. on v2_expanded.jsonl)
+# Run a resumable evaluation (for example on v2_expanded.jsonl)
 uv run legal-eval run \
   --run-id v2-run \
   --dataset data/dataset/v2_expanded.jsonl \
@@ -225,40 +220,40 @@ uv run legal-eval run \
 
 ---
 
-## Repository Layout
+## Repository layout
 
 ```text
 chilean-legal-eval/
 ├── configs/
-│   ├── deadlines_catalog.yaml       # Verified deadlines and holiday rules
-│   ├── models.yaml                  # Model matrix, reasoning policy, budgets
-│   ├── statutes_catalog.yaml        # Coverage, statute metadata, and canonical references
-│   ├── taxonomy.yaml                # Frozen v1.1 civil taxonomy
-│   └── taxonomy_v2.yaml             # 16 primary classes, 41 subclasses, nine otrosíes
+│   ├── deadlines_catalog.yaml       # 18 BCN-verified deadlines and Chilean holiday rules
+│   ├── models.yaml                  # Local model matrix, reasoning policy, token budgets
+│   ├── statutes_catalog.yaml        # 10-statute metadata, aliases, sentinels, 32 canonical refs
+│   ├── taxonomy.yaml                # Frozen v1.1 civil taxonomy (12 classes, 31 subclasses)
+│   └── taxonomy_v2.yaml             # Cross-fuero v2.0 taxonomy (16 classes, 41 subclasses, 9 otrosíes)
 ├── data/
 │   ├── codes/
 │   │   ├── corpus_articles.jsonl.gz # Compressed snapshot of 7,102 official BCN articles
-│   │   └── manifest.json            # BCN idNorma provenance & SHA-256 hashes
+│   │   └── manifest.json            # BCN idNorma provenance and SHA-256 verification hashes
 │   └── dataset/
 │       ├── dev.jsonl                # 24 calibration cases (12 standard / 12 borderline)
 │       ├── test.jsonl               # 120 stratified cases (60 standard / 60 borderline)
 │       ├── hard_normative.jsonl     # 36 strict-statutory challenge cases
 │       ├── v2_expanded.jsonl        # 72 cataloged cases (24 borderline / 24 adversarial / 24 strict)
-│       └── sprint2_multifuero.jsonl  # 64 synthetic filings in 32 citation pairs
+│       └── sprint2_multifuero.jsonl # 64 synthetic filings in 32 control/trap citation pairs
 ├── docs/
-│   ├── mcp-server.md                # Local MCP setup and tool reference
-│   ├── methodology.md              # Anti-leakage design, BCN parsing, statistical tests
-│   ├── sprint1-legal-spec.md        # Corpus and legal acceptance cases
-│   └── sprint2-legal-spec.md        # Multi-petition, deadline, and PDF audit contract
+│   ├── mcp-server.md                # Local MCP server setup and 8-tool reference
+│   ├── methodology.md               # Anti-leakage design, BCN HTML parsing, statistical tests
+│   ├── sprint1-legal-spec.md        # 10-statute corpus, citation verifier, and graph contract
+│   └── sprint2-legal-spec.md        # Multi-petition, deadlines, and local PDF/OCR contract
 ├── results/
-│   ├── v2-expanded/                 # 1,440 evals: 72 cataloged cases across 31 subclasses (v1.1 harness)
+│   ├── v2-expanded/                 # 1,440 evals: 72 cataloged cases across 31 subclasses
 │   ├── hard-v1/                     # 720 evals: 4-arm A vs B1_rag vs B2_tools vs B_oracle
-│   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline (A vs B1_rag)
-├── scripts/                         # Deterministic dataset builders & BCN cross-validators
-├── src/legal_eval/                  # Corpus, deadline engine, PDF pipeline, MCP, evaluation and reports
-└── tests/                           # Corpus, benchmarks, deadlines, MCP, and local PDF pipeline
+│   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline
+├── scripts/                         # Deterministic dataset builders and BCN cross-validators
+├── src/legal_eval/                  # Corpus, graph, deadlines, PDF/OCR, MCP, eval, and reports
+└── tests/                           # 198 automated tests (corpus, benchmarks, deadlines, MCP, PDF)
 ```
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Statutory texts in `data/codes/corpus_articles.jsonl.gz` are public-domain Chilean legislation sourced from the Biblioteca del Congreso Nacional (BCN).
+MIT — see [`LICENSE`](LICENSE). Statutory texts in `data/codes/corpus_articles.jsonl.gz` are public-domain Chilean legislation sourced from the *Biblioteca del Congreso Nacional* (BCN).
