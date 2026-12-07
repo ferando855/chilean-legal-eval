@@ -6,7 +6,14 @@
 
 **A reproducible benchmark and evaluation harness measuring how statutory code retrieval affects local LLMs on Chilean civil judicial filing classification (*escritos judiciales civiles*).**
 
-Compares **Closed-book** inference against **Code-augmented** inference over Chile's three foundational civil/procedural statutes—**Código Civil (CC)**, **Código de Procedimiento Civil (CPC)**, and **Código Orgánico de Tribunales (COT)** (`4,163` official articles ingested directly from Chile's *Biblioteca del Congreso Nacional — BCN / LeyChile*)—served locally on Apple Silicon via **oMLX**.
+The published benchmarks compare **Closed-book** and **Code-augmented** inference on Apple Silicon via **oMLX**. They use a snapshot of **Código Civil (CC)**, **Código de Procedimiento Civil (CPC)**, and **Código Orgánico de Tribunales (COT)** from Chile's *Biblioteca del Congreso Nacional* (BCN / LeyChile).
+
+## Sprint 1 statutory corpus and local tools
+
+- **Official BCN corpus.** Ten statutes and **7,102 articles** (6,334 `vigente`, 738 `derogado`, 30 `parcialmente_derogado`). The zero-PII corpus is stored as [compressed JSON Lines](data/codes/corpus_articles.jsonl.gz). Loading requires an exact SHA-256 and article count match against [the manifest](data/codes/manifest.json).
+- **Cross-reference graph.** SQLite's `article_refs` contains **2,882 directed edges** with **32 of 32 canonical pairs** verified. Search can follow one outgoing hop from the cited article or division.
+- **Deterministic citation verification.** `check_citations` reports `valid_vigente`, `derogado`, `parcialmente_derogado`, `not_found`, or `ambiguous_code`. It disambiguates historical Libro IV citations, identifies repealed incisos, and treats transitory provisions outside the indexed scope as `not_found`.
+- **Local MCP server.** `chilean-legal-mcp` exposes six tools over stdio or localhost Streamable HTTP. Install the extra with `uv sync --extra mcp`. [Setup and tool reference](docs/mcp-server.md)
 
 ---
 
@@ -118,8 +125,9 @@ An independent legal and code audit (conducted after publishing `v1`) verified f
 
 ```mermaid
 flowchart LR
-    BCN["BCN / LeyChile API<br/>CC (172986) · CPC (22740) · COT (25563)"] --> Ingest["bcn_ingest.py<br/>4,163 collision-free articles"]
-    Ingest --> Index["index.py<br/>Regex Citations + SQLite FTS5 BM25 + Local Embeddings (RRF)"]
+    BCN["BCN / LeyChile API<br/>10 statutes"] --> Ingest["bcn_ingest.py<br/>7,102 articles"]
+    Ingest --> Index["index.py<br/>Citation lookup, SQLite FTS5 BM25, local embeddings (RRF), cross-references"]
+    Index --> MCP["chilean-legal-mcp<br/>6 local tools"]
     Dataset["Zero-PII Gold Datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72)"] --> Runner["runner.py (Resumable)"]
     Index -->|"B1_rag / B_oracle"| Runner
     Index -->|"B2_tools (3 bounded tools)"| Runner
@@ -139,12 +147,13 @@ See [`docs/methodology.md`](docs/methodology.md) for full methodology, BCN HTML 
 
 ### 1. Offline Verification (No GPU or Server Required)
 ```bash
-uv sync --locked --extra dev
+uv sync --locked --extra dev --extra mcp
 uv run pytest -v
 
 # Regenerate Markdown report, JSON metrics, and HTML dashboard from checked-in predictions
 uv run legal-eval report results/hard-v1
 uv run legal-eval report results/test-v1
+uv run legal-eval report results/v2-expanded
 ```
 
 ### 2. Run Against Your Own Local OpenAI-Compatible Server (oMLX, vLLM, Ollama, LM Studio)
@@ -153,10 +162,10 @@ cp .env.example .env
 export OMLX_BASE_URL="http://127.0.0.1:8000/v1"
 export OMLX_API_KEY="your-local-api-key"
 
-# (Optional) Refresh official CC, CPC, and COT directly from BCN / LeyChile
-uv run legal-eval ingest
+# (Optional) Refresh the ten-statute corpus from BCN / LeyChile
+uv run legal-eval ingest --profile full
 
-# Build local dense embeddings over all 4,163 statutory articles
+# Build local dense embeddings for the loaded corpus
 uv run legal-eval build-embeddings --batch-size 16
 
 # Verify plain chat, strict JSON Schema enforcement, and tool calling
@@ -177,10 +186,11 @@ uv run legal-eval run \
 chilean-legal-eval/
 ├── configs/
 │   ├── models.yaml                  # Model matrix, reasoning policy, budgets
+│   ├── statutes_catalog.yaml        # Coverage, statute metadata, and canonical references
 │   └── taxonomy.yaml                # 12 conceptual classes + 31 subclasses (zero article-to-class cheat sheet)
 ├── data/
 │   ├── codes/
-│   │   ├── corpus_articles.jsonl    # 4,163 collision-free official BCN articles (CC, CPC, COT)
+│   │   ├── corpus_articles.jsonl.gz # Compressed snapshot of 7,102 official BCN articles
 │   │   └── manifest.json            # BCN idNorma provenance & SHA-256 hashes
 │   └── dataset/
 │       ├── dev.jsonl                # 24 calibration cases (12 standard / 12 borderline)
@@ -188,16 +198,18 @@ chilean-legal-eval/
 │       ├── hard_normative.jsonl     # 36 strict-statutory challenge cases
 │       └── v2_expanded.jsonl        # 72 cataloged cases (24 borderline / 24 adversarial / 24 strict)
 ├── docs/
-│   └── methodology.md               # Anti-leakage design, BCN parsing, statistical tests
+│   ├── mcp-server.md                # Local MCP setup and tool reference
+│   ├── methodology.md              # Anti-leakage design, BCN parsing, statistical tests
+│   └── sprint1-legal-spec.md        # Scope and legal acceptance cases
 ├── results/
 │   ├── v2-expanded/                 # 1,440 evals: 72 cataloged cases across 31 subclasses (v1.1 harness)
 │   ├── hard-v1/                     # 720 evals: 4-arm A vs B1_rag vs B2_tools vs B_oracle
 │   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline (A vs B1_rag)
 ├── scripts/                         # Deterministic dataset builders & BCN cross-validators
-├── src/legal_eval/                  # Core package (ingest, hybrid index, client, tools, runner, metrics, report)
-└── tests/                           # Offline unit tests + corpus/dataset/anti-leakage integrity checks
+├── src/legal_eval/                  # Core package (ingest, hybrid index, graph, MCP, evaluation and reports)
+└── tests/                           # Corpus, dataset, benchmark harness and MCP integration checks
 ```
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Statutory texts in `data/codes/corpus_articles.jsonl` are public-domain Chilean legislation sourced from the Biblioteca del Congreso Nacional (BCN).
+MIT — see [`LICENSE`](LICENSE). Statutory texts in `data/codes/corpus_articles.jsonl.gz` are public-domain Chilean legislation sourced from the Biblioteca del Congreso Nacional (BCN).

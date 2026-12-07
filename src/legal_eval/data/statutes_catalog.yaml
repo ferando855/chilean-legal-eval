@@ -1,0 +1,543 @@
+# Referencias para recuperación y validación de citas. Contrato en docs/sprint1-legal-spec.md.
+version: "1.0"
+as_of: "2026-12-06"
+statutes:
+  - code: CC
+    id_norma: 172986
+    official_name: "Código Civil"
+    fuero: civil
+    scope: "Articulado permanente del Código Civil incorporado en el artículo 2 del DFL 1 de 2000."
+    version_desde: "2025-08-28"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=172986&idVersion=2025-08-28"
+    aliases:
+      - "Código Civil"
+      - "Cód. Civil"
+      - "Cód. Civ."
+      - "C. Civil"
+      - "C. Civ."
+      - "CC"
+      - "C.C."
+      - "C. C."
+      - "Código Civil chileno"
+      - "Código de Bello"
+    sentinel_articles:
+      - article_num: "945"
+        status: derogado
+        description: "Cegamiento de pozo en el antiguo texto civil."
+      - article_num: "1545"
+        status: valid_vigente
+        description: "Fuerza obligatoria del contrato."
+      - article_num: "1698"
+        status: valid_vigente
+        description: "Carga de probar la obligación o su extinción."
+      - article_num: "1792-8"
+        status: valid_vigente
+        description: "Bienes adquiridos por causa anterior al régimen de participación."
+      - article_num: "2515"
+        status: valid_vigente
+        description: "Plazos generales de las acciones ejecutivas y ordinarias."
+
+  - code: CPC
+    id_norma: 22740
+    official_name: "Código de Procedimiento Civil"
+    fuero: procesal_civil
+    scope: "Libros I a IV del Código de Procedimiento Civil."
+    version_desde: "2022-09-15"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=22740&idVersion=2022-09-15"
+    aliases:
+      - "Código de Procedimiento Civil"
+      - "Cód. de Procedimiento Civil"
+      - "Cód. de Proc. Civil"
+      - "Cód. Proc. Civ."
+      - "C. de P. C."
+      - "C. de Proc. Civil"
+      - "CPC"
+      - "C.P.C."
+      - "C. P. C."
+      - "Ley 1.552"
+    sentinel_articles:
+      - article_num: "170"
+        status: valid_vigente
+        description: "Contenido de la sentencia definitiva."
+      - article_num: "254"
+        status: valid_vigente
+        description: "Requisitos de la demanda."
+      - article_num: "464"
+        status: valid_vigente
+        description: "Excepciones admisibles en juicio ejecutivo."
+      - article_num: "680"
+        status: parcialmente_derogado
+        description: "Procedimiento sumario. El N° 5 está derogado."
+      - article_num: "768"
+        status: valid_vigente
+        description: "Causales de casación en la forma."
+
+  - code: COT
+    id_norma: 25563
+    official_name: "Código Orgánico de Tribunales"
+    fuero: organico_transversal
+    scope: "Articulado permanente del Código Orgánico de Tribunales."
+    version_desde: "2026-04-02"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=25563&idVersion=2026-04-02"
+    aliases:
+      - "Código Orgánico de Tribunales"
+      - "Cód. Orgánico de Tribunales"
+      - "Cód. Org. de Tribunales"
+      - "Cód. Org. Trib."
+      - "C. Org. de Trib."
+      - "COT"
+      - "C.O.T."
+      - "C. O. T."
+      - "Ley 7.421"
+    sentinel_articles:
+      - article_num: "5"
+        status: valid_vigente
+        description: "Tribunales ordinarios y especiales."
+      - article_num: "194"
+        status: valid_vigente
+        description: "Pérdida de competencia por inhabilidad."
+      - article_num: "195"
+        status: valid_vigente
+        description: "Causas de implicancia."
+      - article_num: "196"
+        status: valid_vigente
+        description: "Causas de recusación."
+
+  - code: LEY_20886
+    id_norma: 1085545
+    official_name: "Modifica el Código de Procedimiento Civil, para establecer la tramitación digital de los procedimientos judiciales"
+    fuero: procesal_transversal
+    scope: "Título I, artículos 1 a 11, sobre tramitación electrónica."
+    version_desde: "2021-12-11"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=1085545&idVersion=2021-12-11"
+    aliases:
+      - "Ley 20.886"
+      - "Ley N° 20.886"
+      - "Ley Nº 20.886"
+      - "Ley núm. 20.886"
+      - "Ley 20886"
+      - "Ley de Tramitación Electrónica"
+      - "Ley sobre Tramitación Electrónica"
+      - "Ley de Tramitación Electrónica de los Procedimientos Judiciales"
+      - "Ley de Tramitación Digital"
+      - "LTE"
+      - "L.T.E."
+    sentinel_articles:
+      - article_num: "1"
+        status: valid_vigente
+        description: "Tribunales comprendidos y excepción militar."
+      - article_num: "5"
+        status: valid_vigente
+        description: "Ingreso de demandas y escritos."
+      - article_num: "6"
+        status: valid_vigente
+        description: "Presentación de documentos y títulos ejecutivos."
+      - article_num: "7"
+        status: valid_vigente
+        description: "Constitución electrónica de patrocinio y mandato."
+      - article_num: "8"
+        status: valid_vigente
+        description: "Proposición y aceptación judicial de una notificación electrónica."
+
+  - code: LEY_18092
+    id_norma: 29517
+    official_name: "Dicta nuevas normas sobre letra de cambio y pagaré y deroga disposiciones del Código de Comercio"
+    fuero: civil_mercantil
+    scope: "Títulos I a III sobre letra de cambio, pagaré y disposiciones varias."
+    version_desde: "2014-10-10"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=29517&idVersion=2014-10-10"
+    aliases:
+      - "Ley 18.092"
+      - "Ley N° 18.092"
+      - "Ley Nº 18.092"
+      - "Ley núm. 18.092"
+      - "Ley 18092"
+      - "Ley sobre Letra de Cambio y Pagaré"
+      - "Ley de Letra de Cambio y Pagaré"
+      - "Ley de Letras de Cambio y Pagarés"
+      - "Ley sobre Letras de Cambio y Pagarés"
+      - "Ley de Letras de Cambio y Pagaré"
+      - "Ley Cambiaria"
+    sentinel_articles:
+      - article_num: "98"
+        status: valid_vigente
+        description: "Prescripción de las acciones cambiarias del portador."
+      - article_num: "100"
+        status: valid_vigente
+        description: "Interrupción de la prescripción cambiaria."
+      - article_num: "102"
+        status: valid_vigente
+        description: "Menciones del pagaré."
+      - article_num: "106"
+        status: valid_vigente
+        description: "Obligación del suscriptor."
+      - article_num: "107"
+        status: valid_vigente
+        description: "Aplicación al pagaré de disposiciones sobre letra de cambio."
+
+  - code: LEY_18101
+    id_norma: 29526
+    official_name: "Fija normas especiales sobre arrendamiento de predios urbanos"
+    fuero: civil_arrendamiento
+    scope: "Articulado permanente sobre arrendamiento de predios urbanos."
+    version_desde: "2022-06-30"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=29526&idVersion=2022-06-30"
+    aliases:
+      - "Ley 18.101"
+      - "Ley N° 18.101"
+      - "Ley Nº 18.101"
+      - "Ley núm. 18.101"
+      - "Ley 18101"
+      - "Ley de Arrendamiento de Predios Urbanos"
+      - "Ley sobre Arrendamiento de Predios Urbanos"
+      - "Ley de Arrendamientos Urbanos"
+      - "Ley de Arrendamiento"
+      - "Ley de Arriendo"
+      - "Ley de Arriendos"
+    sentinel_articles:
+      - article_num: "7"
+        status: valid_vigente
+        description: "Juicios relativos al contrato de arrendamiento."
+      - article_num: "8"
+        status: valid_vigente
+        description: "Reglas del procedimiento especial del título III."
+      - article_num: "18-a"
+        status: valid_vigente
+        description: "Demanda monitoria por rentas y restitución consecuencial."
+      - article_num: "18-c"
+        status: valid_vigente
+        description: "Requerimiento de pago y apercibimiento."
+      - article_num: "18-f"
+        status: valid_vigente
+        description: "Oposición escrita del deudor requerido."
+
+  - code: C_AGUAS
+    id_norma: 5605
+    official_name: "Código de Aguas"
+    fuero: aguas
+    scope: "Libros I a III del Código de Aguas."
+    version_desde: "2026-10-09"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=5605&idVersion=2026-10-09"
+    aliases:
+      - "Código de Aguas"
+      - "Cód. de Aguas"
+      - "C. de Aguas"
+      - "Cód. Aguas"
+      - "C. Aguas"
+      - "C. de Ag."
+      - "CAg"
+      - "C.Ag."
+      - "DFL N° 1.122 de 1981"
+      - "DFL 1122 de 1981"
+    sentinel_articles:
+      - article_num: "56"
+        status: valid_vigente
+        description: "Pozos en suelo propio y condiciones para el cegamiento."
+      - article_num: "177"
+        status: valid_vigente
+        description: "Procedimiento sumario en cuestiones sin procedimiento especial."
+      - article_num: "181"
+        status: valid_vigente
+        description: "Amparo judicial de aguas por obras o hechos recientes."
+      - article_num: "182"
+        status: valid_vigente
+        description: "Contenido de la solicitud de amparo."
+
+  - code: C_COM
+    id_norma: 1974
+    official_name: "Código de Comercio"
+    fuero: civil_mercantil
+    scope: "Articulado permanente, incluido el Libro IV histórico y el Artículo Final."
+    version_desde: "2023-09-23"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=1974&idVersion=2023-09-23"
+    aliases:
+      - "Código de Comercio"
+      - "Cód. de Comercio"
+      - "C. de Comercio"
+      - "Cód. de Com."
+      - "Cód. Com."
+      - "C. Com."
+      - "C. de C."
+      - "CCom"
+      - "C.Com."
+      - "CComercio"
+    sentinel_articles:
+      - article_num: "1"
+        status: valid_vigente
+        description: "Ámbito de las obligaciones comerciales."
+      - article_num: "2"
+        status: valid_vigente
+        description: "Aplicación supletoria del Código Civil."
+      - article_num: "3"
+        status: valid_vigente
+        description: "Actos de comercio."
+      - article_num: "822"
+        status: valid_vigente
+        description: "Plazo de acciones del libro II sin plazo especial."
+
+  - code: C_TRAB
+    id_norma: 207436
+    official_name: "Código del Trabajo"
+    fuero: laboral
+    scope: "Título Preliminar y Libros I a V del Código del Trabajo."
+    version_desde: "2026-07-23"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=207436&idVersion=2026-07-23"
+    aliases:
+      - "Código del Trabajo"
+      - "Código de Trabajo"
+      - "Cód. del Trabajo"
+      - "C. del Trabajo"
+      - "C. del T."
+      - "Cód. Trab."
+      - "C. Trab."
+      - "CT"
+      - "C.T."
+      - "C. T."
+      - "DFL N° 1 de 2002 del Ministerio del Trabajo y Previsión Social"
+    sentinel_articles:
+      - article_num: "420"
+        status: valid_vigente
+        description: "Materias de competencia de los juzgados de letras del trabajo."
+      - article_num: "425"
+        status: valid_vigente
+        description: "Principios del proceso laboral."
+      - article_num: "432"
+        status: valid_vigente
+        description: "Supletoriedad procesal y prelación en procedimientos especiales."
+      - article_num: "446"
+        status: valid_vigente
+        description: "Requisitos de la demanda laboral."
+      - article_num: "453"
+        status: valid_vigente
+        description: "Audiencia preparatoria."
+
+  - code: LEY_19968
+    id_norma: 229557
+    official_name: "Crea los Tribunales de Familia"
+    fuero: familia
+    scope: "Títulos I a VII de la Ley 19.968."
+    version_desde: "2026-07-22"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=229557&idVersion=2026-07-22"
+    aliases:
+      - "Ley 19.968"
+      - "Ley N° 19.968"
+      - "Ley Nº 19.968"
+      - "Ley núm. 19.968"
+      - "Ley 19968"
+      - "Ley de Tribunales de Familia"
+      - "Ley de los Tribunales de Familia"
+      - "Ley que crea los Tribunales de Familia"
+      - "Ley sobre Tribunales de Familia"
+      - "Ley de Juzgados de Familia"
+      - "LTF"
+      - "L.T.F."
+    sentinel_articles:
+      - article_num: "8"
+        status: valid_vigente
+        description: "Competencia material de los juzgados de familia."
+      - article_num: "9"
+        status: valid_vigente
+        description: "Principios del procedimiento."
+      - article_num: "27"
+        status: valid_vigente
+        description: "Supletoriedad compatible con la naturaleza del proceso."
+      - article_num: "57"
+        status: valid_vigente
+        description: "Requisitos de la demanda."
+      - article_num: "106"
+        status: valid_vigente
+        description: "Mediación previa, voluntaria y prohibida."
+
+canonical_cross_refs:
+  - from: "CPC:768"
+    to: "CPC:170"
+    type: requisitos_de_sentencia
+    basis: literal
+    from_subpart: "N° 5"
+    note: "La omisión de requisitos del fallo funda la causal de casación formal."
+  - from: "CPC:768"
+    to: "CPC:766"
+    type: limite_de_casacion
+    basis: literal
+    from_subpart: "inciso segundo"
+    to_subpart: "inciso segundo"
+    note: "La admisibilidad de causales se restringe en los negocios del inciso segundo del artículo de destino."
+  - from: "CPC:464"
+    to: "CPC:254"
+    type: ineptitud_del_libelo
+    basis: literal
+    from_subpart: "N° 4"
+    note: "La excepción remite a los requisitos legales de la demanda."
+  - from: "CPC:464"
+    to: "CPC:438"
+    type: exceso_de_avaluo
+    basis: literal
+    from_subpart: "N° 8"
+    to_subpart: "incisos segundo y tercero"
+    note: "La excepción acota los supuestos de exceso de avalúo al pasaje citado."
+  - from: "CPC:680"
+    to: "CC:2515"
+    type: conversion_de_la_accion
+    basis: literal
+    from_subpart: "N° 7"
+    note: "El sumario procede para la acción ordinaria en que se convirtió la ejecutiva."
+  - from: "CPC:680"
+    to: "CC:945"
+    type: referencia_historica
+    basis: literal
+    from_subpart: "N° 9"
+    note: "El numeral conserva esta referencia a un artículo íntegramente derogado."
+  - from: "CPC:680"
+    to: "C_AGUAS:56"
+    type: concordancia_de_cegamiento
+    basis: nota_bcn
+    from_subpart: "N° 9"
+    note: "La nota al N° 9 identifica el precepto de aguas que corresponde consultar para el cegamiento."
+  - from: "CPC:680"
+    to: "CPC:697"
+    type: excepcion_procedimental
+    basis: literal
+    from_subpart: "N° 3"
+    note: "El sumario para cobro de honorarios deja a salvo el supuesto especial del artículo de destino."
+  - from: "CPC:680"
+    to: "CPC:696"
+    type: rendicion_de_cuentas
+    basis: literal
+    from_subpart: "N° 8"
+    note: "Distingue la declaración de la obligación de rendir cuenta de la discusión de la cuenta."
+  - from: "CPC:305"
+    to: "CPC:303"
+    type: oportunidad_de_excepciones
+    basis: literal
+    from_subpart: "inciso final"
+    to_subpart: "N° 1 y N° 3"
+    note: "Permite oponer en segunda instancia por vía incidental las excepciones primera y tercera."
+  - from: "COT:195"
+    to: "COT:196"
+    type: salvedad_de_inhabilidad
+    basis: literal
+    from_subpart: "N° 1"
+    to_subpart: "N° 18"
+    note: "La implicancia por interés personal deja a salvo la causal especial de recusación por participación accionaria."
+  - from: "COT:196"
+    to: "COT:195"
+    type: parentesco_entre_jueces
+    basis: literal
+    from_subpart: "N° 3"
+    to_subpart: "N° 4"
+    note: "Para el juez superior se consideran también los parentescos que especifica el N° 4 respecto del juez inferior."
+  - from: "COT:195"
+    to: "CC:1324"
+    type: inhabilidad_del_partidor
+    basis: literal
+    note: "Reserva la regla sobre la designación de partidor hecha por el causante."
+  - from: "LEY_20886:1"
+    to: "COT:5"
+    type: ambito_organico
+    basis: literal
+    to_subpart: "incisos segundo y tercero"
+    note: "Delimita los tribunales comprendidos y exceptúa las causas militares en tiempo de paz."
+  - from: "LEY_18092:107"
+    to: "LEY_18092:98"
+    type: prescripcion_cambiaria
+    basis: remision_de_bloque
+    note: "La remisión a las reglas de la letra permite aplicar al pagaré el plazo de la acción del portador, en cuanto compatible."
+  - from: "LEY_18092:107"
+    to: "LEY_18092:100"
+    type: interrupcion_cambiaria
+    basis: remision_de_bloque
+    note: "La extensión compatible comprende las reglas de interrupción respecto de cada obligado."
+  - from: "LEY_18092:82"
+    to: "CC:2378"
+    type: reembolso_entre_avalistas
+    basis: literal
+    from_subpart: "inciso final"
+    note: "Aplica a los avalistas conjuntos la regla de subrogación por el exceso pagado."
+  - from: "LEY_18092:108"
+    to: "C_COM:3"
+    type: modificacion_de_acto_mercantil
+    basis: literal
+    from_subpart: "N° 1"
+    to_subpart: "N° 10"
+    note: "La ley cambiaria reemplazó el numeral sobre operaciones cambiarias y remesas. Es antecedente de la redacción."
+  - from: "LEY_18101:7"
+    to: "LEY_18101:1"
+    type: ambito_del_procedimiento
+    basis: literal
+    note: "El catálogo de juicios se circunscribe a los contratos comprendidos por la ley."
+  - from: "LEY_18101:8"
+    to: "CPC:553"
+    type: notificacion_de_demanda
+    basis: literal
+    from_subpart: "N° 2"
+    to_subpart: "inciso primero"
+    note: "Incorpora la regla de notificación del inciso primero."
+  - from: "LEY_18101:18-a"
+    to: "LEY_18101:18-c"
+    type: apercibimiento_monitorio
+    basis: literal
+    from_subpart: "N° 3"
+    note: "La petición de requerimiento debe incluir el apercibimiento de condena."
+  - from: "LEY_18101:18-c"
+    to: "LEY_18101:18-a"
+    type: control_de_requisitos
+    basis: literal
+    from_subpart: "inciso primero"
+    to_subpart: "N° 1 y N° 2"
+    note: "Al acoger la demanda el juez controla especialmente las menciones de los números 1 y 2."
+  - from: "LEY_18101:18-d"
+    to: "LEY_18101:8"
+    type: notificacion_monitoria
+    basis: literal
+    from_subpart: "inciso primero"
+    to_subpart: "N° 2"
+    note: "Permite notificar demanda y resolución en la forma del numeral indicado."
+  - from: "LEY_18101:18-g"
+    to: "CPC:303"
+    type: oposicion_dilatoria
+    basis: literal
+    from_subpart: "inciso primero"
+    note: "Regula la oposición monitoria fundada únicamente en excepciones dilatorias."
+  - from: "LEY_18101:18-h"
+    to: "LEY_18101:18-c"
+    type: efecto_de_la_oposicion
+    basis: literal
+    from_subpart: "inciso primero"
+    note: "Al terminar el monitorio por oposición fundada en otras excepciones queda sin efecto la resolución inicial."
+  - from: "C_AGUAS:177"
+    to: "CPC:680"
+    type: procedimiento_sumario
+    basis: remision_de_bloque
+    note: "El título XI del libro III se aplica a las cuestiones sobre derechos de aprovechamiento que carecen de procedimiento especial."
+  - from: "C_AGUAS:181"
+    to: "C_AGUAS:182"
+    type: requisitos_del_amparo
+    basis: concordancia
+    note: "La solicitud de amparo por entorpecimientos recientes debe contener las menciones del artículo siguiente."
+  - from: "C_COM:2"
+    to: "CC:1545"
+    type: supletoriedad_contractual
+    basis: remision_de_bloque
+    note: "El derecho civil integra los vacíos mercantiles. Para obligaciones contractuales resulta pertinente la fuerza obligatoria."
+  - from: "C_TRAB:432"
+    to: "CPC:1"
+    type: supletoriedad_laboral
+    basis: remision_de_bloque
+    note: "Ancla del libro I. Sólo ante vacío se acude a los libros I y II compatibles, con la prelación especial del inciso segundo."
+  - from: "LEY_19968:27"
+    to: "CPC:1"
+    type: supletoriedad_de_familia
+    basis: remision_de_bloque
+    note: "Ancla del libro I. Integra vacíos con disposiciones comunes compatibles, en especial con la oralidad."
+  - from: "LEY_19968:57"
+    to: "CPC:254"
+    type: requisitos_de_demanda
+    basis: literal
+    from_subpart: "inciso primero"
+    note: "La ley de familia incorpora los requisitos de la demanda civil."
+  - from: "LEY_19968:57"
+    to: "LEY_19968:106"
+    type: acreditacion_de_mediacion
+    basis: literal
+    from_subpart: "inciso segundo"
+    note: "En causas sujetas a mediación previa se acompaña certificado de cumplimiento."

@@ -13,7 +13,7 @@ import numpy as np
 from rich.console import Console
 from rich.table import Table
 
-from legal_eval.bcn_ingest import fetch_and_ingest_codes
+from legal_eval.bcn_ingest import BCN_PROFILES, fetch_and_ingest_codes
 from legal_eval.index import LegalCodeIndex
 from legal_eval.omlx_client import OMLXClient
 from legal_eval.report import write_run_report
@@ -23,13 +23,19 @@ console = Console()
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
-    manifest = fetch_and_ingest_codes(Path(args.codes_dir), force=args.force)
-    console.print(f"[green]Ingested {manifest['total_articles']} official BCN articles.[/green]")
+    codes_dir = Path(args.codes_dir)
+    manifest = fetch_and_ingest_codes(
+        codes_dir, force=args.force, profile=args.profile, use_gzip=args.gzip
+    )
+    console.print(
+        f"[green]Ingested {manifest['total_articles']} official BCN articles "
+        f"({manifest['profile']}; {manifest['corpus_file']}). "
+        "Sentinels passed; no UID collisions.[/green]"
+    )
     for code, info in manifest["codes"].items():
         console.print(f"  - {code}: {info['article_count']} articles (idNorma={info['id_norma']})")
-    idx = LegalCodeIndex(Path(args.codes_dir))
-    idx.build_fts()
-    console.print("[green]SQLite FTS5 BM25 index built successfully.[/green]")
+    idx = LegalCodeIndex(codes_dir)
+    console.print(f"[green]SQLite FTS5 BM25 indexed {len(idx.all_articles())} articles.[/green]")
 
 
 def _resolve_base_url(cli_base_url: str | None, cfg_base_url: str) -> str:
@@ -135,8 +141,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="legal-eval")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_ing = sub.add_parser("ingest", help="Download and index official BCN codes (CC, CPC, COT)")
+    p_ing = sub.add_parser("ingest", help="Download and index official BCN statutes")
     p_ing.add_argument("--codes-dir", default="data/codes")
+    p_ing.add_argument("--profile", choices=BCN_PROFILES, default="full")
+    p_ing.add_argument("--gzip", action=argparse.BooleanOptionalAction, default=True)
     p_ing.add_argument("--force", action="store_true")
     p_ing.set_defaults(func=cmd_ingest)
 

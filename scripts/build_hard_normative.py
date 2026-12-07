@@ -2,7 +2,7 @@
 
 Each filing uses a neutral suma and terse realistic Chilean courtroom prose that relies on
 knowing the exact content of specific CC / CPC / COT articles (without naming the class in prose).
-Every gold_article UID is verified against data/codes/corpus_articles.jsonl.
+Every gold_article UID is verified against the BCN corpus.
 """
 
 from __future__ import annotations
@@ -13,6 +13,8 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+
+from legal_eval.bcn_ingest import load_corpus_articles
 
 HARD_CASES: list[dict] = [
     # 1. demanda_declarativa (3)
@@ -505,11 +507,7 @@ def main() -> None:
     root = Path(__file__).resolve().parent.parent
     taxonomy = yaml.safe_load((root / "configs/taxonomy.yaml").read_text(encoding="utf-8"))
     valid_map = {c["id"]: set(c["subclasses"]) for c in taxonomy["classes"]}
-    valid_uids = {
-        json.loads(line)["uid"]
-        for line in (root / "data/codes/corpus_articles.jsonl").read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    }
+    valid_uids = {row["uid"] for row in load_corpus_articles(root / "data/codes")}
     errors: list[str] = []
     for c in HARD_CASES:
         lbl, sub = c["gold_label"], c["gold_sublabel"]

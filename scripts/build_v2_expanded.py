@@ -13,6 +13,8 @@ from pathlib import Path
 
 import yaml
 
+from legal_eval.bcn_ingest import load_corpus_articles
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/dataset"
@@ -382,7 +384,7 @@ def render_citations(text, corpus, articles, tags):
 def build():
     taxonomy = yaml.safe_load((ROOT / "configs/taxonomy.yaml").read_text(encoding="utf-8"))
     classes = taxonomy["classes"]
-    corpus = {r["uid"]: r for r in read_rows(ROOT / "data/codes/corpus_articles.jsonl")}
+    corpus = {r["uid"]: r for r in load_corpus_articles(ROOT / "data/codes")}
     seen = {
         normalize(row["text"])
         for name in ("dev", "test", "hard_normative")

@@ -7,6 +7,7 @@ from typing import Any
 
 import numpy as np
 
+from legal_eval.graph import STATUTES
 from legal_eval.index import LegalCodeIndex, format_articles_block
 
 LEGAL_TOOLS_SPEC: list[dict[str, Any]] = [
@@ -15,15 +16,14 @@ LEGAL_TOOLS_SPEC: list[dict[str, Any]] = [
         "function": {
             "name": "get_article",
             "description": (
-                "Obtiene el texto oficial vigente de un artículo específico del Código Civil (CC), "
-                "Código de Procedimiento Civil (CPC) o Código Orgánico de Tribunales (COT)."
+                "Obtiene el texto oficial y el estado de un artículo en cualquiera de las normas indexadas."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "code": {
                         "type": "string",
-                        "enum": ["CC", "CPC", "COT"],
+                        "enum": list(STATUTES),
                         "description": "Código chileno a consultar.",
                     },
                     "article": {
@@ -40,7 +40,7 @@ LEGAL_TOOLS_SPEC: list[dict[str, Any]] = [
         "function": {
             "name": "search_code",
             "description": (
-                "Busca artículos relevantes en los códigos chilenos (CC, CPC, COT) mediante "
+                "Busca artículos relevantes en las normas chilenas indexadas mediante "
                 "búsqueda híbrida por concepto, institución o palabras clave."
             ),
             "parameters": {
@@ -52,7 +52,7 @@ LEGAL_TOOLS_SPEC: list[dict[str, Any]] = [
                     },
                     "code": {
                         "type": "string",
-                        "enum": ["CC", "CPC", "COT"],
+                        "enum": list(STATUTES),
                         "description": "Opcional: restringir la búsqueda a un solo código.",
                     },
                     "top_k": {
@@ -77,7 +77,7 @@ LEGAL_TOOLS_SPEC: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "code": {"type": "string", "enum": ["CC", "CPC", "COT"]},
+                    "code": {"type": "string", "enum": list(STATUTES)},
                     "article": {"type": "string"},
                     "window": {
                         "type": "integer",
@@ -178,7 +178,10 @@ class LegalToolExecutor:
                 include_explicit_citations=True,
             )
             if not arts:
-                return f"Sin resultados para '{query}'.", []
+                message = f"Sin resultados para '{query}'."
+                if self.index.dense_index_warning:
+                    message += f" {self.index.dense_index_warning}"
+                return message, []
             return format_articles_block(arts, max_chars=self.max_result_chars), [a.uid for a in arts]
 
         return f"Error: herramienta desconocida '{name}'.", []

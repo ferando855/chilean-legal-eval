@@ -1,6 +1,6 @@
 """Validate and materialize data/dataset/dev.jsonl (24 cases) and test.jsonl (120 cases).
 
-Every gold_article UID is strictly cross-checked against data/codes/corpus_articles.jsonl,
+Every gold_article UID is strictly cross-checked against the BCN corpus,
 and every label/sublabel pair is validated against configs/taxonomy.yaml.
 """
 
@@ -13,6 +13,8 @@ from pathlib import Path
 
 import yaml
 
+from legal_eval.bcn_ingest import load_corpus_articles
+
 # Allow importing sibling scripts
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dataset_cases_part1 import CASES_PART_1
@@ -24,12 +26,7 @@ def main() -> None:
     taxonomy = yaml.safe_load((root / "configs/taxonomy.yaml").read_text(encoding="utf-8"))
     valid_map = {c["id"]: set(c["subclasses"]) for c in taxonomy["classes"]}
 
-    corpus_path = root / "data/codes/corpus_articles.jsonl"
-    valid_uids = {
-        json.loads(line)["uid"]
-        for line in corpus_path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    }
+    valid_uids = {row["uid"] for row in load_corpus_articles(root / "data/codes")}
 
     all_cases = CASES_PART_1 + CASES_PART_2
     seen_ids: set[str] = set()

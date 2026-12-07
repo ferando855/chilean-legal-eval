@@ -21,7 +21,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --locked --extra dev
+        run: uv sync --locked --extra dev --extra mcp
 
       - name: Run unit tests & dataset/corpus integrity checks
         run: uv run pytest -v

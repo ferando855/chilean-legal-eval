@@ -1,250 +1,383 @@
-"""Official BCN / LeyChile ingestion for Código Civil (CC), CPC, and COT.
-
-Uses BCN's official public JSON endpoint (`nuevo.leychile.cl/servicios/Navegar/get_norma_json`)
-and strips inline `<span class="n">` legislative-note tags before text extraction so words
-split by inline modification links (e.g., `Deroga<span>...</span>do`) remain intact.
-"""
+"""Ingest official Chilean statutes and editorial notes from BCN / LeyChile."""
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import re
 import unicodedata
-from dataclasses import asdict, dataclass
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 import httpx
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
+
+from legal_eval.catalog import STATUTES
 
 BCN_CODES: dict[str, dict[str, Any]] = {
     "CC": {
         "id_norma": 172986,
         "name": "Código Civil (DFL 1, 2000)",
+        "permanent_container_id": 8717776,
         "root_match": "texto refundido, coordinado y sistematizado del código civil",
     },
     "CPC": {
         "id_norma": 22740,
         "name": "Código de Procedimiento Civil (Ley 1552)",
+        "excluded_structure_ids": {8767314},  # Ley aprobatoria, fuera del Código.
         "root_prefixes": ("libro ",),
     },
     "COT": {
         "id_norma": 25563,
         "name": "Código Orgánico de Tribunales (Ley 7421)",
-        "root_prefixes": ("titulo ", "título "),
+        "root_prefixes": ("titulo ",),
+    },
+    "LEY_20886": {
+        "id_norma": 1085545,
+        "name": "Ley 20.886 sobre Tramitación Electrónica",
+        "root_heading": "titulo i",
+        "excluded_structure_ids": {9657743},  # Título II, modificatorio.
+    },
+    "LEY_18092": {
+        "id_norma": 29517,
+        "name": "Ley 18.092 sobre Letra de Cambio y Pagaré",
+        "root_prefixes": ("titulo ",),
+    },
+    "LEY_18101": {
+        "id_norma": 29526,
+        "name": "Ley 18.101 sobre Arrendamiento de Predios Urbanos",
+        "root_prefixes": ("titulo ",),
+    },
+    "C_AGUAS": {
+        "id_norma": 5605,
+        "name": "Código de Aguas",
+        "root_prefixes": ("libro ",),
+    },
+    "C_COM": {
+        "id_norma": 1974,
+        "name": "Código de Comercio",
+        "root_prefixes": ("titulo preliminar", "libro "),
+        # Libro IV preserves its own article sequence starting again at 1.
+        "uid_scopes": {"libro iv": "libro-iv/"},
+    },
+    "C_TRAB": {
+        "id_norma": 207436,
+        "name": "Código del Trabajo",
+        "root_prefixes": ("titulo preliminar", "libro "),
+    },
+    "LEY_19968": {
+        "id_norma": 229557,
+        "name": "Ley 19.968 sobre Tribunales de Familia",
+        "root_prefixes": ("titulo ",),
     },
 }
 
+BCN_PROFILES = {"civil-core": ("CC", "CPC", "COT"), "full": tuple(BCN_CODES)}
+CORPUS_FILENAME = "corpus_articles.jsonl"
+
+ARTICLE_DIGITS = r"\d+(?:\.\d{3})*"
+ARTICLE_LETTERS = r"[a-zñ]{1,2}"
+ARTICLE_DASH = r"[-‐‑‒–—−]"
+LATIN_SUFFIX = r"(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|decies)"
+ARTICLE_SUFFIX_SEPARATOR = rf"(?:[^\S\n]*{ARTICLE_DASH}[^\S\n]*|[^\S\n]+)"
 ARTICLE_HEADER_RE = re.compile(
-    r"^\s*(?:Art(?:[íi]culo|\.)?)\s+"
-    r"(?P<num>\d+(?:\.\d{3})*(?:-\d+)?|final|[uú]nico)"
-    r"(?:\s*[°ºo\.]\s*|\s*)"
-    r"(?P<suffix>"
-    r"(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|decies)"
-    r"(?:\s+[a-z](?=\s*[\.\-:\)\s]|$))?|"
-    r"[a-z](?=\s*[\.\-:\)])"
-    r")?"
-    r"(?:\s*[\.\-–°º:]+\s*|\s+|$)",
+    r"^\s*[\x22“]?(?:Art\.[ \t]*|Art(?:[íi]culo)?[ \t]+)"
+    rf"(?P<num>{ARTICLE_DIGITS}(?:{ARTICLE_DASH}(?:\d+|"
+    rf"{ARTICLE_LETTERS}(?=[ \t]*[.°º:\-–)]|[ \t]+(?:{LATIN_SUFFIX})\b)))?|final|[uú]nico)"
+    r"(?:\.?[°º]|\.o(?=[\s.\-–:]|$))?"
+    r"(?:[ \t]*(?P<suffix>"
+    rf"{LATIN_SUFFIX}"
+    r"(?:[ \t]+\d+(?:[ \t]+[a-zñ](?=[ \t]*[.°º:\-–)]))?"
+    rf"|[ \t]+{ARTICLE_LETTERS}(?:[ \t]+{LATIN_SUFFIX})?(?=[ \t]*[.°º:\-–)]))?"
+    rf"|{ARTICLE_LETTERS}(?=[ \t]*[.\-–:)])))?"
+    r"(?:[ \t]*[.\-–°º:]+\s*|\s+|$)",
     re.IGNORECASE,
 )
-
-# Some older CPC/COT articles appear as "Art. 152 (159)." where parenthetical number is historical
-HIST_NUM_RE = re.compile(r"^\s*\(\d+(?:\s*bis)?\)\s*\.?\s*", re.IGNORECASE)
+HIST_NUM_RE = re.compile(r"^\s*\(\d+(?:\s+bis)?\)\s*\.?\s*", re.IGNORECASE)
+TRANSITORY_HEADING_RE = re.compile(r"^(?:(?:articulos?|disposiciones|titulo)\s+)?transitori[oa]s?\b")
+NOTE_LABEL_RE = re.compile(r"^nota\b", re.IGNORECASE)
+# These are BCN placeholders, including when a numbered item shares a line.
+_REVOCATION_WORD = r"(?:derogad[oa]s?|suprimid[oa]s?|eliminad[oa]s?)"
+_REVOCATION_RE = re.compile(
+    r"(?:^|(?<=[.;]))[ \t]*[\[({]?[ \t]*"
+    r"(?:(?:\(?(?:\d+(?:\.?[°ºªo])?|[a-zñ])[.)°ºª]+|"
+    r"(?:inciso|numeral|letra)(?:[ \t]+(?:\d+[°º]?|[a-z]+))?[.:]?)\s+)?"
+    rf"{_REVOCATION_WORD}(?=[ \t]*(?:[.,;\])}}]|$))[ \t]*[.,;\])}}]*",
+    re.IGNORECASE | re.MULTILINE,
+)
+_INCISO_NUMBER = {
+    "primero": 1, "segundo": 2, "tercero": 3, "cuarto": 4, "quinto": 5,
+    "sexto": 6, "septimo": 7, "octavo": 8, "noveno": 9, "decimo": 10,
+}
+_NOTE_REPEALED_INCISO_RE = re.compile(
+    r"\b(?:deroga|suprime|elimina) el inciso (?P<number>\d+[°º]?|[a-z]+) "
+    r"(?:de (?:la presente|esta) norma|de (?:este|el presente) articulo)\b"
+)
 
 
 @dataclass(slots=True)
 class LegalArticle:
-    uid: str  # e.g. "CPC:464", "CC:1792-8", "COT:323 bis a"
-    code: str  # "CC" | "CPC" | "COT"
-    article_num: str  # normalized, e.g. "464", "79 bis", "1792-8", "323 bis a", "final"
+    uid: str
+    code: str
+    article_num: str
     order_idx: int
     id_parte: int | None
     hierarchy: list[str]
     text: str
     url_bcn: str
-
-
-def normalize_article_num(raw_num: str, suffix: str | None = None) -> str:
-    """Normalize article numbers like '1.683', '1792-8', '464°', '79 bis', '323 bis A', 'Final'."""
-    n = raw_num.strip().lower().replace(".", "")
-    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode("ascii")
-    if suffix:
-        suf = re.sub(r"\s+", " ", suffix.strip().lower())
-        suf = unicodedata.normalize("NFKD", suf).encode("ascii", "ignore").decode("ascii")
-        if suf:
-            return f"{n} {suf}"
-    return n
-
-
-def clean_bcn_html(raw_html: str) -> str:
-    """Strip BCN inline modification-note spans cleanly without breaking words."""
-    if not raw_html:
-        return ""
-    soup = BeautifulSoup(raw_html, "lxml")
-    # Remove inline modification notes (<span class="n">...</span>) that BCN injects mid-word
-    for note in soup.select("span.n"):
-        note.decompose()
-
-    # Replace <br> with newlines and keep <div class="p"> paragraph separation
-    paragraphs: list[str] = []
-    p_divs = soup.select("div.p")
-    if p_divs:
-        for div in p_divs:
-            for br in div.find_all("br"):
-                br.replace_with("\n")
-            txt = div.get_text("", strip=False)
-            txt = txt.replace("\xa0", " ")
-            txt = re.sub(r"[ \t]+", " ", txt).strip()
-            if txt:
-                paragraphs.append(txt)
-        text = "\n".join(paragraphs)
-    else:
-        for br in soup.find_all("br"):
-            br.replace_with("\n")
-        text = soup.get_text("", strip=False).replace("\xa0", " ")
-        text = re.sub(r"[ \t]+", " ", text)
-        text = re.sub(r"\n{2,}", "\n", text).strip()
-
-    # Fix spacing artifacts around punctuation while preserving newlines
-    lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines()]
-    return "\n".join(line for line in lines if line)
-
-
-def _is_heading_text(text: str) -> bool:
-    """Detect structural headings (Libro, Título, Párrafo, §) vs articles."""
-    first = text.splitlines()[0].strip() if text else ""
-    if not first:
-        return False
-    if ARTICLE_HEADER_RE.match(first):
-        return False
-    low = first.lower()
-    return (
-        low.startswith(("libro ", "título ", "titulo ", "párrafo ", "parrafo ", "§", "disposiciones "))
-        or (len(first) < 120 and first.isupper())
-    )
-
-
-def _extract_articles_from_nodes(
-    code: str,
-    id_norma: int,
-    nodes: list[dict[str, Any]],
-    hierarchy: list[str],
-    out: list[LegalArticle],
-) -> None:
-    for node in nodes:
-        raw_t = node.get("t") or ""
-        cleaned = clean_bcn_html(raw_t)
-        children = node.get("h") or []
-
-        if children:
-            next_hier = list(hierarchy)
-            if cleaned and len(cleaned) <= 260 and not ARTICLE_HEADER_RE.match(cleaned):
-                # Keep concise heading label
-                heading = cleaned.replace("\n", " — ")
-                if len(heading) > 160:
-                    heading = heading[:157] + "..."
-                next_hier.append(heading)
-            elif cleaned and ARTICLE_HEADER_RE.match(cleaned):
-                # Rare case: an article node also wraps sub-nodes
-                _maybe_append_article(code, id_norma, node, cleaned, hierarchy, out)
-            _extract_articles_from_nodes(code, id_norma, children, next_hier, out)
-        else:
-            if cleaned:
-                _maybe_append_article(code, id_norma, node, cleaned, hierarchy, out)
-
-
-def _maybe_append_article(
-    code: str,
-    id_norma: int,
-    node: dict[str, Any],
-    cleaned: str,
-    hierarchy: list[str],
-    out: list[LegalArticle],
-) -> None:
-    m = ARTICLE_HEADER_RE.match(cleaned)
-    if not m:
-        return
-    # Skip historical "Artículo transitorio" entries so numbered main articles don't collide
-    first_line = cleaned.splitlines()[0].lower()
-    if "transitori" in first_line[:45]:
-        return
-    if any("transitori" in h.lower() for h in hierarchy):
-        return
-
-    art_num = normalize_article_num(m.group("num"), m.group("suffix"))
-    # Avoid accidental match of DFL 1 wrapper articles (e.g. "Artículo 2º.- Fíjase...")
-    if code == "CC" and "fíjase el siguiente texto refundido" in first_line:
-        return
-
-    uid = f"{code}:{art_num}"
-    id_parte = node.get("i")
-    url = f"https://www.bcn.cl/leychile/navegar?idNorma={id_norma}"
-    if id_parte:
-        url += f"&idParte={id_parte}"
-
-    out.append(
-        LegalArticle(
-            uid=uid,
-            code=code,
-            article_num=art_num,
-            order_idx=len(out),
-            id_parte=id_parte,
-            hierarchy=list(hierarchy),
-            text=cleaned,
-            url_bcn=url,
-        )
-    )
+    fuero: str
+    status: str
+    editorial_notes: list[str]
+    repealed_inciso_notes: dict[str, str] = field(default_factory=dict)
 
 
 def _fold(text: str) -> str:
-    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii").lower()
+    decomposed = unicodedata.normalize("NFKD", text.lower()).replace("n\u0303", "ñ")
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def normalize_article_num(raw_num: str, suffix: str | None = None) -> str:
+    """Normalize numbers like '1.683', '18-A', '129 bis 1 A', or 'Final'."""
+    num = _fold(re.sub(ARTICLE_DASH, "-", raw_num.strip().replace(".", "")))
+    suffix = _fold(" ".join(suffix.split())) if suffix else ""
+    return f"{num} {suffix}" if suffix else num
+
+
+def article_number_key(number: str) -> str:
+    """Compare numbers across separator variants while retaining official UIDs."""
+    return " ".join(re.sub(ARTICLE_DASH, " ", normalize_article_num(number)).split())
+
+
+def subpart_repealed(text: str) -> bool:
+    return bool(_REVOCATION_RE.match(text))
+
+
+def _repealed_inciso_notes(notes: list[str], body: str) -> dict[str, str]:
+    """Recognize explicit self-references to incisos removed from the consolidated text."""
+    # A note alone cannot identify which surviving paragraph occupied a historical
+    # position. Only record numbers beyond the divisions visible in the current text.
+    visible_count = len(body.strip().splitlines())
+    result = {}
+    for note in notes:
+        if not NOTE_LABEL_RE.match(note):
+            continue
+        for match in _NOTE_REPEALED_INCISO_RE.finditer(_fold(note)):
+            raw = match["number"].rstrip("º°")
+            number = int(raw) if raw.isdecimal() else _INCISO_NUMBER.get(raw, 0)
+            if number > visible_count:
+                result[str(number)] = note
+    return result
+
+
+def _note_text(tag: Tag) -> str:
+    return " ".join(tag.get_text(" ", strip=True).split())
+
+
+def _parse_bcn_html(raw_html: str, linked_notes: dict[str, str]) -> tuple[str, list[str]]:
+    if not raw_html:
+        return "", []
+
+    soup = BeautifulSoup(raw_html, "lxml")
+    notes: list[str] = []
+    for tag in soup.select("span.n, .np, .rnp, a"):
+        if tag.parent is None:
+            continue
+        classes = tag.get("class", [])
+        value = _note_text(tag)
+        if "rnp" in classes:
+            anchor = tag.find("a", href=True)
+            href = anchor["href"] if anchor else ""
+            value = linked_notes.get(href, value)
+        elif tag.name == "a":
+            href = tag.get("href", "")
+            if href not in linked_notes and not NOTE_LABEL_RE.match(value):
+                continue
+            value = linked_notes.get(href, value)
+        if value:
+            notes.append(value)
+        # BCN inserts these elements even between two letters of the same word.
+        tag.decompose()
+
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+    paragraphs = soup.select("div.p") or [soup]
+    lines = [
+        " ".join(line.split())
+        for paragraph in paragraphs
+        for line in paragraph.get_text().splitlines()
+    ]
+    return "\n".join(line for line in lines if line), list(dict.fromkeys(notes))
+
+
+def clean_bcn_html(raw_html: str) -> str:
+    """Extract text without the inline markers and editorial note blocks."""
+    return _parse_bcn_html(raw_html, {})[0]
+
+
+def _iter_nodes(nodes: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
+    for node in nodes:
+        yield node
+        yield from _iter_nodes(node.get("h") or [])
+
+
+def _index_note_targets(nodes: list[dict[str, Any]]) -> dict[str, str]:
+    notes: dict[str, str] = {}
+    for node in _iter_nodes(nodes):
+        raw_html = node.get("t") or ""
+        if "np" in raw_html:
+            for note in BeautifulSoup(raw_html, "lxml").select(".np[id]"):
+                notes[f"#{note['id']}"] = _note_text(note)
+    return notes
+
+
+def _heading_key(text: str) -> str:
+    return _fold(text.lstrip('"“').lstrip())
 
 
 def select_root_nodes(code: str, html_nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     spec = BCN_CODES[code]
-    if "root_match" in spec:
-        needle = _fold(spec["root_match"])
+    root_match = spec.get("root_match")
+    if root_match:
+        needle = _fold(root_match)
         for node in html_nodes:
-            if not node.get("h"):
-                continue
-            txt = _fold(clean_bcn_html(node.get("t") or ""))
-            if needle in txt:
-                return node.get("h") or []
+            if node.get("h") and needle in _heading_key(clean_bcn_html(node.get("t") or "")):
+                return node["h"]
         raise ValueError(f"Could not find root container section '{needle}' for {code}")
 
-    prefixes: tuple[str, ...] = tuple(_fold(p) for p in spec["root_prefixes"])
+    heading = spec.get("root_heading")
+    prefixes = spec.get("root_prefixes", ())
     selected: list[dict[str, Any]] = []
     for node in html_nodes:
-        if not node.get("h"):
+        text = _heading_key(clean_bcn_html(node.get("t") or ""))
+        if node.get("i") in spec.get("excluded_structure_ids", ()):
             continue
-        txt = _fold(clean_bcn_html(node.get("t") or ""))
-        if any(txt.startswith(p) for p in prefixes):
+        if heading:
+            if text.partition("\n")[0].rstrip(".: ") == heading:
+                selected.append(node)
+        elif text.startswith(prefixes) or ARTICLE_HEADER_RE.match(text):
             selected.append(node)
     if not selected:
-        raise ValueError(f"No root sections matched {prefixes} for {code}")
+        raise ValueError(f"No root sections matched {heading or prefixes} for {code}")
     return selected
 
 
-def parse_norma_json(code: str, payload: dict[str, Any]) -> list[LegalArticle]:
-    id_norma = BCN_CODES[code]["id_norma"]
-    roots = select_root_nodes(code, payload.get("html") or [])
-    raw_articles: list[LegalArticle] = []
-    _extract_articles_from_nodes(code, id_norma, roots, [], raw_articles)
+def article_status(body: str) -> str:
+    remainder, removed = _REVOCATION_RE.subn("", body)
+    if not remainder.strip(" \n\t."):
+        return "derogado"
+    return "parcialmente_derogado" if removed else "vigente"
 
-    # Verify no silent collisions across distinct BCN id_parte nodes
+
+def permanent_structure_ids(code: str, structure: list[dict[str, Any]]) -> set[int]:
+    """Read the permanent article identities independently of BCN's HTML headings."""
+    spec = BCN_CODES[code]
+    if container_id := spec.get("permanent_container_id"):
+        container = next((node for node in structure if node["i"] == container_id), {})
+        structure = container.get("h") or []
+    excluded = spec.get("excluded_structure_ids", ())
+
+    def collect(nodes: list[dict[str, Any]]) -> Iterator[int]:
+        for node in nodes:
+            label = _heading_key(node.get("n", "").strip())
+            if (
+                node["i"] in excluded
+                or TRANSITORY_HEADING_RE.match(label)
+                or (node.get("t") == 6 and re.search(r"\btransitori[oa]s?$", label))
+            ):
+                continue
+            if node.get("t") == 6:  # BCN structure node type for articles.
+                yield node["i"]
+            yield from collect(node.get("h") or [])
+
+    return set(collect(structure))
+
+
+def _extract_articles_from_nodes(
+    code: str,
+    nodes: list[dict[str, Any]],
+    hierarchy: list[str],
+    out: list[LegalArticle],
+    linked_notes: dict[str, str],
+    uid_scope: str,
+) -> None:
+    spec = BCN_CODES[code]
+    for node in nodes:
+        text, notes = _parse_bcn_html(node.get("t") or "", linked_notes)
+        heading = _heading_key(text)
+        if TRANSITORY_HEADING_RE.match(heading):
+            continue
+
+        match = ARTICLE_HEADER_RE.match(text)
+        children = node.get("h") or []
+        next_hierarchy = hierarchy
+        if match:
+            body = HIST_NUM_RE.sub("", text[match.end():], count=1)
+            if TRANSITORY_HEADING_RE.match(_fold(body)):
+                continue
+            num = normalize_article_num(match["num"], match["suffix"])
+            repealed_inciso_notes = _repealed_inciso_notes(notes, body)
+            status = article_status(body)
+            if status == "vigente" and repealed_inciso_notes:
+                status = "parcialmente_derogado"
+            id_parte = node.get("i")
+            url = f"https://www.bcn.cl/leychile/navegar?idNorma={spec['id_norma']}"
+            if id_parte is not None:
+                url += f"&idParte={id_parte}"
+            out.append(
+                LegalArticle(
+                    uid=f"{code}:{uid_scope}{num}",
+                    code=code,
+                    article_num=num,
+                    order_idx=len(out),
+                    id_parte=id_parte,
+                    hierarchy=list(hierarchy),
+                    text=text,
+                    url_bcn=url,
+                    fuero=STATUTES[code]["fuero"],
+                    status=status,
+                    editorial_notes=notes,
+                    repealed_inciso_notes=repealed_inciso_notes,
+                )
+            )
+        elif children and 0 < len(text) <= 260:
+            label = text.replace("\n", " — ")
+            next_hierarchy = [*hierarchy, label if len(label) <= 160 else label[:157] + "..."]
+        if children:
+            _extract_articles_from_nodes(code, children, next_hierarchy, out, linked_notes, uid_scope)
+
+
+def parse_norma_json(code: str, payload: dict[str, Any]) -> list[LegalArticle]:
+    html_nodes = payload.get("html") or []
+    roots = select_root_nodes(code, html_nodes)
+    linked_notes = _index_note_targets(html_nodes)
+    scopes = BCN_CODES[code].get("uid_scopes", {})
+    raw_articles: list[LegalArticle] = []
+    for root in roots:
+        uid_scope = ""
+        if scopes:
+            heading = _heading_key(clean_bcn_html(root.get("t") or "")).partition("\n")[0]
+            uid_scope = scopes.get(heading, "")
+        _extract_articles_from_nodes(code, [root], [], raw_articles, linked_notes, uid_scope)
+
     dedup: dict[str, LegalArticle] = {}
     collisions: list[tuple[str, int | None, int | None]] = []
     for art in raw_articles:
         prev = dedup.get(art.uid)
         if prev is None:
             dedup[art.uid] = art
-        elif prev.id_parte == art.id_parte:
-            if len(art.text) > len(prev.text):
-                dedup[art.uid] = art
-        else:
+        elif prev.id_parte != art.id_parte:
             collisions.append((art.uid, prev.id_parte, art.id_parte))
+        else:
+            selected = art if len(art.text) > len(prev.text) else prev
+            selected.order_idx = prev.order_idx
+            selected.editorial_notes = list(dict.fromkeys(prev.editorial_notes + art.editorial_notes))
+            dedup[art.uid] = selected
 
     if collisions:
         sample = ", ".join(f"{u} ({p1} vs {p2})" for u, p1, p2 in collisions[:8])
@@ -253,32 +386,142 @@ def parse_norma_json(code: str, payload: dict[str, Any]) -> list[LegalArticle]:
             f"({len(collisions)} total): {sample}"
         )
 
-    # Preserve original order
-    ordered = sorted(dedup.values(), key=lambda a: a.order_idx)
+    expected_ids = permanent_structure_ids(code, payload.get("estructura") or [])
+    actual_ids = {article.id_parte for article in dedup.values()}
+    if not expected_ids or actual_ids != expected_ids or len(actual_ids) != len(dedup):
+        raise ValueError(
+            f"BCN estructura mismatch for {code}: "
+            f"missing idParte={sorted(expected_ids - actual_ids)}, "
+            f"unexpected idParte={sorted(actual_ids - expected_ids, key=str)}"
+        )
+
+    ordered = sorted(dedup.values(), key=lambda article: article.order_idx)
     for idx, art in enumerate(ordered):
         art.order_idx = idx
     return ordered
 
 
-def fetch_and_ingest_codes(output_dir: Path, force: bool = False) -> dict[str, Any]:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    raw_dir = output_dir / "raw"
-    raw_dir.mkdir(parents=True, exist_ok=True)
+def verify_sentinels(articles: list[LegalArticle], profile: str) -> None:
+    """Fail before publishing a corpus with missing or misparsed sentinel articles."""
+    codes = BCN_PROFILES[profile]
+    by_uid = {article.uid: article for article in articles}
+    if len(by_uid) != len(articles):
+        raise ValueError("Duplicate article UIDs in corpus")
+    if {article.code for article in articles} != set(codes):
+        raise ValueError(f"Unexpected corpus codes for profile {profile}")
 
-    all_articles: list[LegalArticle] = []
-    manifest_codes: dict[str, Any] = {}
+    expected = {
+        "CC:945": "derogado",
+        "CC:1792": "vigente",
+        "CC:1792-8": "vigente",
+        "CPC:680": "parcialmente_derogado",
+        "COT:323 bis a": "derogado",
+        "C_AGUAS:56": "vigente",
+        "LEY_18092:98": "vigente",
+        "LEY_18092:107": "vigente",
+        "LEY_20886:2": "vigente",
+        "LEY_18101:18-a": "vigente",
+        "C_COM:1": "vigente",
+        "C_COM:final": "vigente",
+        "C_COM:libro-iv/1": "derogado",
+        "C_TRAB:159": "vigente",
+        "C_TRAB:446": "vigente",
+        "LEY_19968:8": "vigente",
+    }
+    for uid, status in expected.items():
+        if uid.partition(":")[0] in codes and (uid not in by_uid or by_uid[uid].status != status):
+            raise ValueError(f"BCN sentinel {uid} is missing or does not have status {status}")
 
-    headers = {
-        "User-Agent": "chilean-legal-eval/0.1 (academic/oss legal benchmark)",
+    cc = by_uid["CC:1792"]
+    hyphen = by_uid["CC:1792-8"]
+    if cc.id_parte == hyphen.id_parte or cc.text == hyphen.text:
+        raise ValueError("BCN sentinels CC:1792 and CC:1792-8 must be distinct articles")
+
+    cpc = by_uid["CPC:680"]
+    if (
+        "que concede" not in cpc.text
+        or "hacer cegar" not in cpc.text
+        or "queNOTA" in cpc.text
+        or not any("56 del Código de Aguas" in note for note in cpc.editorial_notes)
+    ):
+        raise ValueError("BCN sentinel CPC:680 has misparsed editorial notes")
+
+    if profile == "full":
+        trial_articles = {a.article_num for a in articles if a.code == "LEY_20886"}
+        if trial_articles != {str(num) for num in range(1, 12)}:
+            raise ValueError("LEY_20886 must contain exactly the eleven articles of Título I")
+
+
+def read_corpus(codes_dir: Path) -> tuple[Path, dict[str, Any], list[dict[str, Any]]]:
+    """Read and validate the exact corpus published by the manifest."""
+    manifest = json.loads((codes_dir / "manifest.json").read_text(encoding="utf-8"))
+    filename = manifest.get("corpus_file")
+    if (
+        not isinstance(filename, str)
+        or Path(filename).name != filename
+        or not filename.endswith((".jsonl", ".jsonl.gz"))
+    ):
+        raise ValueError("Invalid BCN corpus filename in manifest")
+    path = codes_dir / filename
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != manifest.get("corpus_sha256"):
+        raise ValueError(f"BCN corpus does not match its manifest: {path.name}")
+    content = gzip.decompress(data) if path.suffix == ".gz" else data
+    articles = [json.loads(line) for line in content.decode("utf-8").split("\n") if line.strip()]
+    if len(articles) != manifest.get("total_articles"):
+        raise ValueError(f"BCN corpus article count does not match its manifest: {path.name}")
+    return path, manifest, articles
+
+
+def load_corpus_articles(codes_dir: Path) -> list[dict[str, Any]]:
+    return read_corpus(codes_dir)[2]
+
+
+def _write_bytes(path: Path, data: bytes) -> None:
+    """Replace each generated file only after its contents have been written."""
+    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def _status_counts(articles: list[LegalArticle]) -> dict[str, int]:
+    counts = Counter(art.status for art in articles)
+    return {
+        "vigente_count": counts["vigente"],
+        "derogado_count": counts["derogado"],
+        "parcialmente_derogado_count": counts["parcialmente_derogado"],
     }
 
+
+def fetch_and_ingest_codes(
+    output_dir: Path,
+    force: bool = False,
+    *,
+    profile: str = "full",
+    use_gzip: bool = True,
+) -> dict[str, Any]:
+    if profile not in BCN_PROFILES:
+        raise ValueError(f"Unknown BCN corpus profile: {profile}")
+    raw_dir = output_dir / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    all_articles: list[LegalArticle] = []
+    manifest_codes: dict[str, Any] = {}
+    headers = {"User-Agent": "chilean-legal-eval/0.1 (academic/oss legal benchmark)"}
+
     with httpx.Client(timeout=45.0, follow_redirects=True, headers=headers) as client:
-        for code, spec in BCN_CODES.items():
+        for code in BCN_PROFILES[profile]:
+            spec = BCN_CODES[code]
             nid = spec["id_norma"]
             raw_path = raw_dir / f"{code.lower()}_{nid}.json"
             url = f"https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?i={nid}"
 
-            if raw_path.exists() and not force:
+            cached = raw_path.exists() and not force
+            if cached:
                 raw_bytes = raw_path.read_bytes()
             else:
                 resp = client.get(
@@ -287,38 +530,51 @@ def fetch_and_ingest_codes(output_dir: Path, force: bool = False) -> dict[str, A
                 )
                 resp.raise_for_status()
                 raw_bytes = resp.content
-                raw_path.write_bytes(raw_bytes)
 
-            payload = json.loads(raw_bytes.decode("utf-8"))
+            payload = json.loads(raw_bytes)
             articles = parse_norma_json(code, payload)
             all_articles.extend(articles)
+            if not cached:
+                _write_bytes(raw_path, raw_bytes)
 
             meta = payload.get("metadatos") or {}
+            vigencia = meta.get("vigencia") or {}
+            if not (effective_date := vigencia.get("inicio_vigencia")):
+                raise ValueError(f"BCN did not return an effective version date for {code}")
             manifest_codes[code] = {
                 "id_norma": nid,
                 "name": spec["name"],
+                "fuero": STATUTES[code]["fuero"],
+                "scope": STATUTES[code]["scope"],
                 "source_url": url,
                 "bcn_title": meta.get("titulo_norma") or meta.get("titulo"),
+                "bcn_fecha_version": effective_date,
+                "bcn_fin_vigencia": vigencia.get("fin_vigencia") or None,
                 "raw_sha256": hashlib.sha256(raw_bytes).hexdigest(),
                 "raw_bytes": len(raw_bytes),
                 "article_count": len(articles),
+                **_status_counts(articles),
             }
 
-    corpus_path = output_dir / "corpus_articles.jsonl"
-    with corpus_path.open("w", encoding="utf-8") as f:
-        for art in all_articles:
-            f.write(json.dumps(asdict(art), ensure_ascii=False) + "\n")
+    verify_sentinels(all_articles, profile)
+    raw_corpus = "".join(json.dumps(asdict(a), ensure_ascii=False) + "\n" for a in all_articles).encode("utf-8")
+    gzip_path = output_dir / f"{CORPUS_FILENAME}.gz"
+    corpus_path = gzip_path if use_gzip else output_dir / CORPUS_FILENAME
+    corpus_bytes = gzip.compress(raw_corpus, mtime=0) if use_gzip else raw_corpus
+    _write_bytes(corpus_path, corpus_bytes)
+    if not use_gzip:
+        gzip_path.unlink(missing_ok=True)
 
-    corpus_sha = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
     manifest = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "profile": profile,
+        "corpus_file": corpus_path.name,
         "total_articles": len(all_articles),
-        "corpus_sha256": corpus_sha,
+        **_status_counts(all_articles),
+        "corpus_sha256": hashlib.sha256(corpus_bytes).hexdigest(),
         "codes": manifest_codes,
     }
-    (output_dir / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    _write_bytes(output_dir / "manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False).encode("utf-8"))
     return manifest
 
 
