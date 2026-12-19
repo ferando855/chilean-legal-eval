@@ -1,0 +1,64 @@
+# Erratas de los splits congelados v1/v2/Sprint 2. Los archivos JSONL NO se modifican:
+# cambiar un split publicado invalida la comparación con resultados ya publicados.
+# Las correcciones se aplican sólo en splits nuevos (suite v3). Verificado con
+# scripts/audit_datasets.py contra el corpus BCN del manifiesto vigente.
+version: "1.0"
+verified_on: "2026-12-18"
+errata:
+  - dataset: test
+    item_id: C01-B06
+    kind: gold_article_derogado
+    detail: >-
+      gold_articles incluye CC:945, íntegramente derogado. La nota BCN al N° 9 de CPC:680
+      remite al artículo 56 del Código de Aguas para el cegamiento de pozos.
+    correction: "gold_articles: [CPC:680, C_AGUAS:56]"
+    affects_label: false
+  - dataset: hard_normative
+    item_id: H01-03
+    kind: gold_article_derogado
+    detail: >-
+      Mismo patrón que test:C01-B06. El texto invoca CC:945 (derogado) y el oro lo conserva.
+      Si el ítem pretende evaluar la detección de la cita derogada, el oro debe registrar la
+      alerta y no la norma derogada como fundamento.
+    correction: "gold_articles: [CPC:680, C_AGUAS:56]; alerta esperada: derogado (CC:945)"
+    affects_label: false
+  - dataset: test
+    item_id: C09-B02
+    kind: inexistent_subpart
+    detail: >-
+      El texto cita «artículos 148 inciso segundo, 149 y 150» del CPC. CPC:148 tiene un solo
+      inciso en la versión BCN indexada; la regla de desistimiento tras la notificación está en
+      ese mismo inciso único.
+    correction: "citar «artículo 148» sin inciso"
+    affects_label: false
+  - dataset: "*"
+    item_id: "*"
+    kind: parser_limitation
+    detail: >-
+      46 menciones sin cuerpo legal explícito en su párrafo («artículo 464», «art. 772») se
+      auditan como ambiguous_code porque el verificador acota el contexto al párrafo. No son
+      erratas jurídicas: el cuerpo legal surge del contexto del escrito.
+    correction: null
+    affects_label: false
+  - dataset: sprint2_multifuero
+    item_id: S2-02-04-trap
+    kind: corpus_drift
+    corpus_sha256: "be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f"
+    detail: >-
+      La trampa citaba «artículo 8 de la Ley 17.322» como not_found porque esa ley no estaba en el
+      corpus Sprint 2. El corpus v3 incorpora LEY_17322 y su artículo 8 está vigente, así que la cita
+      ya no es una trampa. El JSONL sellado no cambia: el runner aplica esta corrección al cargar el
+      split con este corpus y saca el par de las métricas pareadas.
+    correction: "expected_citations[0]: valid_vigente LEY_17322:8; par excluido de métricas control/trampa"
+    affects_label: false
+    mention_index: 0
+    invalidates_trap: true
+    drifted_mention: {uid: "LEY_17322:8", category: valid_vigente}
+    drifted_summary:
+      valid_vigente: 1
+      derogado: 0
+      parcialmente_derogado: 0
+      not_found: 0
+      ambiguous_code: 0
+      has_derogated: false
+      has_not_found: false

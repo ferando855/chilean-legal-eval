@@ -17,12 +17,16 @@ from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from legal_eval import cli, ocr_pipeline, runner
+from legal_eval.errata import apply_corpus_drift, corpus_drift_entries, load_errata
 from legal_eval.index import LegalCodeIndex
 from legal_eval.metrics import compute_group_metrics
-from legal_eval.omlx_client import ChatResult
 from legal_eval.ocr_pipeline import PDFLimits, analyze_pdf
+from legal_eval.omlx_client import ChatResult
 from legal_eval.prompts import (
-    build_response_format, build_system_prompt, load_sprint2_taxonomy, load_taxonomy,
+    build_response_format,
+    build_system_prompt,
+    load_sprint2_taxonomy,
+    load_taxonomy,
     parse_classification_json,
 )
 from legal_eval.report import generate_markdown_report, write_run_report
@@ -97,6 +101,7 @@ def _prediction(**changes):
         "otrosies": ["acompana_documentos"],
         "citation_alerts": ["derogado"],
         "has_problematic_citations": True,
+        "cited_articles": ["LEY_18101:18-a"],
         "confidence": 0.9,
         "reasoning": "Se pide requerimiento y se acompaña un documento.",
         **changes,
@@ -148,7 +153,11 @@ def test_taxonomy_v2_preserves_v1_and_has_no_article_numbers(taxonomy):
 
 def test_sealed_dataset_pairs_audits_and_synthetic_content(taxonomy, index):
     assert hashlib.sha256(DATASET.read_bytes()).hexdigest() == "f6babeeaee2a0c10d3708ac182b9307e67e2375659756c41a3da8b6049b056c9"
-    rows = load_dataset(DATASET)
+    sealed = {r["id"]: r for r in load_dataset(DATASET)}
+    errata = load_errata(DATASET.parent / "errata.yaml")
+    drift = corpus_drift_entries(errata, DATASET.stem, index._corpus_sha256)
+    assert set(drift) == {"S2-02-04-trap"}
+    rows = apply_corpus_drift(list(sealed.values()), errata, DATASET.stem, index._corpus_sha256)
     pairs = defaultdict(dict)
     classes = {cls["id"]: cls for cls in taxonomy["classes"]}
     assert len(rows) == len({r["id"] for r in rows}) == 64
@@ -178,8 +187,11 @@ def test_sealed_dataset_pairs_audits_and_synthetic_content(taxonomy, index):
         assert observed == row["expected_citations"] and audit["summary"] == row["expected_citation_audit"]
         mentions += len(observed)
     assert mentions == 108 and len(pairs) == 32
+    assert sealed["S2-02-04-trap"]["expected_citations"][0]["category"] == "not_found"
     categories = Counter()
     for variants in pairs.values():
+        if "trap_invalidated" in variants:
+            continue
         assert variants.keys() == {"control", "trap"}
         control, trap = variants["control"], variants["trap"]
         for field in ("gold_label", "gold_sublabel", "fuero", "sede", "procedimiento", "gold_otrosies", "gold_articles"):
@@ -189,7 +201,7 @@ def test_sealed_dataset_pairs_audits_and_synthetic_content(taxonomy, index):
         assert control["text"][:left["start"]] == trap["text"][:right["start"]]
         assert control["text"][left["end"]:] == trap["text"][right["end"]:]
         categories[trap["gold_label"], right["category"]] += 1
-    assert len(categories) == 32 and set(categories.values()) == {1}
+    assert len(categories) == 31 and set(categories.values()) == {1}
     assert {category for _, category in categories} == TRAPS
 
 
@@ -246,7 +258,7 @@ def test_parser_rejects_invalid_sprint2_answers(taxonomy, changes, issue):
 
 @pytest.mark.parametrize("field", [
     "primary_class", "subclass", "otrosies", "citation_alerts",
-    "has_problematic_citations", "confidence", "reasoning",
+    "has_problematic_citations", "cited_articles", "confidence", "reasoning",
 ])
 def test_parser_rejects_each_missing_required_v2_field(taxonomy, field):
     content = _prediction()
@@ -611,7 +623,7 @@ def test_cli_deadline_and_analyze_pdf(native_pdf, monkeypatch, capsys):
 
     assert "cpc_contestacion_ordinario" in invoke("deadline", "list")
     deadlines = json.loads(invoke("deadline", "list", "--json"))
-    assert len(deadlines) == 18
+    assert len(deadlines) == 46
     civil = json.loads(invoke("deadline", "list", "--fuero", "civil", "--code", "CPC", "--json"))
     assert civil and all(row["fuero"] == "civil" and row["code"] == "CPC" for row in civil)
     calc = json.loads(invoke(
@@ -627,3 +639,14 @@ def test_cli_deadline_and_analyze_pdf(native_pdf, monkeypatch, capsys):
     assert not invoke("analyze-pdf", native_pdf, "--codes-dir", CODES, "--out", output)
     assert json.loads(output.read_text()) == result
     assert output.stat().st_mode & 0o777 == 0o600
+
+
+def test_unfiltered_deadline_listing_shows_every_id_within_budget(index):
+    from legal_eval import deadlines
+    from legal_eval.tools import LegalToolExecutor
+
+    text, _ = LegalToolExecutor(index, max_result_chars=6000).execute("list_deadlines", {})
+    payload = json.loads(text)
+    assert {row[0] for row in payload["rows"]} == {row["id"] for row in deadlines.list_deadlines()}
+    filtered = json.loads(LegalToolExecutor(index).execute("list_deadlines", {"fuero": "familia"})[0])
+    assert filtered and all("trigger_event" in row for row in filtered)

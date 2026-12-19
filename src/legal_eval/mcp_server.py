@@ -25,6 +25,7 @@ _ARTICLE_LIMIT = 6_000
 _SNIPPET_LIMIT = 1_000
 _CITATION_INPUT_LIMIT = 20_000
 _RESPONSE_BUDGET_BYTES = 32 * 1024
+_DEADLINE_SUMMARY_FIELDS = ("id", "name", "fuero", "uid", "quantity", "unit", "day_type")
 _MAX_SEARCH_RESULTS = 10
 _MAX_REFS = 30
 
@@ -141,6 +142,7 @@ def _bounded_result(payload: dict[str, Any]) -> CallToolResult:
         (payload, "articles"), (payload, "results"), (payload, "statutes"),
         (payload, "citations"), (payload, "deadlines"),
         (trace, "omitted_dates"), (payload, "skipped_holidays"), (payload, "skipped_sundays"),
+        (payload, "skipped_saturdays"),
     ):
         items = record.get(field)
         if not items:
@@ -393,8 +395,13 @@ def create_mcp_server(codes_dir: Path | None = None) -> MCPServer:
     def list_deadlines(
         fuero: DeadlineFilter | None = None, code: DeadlineFilter | None = None,
     ) -> dict[str, Any]:
-        """Lista las fichas de plazos, con filtros opcionales por fuero y código."""
-        return {"deadlines": deadlines.list_deadlines(fuero=fuero, code=code)}
+        """Lista las fichas de plazos. Sin filtros devuelve un índice compacto; filtra por fuero o código para ver
+        la ficha completa con extracto verificado y advertencias."""
+        rows = deadlines.list_deadlines(fuero=fuero, code=code)
+        if fuero is None and code is None:
+            # The full catalog exceeds the response budget; the compact index keeps every entry visible.
+            rows = [{key: row[key] for key in _DEADLINE_SUMMARY_FIELDS} for row in rows]
+        return {"deadlines": rows}
 
     @server.tool()
     def calculate_deadline(

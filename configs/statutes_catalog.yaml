@@ -1,6 +1,6 @@
 # Referencias para recuperación y validación de citas. Contrato en docs/sprint1-legal-spec.md.
-version: "1.0"
-as_of: "2026-12-06"
+version: "2.0"
+as_of: "2026-12-18"
 statutes:
   - code: CC
     id_norma: 172986
@@ -348,6 +348,366 @@ statutes:
         status: valid_vigente
         description: "Mediación previa, voluntaria y prohibida."
 
+  - code: CPR
+    id_norma: 242302
+    official_name: "Constitución Política de la República"
+    fuero: constitucional
+    scope: "Capítulos I a XV de la Constitución Política. Excluye las disposiciones transitorias."
+    version_desde: "2026-04-16"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=242302&idVersion=2026-04-16"
+    aliases:
+      - "Constitución Política de la República"
+      - "Constitución Política de la República de Chile"
+      - "Constitución Política"
+      - "Constitución"
+      - "Carta Fundamental"
+      - "CPR"
+      - "C.P.R."
+      - "C. P. R."
+      - "Const. Pol."
+      - "CPol"
+    sentinel_articles:
+      - article_num: "20"
+        status: valid_vigente
+        description: "Recurso de protección por actos u omisiones arbitrarios o ilegales."
+      - article_num: "19"
+        status: valid_vigente
+        description: "Catálogo de derechos y garantías constitucionales."
+      - article_num: "21"
+        status: valid_vigente
+        description: "Recurso de amparo o habeas corpus."
+      - article_num: "76"
+        status: valid_vigente
+        description: "Exclusividad de la jurisdicción de los tribunales."
+      - article_num: "93"
+        status: valid_vigente
+        description: "Atribuciones del Tribunal Constitucional."
+      - article_num: "112"
+        status: derogado
+        description: "Artículo derogado del capítulo de gobierno interior."
+
+  - code: CP
+    id_norma: 1984
+    official_name: "Código Penal"
+    fuero: penal
+    scope: "Libros I a III del Código Penal."
+    version_desde: "2026-12-18"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=1984&idVersion=2026-12-18"
+    aliases:
+      - "Código Penal"
+      - "Cód. Penal"
+      - "C. Penal"
+      - "CP"
+      - "C.P."
+      - "C. P."
+    sentinel_articles:
+      - article_num: "391"
+        status: valid_vigente
+        description: "Homicidio simple."
+      - article_num: "1"
+        status: valid_vigente
+        description: "Definición de delito."
+      - article_num: "432"
+        status: valid_vigente
+        description: "Definición de robo y hurto."
+      - article_num: "467"
+        status: valid_vigente
+        description: "Estafa por engaño que provoca disposición patrimonial."
+      - article_num: "69 bis"
+        status: derogado
+        description: "Artículo derogado del libro primero."
+
+  - code: CPP
+    id_norma: 176595
+    official_name: "Código Procesal Penal"
+    fuero: procesal_penal
+    scope: "Libros I a IV del Código Procesal Penal. Excluye el artículo transitorio."
+    version_desde: "2026-10-16"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=176595&idVersion=2026-10-16"
+    aliases:
+      - "Código Procesal Penal"
+      - "Cód. Procesal Penal"
+      - "Cód. Proc. Penal"
+      - "C. Procesal Penal"
+      - "CPP"
+      - "C.P.P."
+      - "C. P. P."
+      - "Ley 19.696"
+    sentinel_articles:
+      - article_num: "372"
+        status: valid_vigente
+        description: "Objeto del recurso de nulidad."
+      - article_num: "140"
+        status: valid_vigente
+        description: "Requisitos de la prisión preventiva."
+      - article_num: "259"
+        status: valid_vigente
+        description: "Contenido de la acusación."
+      - article_num: "374"
+        status: valid_vigente
+        description: "Motivos absolutos de nulidad."
+      - article_num: "40"
+        status: derogado
+        description: "Artículo derogado del libro primero."
+
+  - code: LEY_19496
+    id_norma: 61438
+    official_name: "Ley sobre Protección de los Derechos de los Consumidores"
+    fuero: consumidor
+    scope: "Títulos I a VI y Título Final. Excluye las disposiciones transitorias."
+    version_desde: "2021-04-20"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=61438&idVersion=2021-04-20"
+    aliases:
+      - "Ley 19.496"
+      - "Ley N° 19.496"
+      - "Ley Nº 19.496"
+      - "Ley núm. 19.496"
+      - "Ley 19496"
+      - "Ley de Protección de los Derechos de los Consumidores"
+      - "Ley sobre Protección de los Derechos de los Consumidores"
+      - "Ley de Protección al Consumidor"
+      - "Ley del Consumidor"
+      - "LPC"
+      - "LPDC"
+    sentinel_articles:
+      - article_num: "3"
+        status: valid_vigente
+        description: "Derechos y deberes básicos del consumidor."
+      - article_num: "16"
+        status: valid_vigente
+        description: "Cláusulas abusivas en contratos de adhesión."
+      - article_num: "26"
+        status: valid_vigente
+        description: "Prescripción de la responsabilidad contravencional."
+      - article_num: "50"
+        status: valid_vigente
+        description: "Denuncias y acciones derivadas de la ley."
+      - article_num: "39 a"
+        status: derogado
+        description: "Artículo derogado del título III."
+
+  - code: LEY_18287
+    id_norma: 29705
+    official_name: "Ley que establece procedimiento ante los Juzgados de Policía Local"
+    fuero: policia_local
+    scope: "Títulos I a V. Excluye el artículo transitorio."
+    version_desde: "2026-06-02"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=29705&idVersion=2026-06-02"
+    aliases:
+      - "Ley 18.287"
+      - "Ley N° 18.287"
+      - "Ley Nº 18.287"
+      - "Ley núm. 18.287"
+      - "Ley 18287"
+      - "Ley de Procedimiento ante los Juzgados de Policía Local"
+      - "Ley sobre Procedimiento ante los Juzgados de Policía Local"
+    sentinel_articles:
+      - article_num: "7"
+        status: valid_vigente
+        description: "Notificación de la demanda, denuncia o querella y citación a comparendo."
+      - article_num: "17"
+        status: valid_vigente
+        description: "Plazo y contenido de la sentencia."
+      - article_num: "32"
+        status: valid_vigente
+        description: "Procedencia de la apelación."
+      - article_num: "26"
+        status: derogado
+        description: "Artículo derogado del título I."
+
+  - code: LEY_20720
+    id_norma: 1058072
+    official_name: "Ley de Reorganización y Liquidación de Empresas y Personas"
+    fuero: concursal
+    scope: "Capítulos I a IX. Excluye el Capítulo X, que modifica otras leyes, y las disposiciones transitorias."
+    version_desde: "2023-12-30"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=1058072&idVersion=2023-12-30"
+    aliases:
+      - "Ley 20.720"
+      - "Ley N° 20.720"
+      - "Ley Nº 20.720"
+      - "Ley núm. 20.720"
+      - "Ley 20720"
+      - "Ley de Insolvencia y Reemprendimiento"
+      - "Ley de Reorganización y Liquidación de Empresas y Personas"
+      - "Ley de Reorganización y Liquidación de Activos de Empresas y Personas"
+      - "Ley Concursal"
+    sentinel_articles:
+      - article_num: "117"
+        status: valid_vigente
+        description: "Causales de la demanda de liquidación forzosa."
+      - article_num: "2"
+        status: valid_vigente
+        description: "Definiciones de la ley concursal."
+      - article_num: "115"
+        status: valid_vigente
+        description: "Liquidación voluntaria de la empresa deudora."
+      - article_num: "282"
+        status: valid_vigente
+        description: "Liquidación simplificada forzosa de la persona deudora."
+      - article_num: "73"
+        status: derogado
+        description: "Artículo derogado del procedimiento de reorganización."
+
+  - code: LEY_19880
+    id_norma: 210676
+    official_name: "Ley de Bases de los Procedimientos Administrativos"
+    fuero: administrativo
+    scope: "Capítulos I a V de la Ley 19.880."
+    version_desde: "2026-11-01"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=210676&idVersion=2026-11-01"
+    aliases:
+      - "Ley 19.880"
+      - "Ley N° 19.880"
+      - "Ley Nº 19.880"
+      - "Ley núm. 19.880"
+      - "Ley 19880"
+      - "Ley de Bases de los Procedimientos Administrativos"
+      - "Ley de Procedimiento Administrativo"
+      - "LBPA"
+    sentinel_articles:
+      - article_num: "59"
+        status: valid_vigente
+        description: "Plazos de los recursos de reposición y jerárquico."
+      - article_num: "25"
+        status: valid_vigente
+        description: "Cómputo de plazos en días hábiles administrativos."
+      - article_num: "53"
+        status: valid_vigente
+        description: "Invalidación de actos administrativos."
+      - article_num: "64"
+        status: valid_vigente
+        description: "Silencio positivo."
+
+  - code: DL_830
+    id_norma: 6374
+    official_name: "Código Tributario"
+    fuero: tributario
+    scope: "Texto del Código Tributario aprobado por el artículo 1° del DL 830. Excluye las disposiciones transitorias."
+    version_desde: "2026-11-01"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=6374&idVersion=2026-11-01"
+    aliases:
+      - "Código Tributario"
+      - "Cód. Tributario"
+      - "C. Tributario"
+      - "Decreto Ley 830"
+      - "Decreto Ley N° 830"
+      - "Decreto Ley Nº 830"
+      - "D.L. 830"
+      - "D.L. N° 830"
+      - "DL 830"
+      - "DL N° 830"
+    sentinel_articles:
+      - article_num: "124"
+        status: valid_vigente
+        description: "Reclamación tributaria."
+      - article_num: "1"
+        status: valid_vigente
+        description: "Ámbito de aplicación del Código."
+      - article_num: "10"
+        status: valid_vigente
+        description: "Días y horas hábiles de las actuaciones del Servicio."
+      - article_num: "200"
+        status: valid_vigente
+        description: "Plazos de prescripción de la acción fiscalizadora."
+      - article_num: "45"
+        status: derogado
+        description: "Artículo derogado del libro primero."
+
+  - code: LEY_14908
+    id_norma: 172986
+    official_name: "Ley sobre Abandono de Familia y Pago de Pensiones Alimenticias"
+    fuero: familia
+    scope: "Texto refundido fijado por el artículo 7° del DFL 1 de 2000 del Ministerio de Justicia."
+    version_desde: "2025-08-28"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=172986&idVersion=2025-08-28"
+    aliases:
+      - "Ley 14.908"
+      - "Ley N° 14.908"
+      - "Ley Nº 14.908"
+      - "Ley núm. 14.908"
+      - "Ley 14908"
+      - "Ley sobre Abandono de Familia y Pago de Pensiones Alimenticias"
+      - "Ley de Abandono de Familia y Pago de Pensiones Alimenticias"
+      - "Ley de Pensiones Alimenticias"
+      - "Ley de Pensiones de Alimentos"
+    sentinel_articles:
+      - article_num: "3"
+        status: valid_vigente
+        description: "Presunción de capacidad económica del alimentante."
+      - article_num: "7"
+        status: valid_vigente
+        description: "Límite de la pensión respecto de las rentas del alimentante."
+      - article_num: "14"
+        status: valid_vigente
+        description: "Apremios por incumplimiento de la pensión."
+      - article_num: "19"
+        status: valid_vigente
+        description: "Efectos de dos apremios decretados."
+
+  - code: LEY_19947
+    id_norma: 225128
+    official_name: "Ley de Matrimonio Civil"
+    fuero: familia
+    scope: "Ley de Matrimonio Civil fijada por el artículo primero de la Ley 19.947."
+    version_desde: "2024-06-19"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=225128&idVersion=2024-06-19"
+    aliases:
+      - "Ley 19.947"
+      - "Ley N° 19.947"
+      - "Ley Nº 19.947"
+      - "Ley núm. 19.947"
+      - "Ley 19947"
+      - "Ley de Matrimonio Civil"
+      - "Nueva Ley de Matrimonio Civil"
+      - "LMC"
+    sentinel_articles:
+      - article_num: "55"
+        status: valid_vigente
+        description: "Divorcio de común acuerdo o unilateral por cese de convivencia."
+      - article_num: "42"
+        status: valid_vigente
+        description: "Causales de término del matrimonio."
+      - article_num: "54"
+        status: valid_vigente
+        description: "Divorcio por culpa."
+      - article_num: "48"
+        status: parcialmente_derogado
+        description: "Imprescriptibilidad de la nulidad matrimonial con excepciones; la letra a) está suprimida."
+      - article_num: "71"
+        status: derogado
+        description: "Artículo suprimido."
+
+  - code: LEY_17322
+    id_norma: 28919
+    official_name: "Normas para la cobranza judicial de cotizaciones, aportes y multas de las instituciones de seguridad social"
+    fuero: laboral_previsional
+    scope: "Articulado permanente. Excluye los artículos transitorios."
+    version_desde: "2026-06-01"
+    url_bcn: "https://www.bcn.cl/leychile/navegar?idNorma=28919&idVersion=2026-06-01"
+    aliases:
+      - "Ley 17.322"
+      - "Ley N° 17.322"
+      - "Ley Nº 17.322"
+      - "Ley núm. 17.322"
+      - "Ley 17322"
+      - "Ley de Cobranza Previsional"
+      - "Ley de Cobranza Judicial de Cotizaciones"
+      - "Ley sobre Cobranza de Cotizaciones Previsionales"
+    sentinel_articles:
+      - article_num: "4"
+        status: valid_vigente
+        description: "Reclamo del trabajador para el ejercicio de acciones de cobro."
+      - article_num: "2"
+        status: valid_vigente
+        description: "Determinación de cotizaciones adeudadas por resolución fundada."
+      - article_num: "5"
+        status: valid_vigente
+        description: "Excepciones admisibles en el juicio ejecutivo previsional."
+      - article_num: "24"
+        status: derogado
+        description: "Artículo derogado."
+
 canonical_cross_refs:
   - from: "CPC:768"
     to: "CPC:170"
@@ -541,3 +901,317 @@ canonical_cross_refs:
     basis: literal
     from_subpart: "inciso segundo"
     note: "En causas sujetas a mediación previa se acompaña certificado de cumplimiento."
+  - from: "CPP:95"
+    to: "CPR:21"
+    type: amparo_constitucional
+    basis: literal
+    note: "El amparo ante el juez de garantía deja a salvo la acción constitucional de amparo."
+  - from: "CPP:7"
+    to: "CP:10"
+    type: calidad_de_victima_o_testigo
+    basis: literal
+    to_subpart: "N° 6"
+    note: "Los funcionarios que obran en el supuesto del párrafo tercero del numeral se consideran víctimas o testigos."
+  - from: "CPP:60"
+    to: "CPC:254"
+    type: requisitos_demanda_civil_penal
+    basis: literal
+    note: "La demanda civil en el proceso penal debe cumplir los requisitos de la demanda civil."
+  - from: "CPP:132 bis"
+    to: "CP:391"
+    type: apelacion_ilegalidad_detencion
+    basis: literal
+    note: "La apelación de la ilegalidad de la detención procede respecto del catálogo de delitos que incluye el homicidio."
+  - from: "CPP:250"
+    to: "CP:93"
+    type: limite_sobreseimiento_definitivo
+    basis: literal
+    to_subpart: "números 1° y 2°"
+    note: "Los delitos imprescriptibles no admiten sobreseimiento definitivo salvo muerte del responsable o cumplimiento de condena."
+  - from: "CPP:233"
+    to: "CP:96"
+    type: suspension_prescripcion_penal
+    basis: literal
+    from_subpart: "letra a)"
+    note: "La formalización suspende la prescripción de la acción penal."
+  - from: "CPP:353"
+    to: "CPC:259"
+    type: aumento_plazo_recursos
+    basis: literal
+    note: "Los plazos de los recursos se aumentan según la tabla de emplazamiento cuando el tribunal funcionó fuera de su asiento."
+  - from: "CPP:243"
+    to: "CPC:233"
+    type: cumplimiento_acuerdo_reparatorio
+    basis: literal
+    note: "El acuerdo reparatorio se cumple con arreglo al procedimiento de cumplimiento incidental."
+  - from: "CPP:416"
+    to: "CPR:58"
+    type: desafuero_parlamentario
+    basis: literal
+    to_subpart: "incisos segundo a cuarto"
+    note: "La acusación contra aforados exige el desafuero ante la Corte de Apelaciones."
+  - from: "CPP:478"
+    to: "CPR:19"
+    type: indemnizacion_error_judicial
+    basis: literal
+    to_subpart: "N° 7"
+    note: "La Corte que acoge la revisión puede pronunciarse sobre la indemnización por error judicial."
+  - from: "CPP:357"
+    to: "CPC:165"
+    type: suspension_vista_recursos_penales
+    basis: literal
+    note: "La vista de recursos penales no se suspende por varias causales civiles comunes."
+  - from: "CPP:273"
+    to: "CPC:263"
+    type: conciliacion_civil_en_juicio_penal
+    basis: literal
+    note: "La conciliación sobre acciones civiles en la audiencia de preparación sigue las reglas civiles."
+  - from: "CP:465"
+    to: "LEY_20720:66"
+    type: delito_concursal_acuerdo
+    basis: literal
+    note: "La legitimación para querellarse alcanza a los acreedores afectados por el Acuerdo de Reorganización."
+  - from: "CP:48"
+    to: "CC:2472"
+    type: graduacion_comiso_concursal
+    basis: literal
+    to_subpart: "N° 1"
+    note: "En el concurso, el comiso se gradúa como crédito de primera clase."
+  - from: "CP:372"
+    to: "CPP:259"
+    type: inhabilitacion_en_acusacion
+    basis: literal
+    to_subpart: "letra g)"
+    note: "El fiscal debe solicitar la pena de inhabilitación en la acusación."
+  - from: "LEY_19496:52"
+    to: "CPC:254"
+    type: admisibilidad_accion_colectiva
+    basis: literal
+    from_subpart: "letra b)"
+    note: "La admisibilidad de la demanda colectiva exige los requisitos de la demanda civil."
+  - from: "LEY_19496:50 b"
+    to: "LEY_18287:1"
+    type: supletoriedad_procedimiento_consumidor
+    basis: remision_de_bloque
+    note: "Ancla de la ley de policía local. En lo no previsto en el procedimiento individual rige esa ley y, en subsidio, el CPC."
+  - from: "LEY_19496:50 e"
+    to: "COT:530"
+    type: sancion_disciplinaria_abogado
+    basis: literal
+    note: "Las demandas temerarias permiten ejercer facultades disciplinarias sobre el abogado."
+  - from: "LEY_19496:53 c"
+    to: "CPC:170"
+    type: contenido_sentencia_colectiva
+    basis: literal
+    note: "La sentencia colectiva contiene además las menciones de toda sentencia definitiva."
+  - from: "LEY_19496:51"
+    to: "CPC:173"
+    type: exclusion_reserva_perjuicios
+    basis: literal
+    to_subpart: "inciso segundo"
+    note: "En el procedimiento colectivo no procede reservar la discusión de los perjuicios."
+  - from: "LEY_19496:37"
+    to: "CPC:59"
+    type: dias_habiles_cobranza
+    basis: literal
+    note: "Las gestiones de cobranza fuera de días y horas hábiles procesales son conductas prohibidas."
+  - from: "LEY_18287:9"
+    to: "CPC:681"
+    type: demanda_civil_ante_jpl
+    basis: literal
+    note: "La demanda civil ante policía local se tramita como sumario, sin la conversión al procedimiento ordinario."
+  - from: "LEY_18287:13"
+    to: "CPC:380"
+    type: comparecencia_personal
+    basis: literal
+    note: "La comparecencia personal se ordena bajo los apercibimientos del procedimiento civil."
+  - from: "LEY_18287:31"
+    to: "CP:467"
+    type: desobediencia_precautoria
+    basis: literal
+    note: "Quien burla una medida precautoria notificada sufre las penas de la estafa."
+  - from: "LEY_18287:22 quater"
+    to: "LEY_14908:16"
+    type: preferencia_retencion_alimentos
+    basis: literal
+    to_subpart: "N° 1"
+    note: "La retención por alimentos prefiere a la retención por multas de tránsito."
+  - from: "LEY_20720:120"
+    to: "CPC:464"
+    type: oposicion_liquidacion_forzosa
+    basis: literal
+    note: "La oposición a la demanda de liquidación fundada en cesación de pagos admite sólo excepciones ejecutivas."
+  - from: "LEY_20720:129"
+    to: "CPC:170"
+    type: contenido_resolucion_liquidacion
+    basis: literal
+    note: "La resolución de liquidación contiene las menciones de la sentencia definitiva."
+  - from: "LEY_20720:241"
+    to: "CC:2472"
+    type: prelacion_primera_clase
+    basis: literal
+    note: "Los créditos de primera clase prefieren a todo privilegio de leyes especiales."
+  - from: "LEY_20720:243"
+    to: "CC:2477"
+    type: pago_acreedores_hipotecarios
+    basis: literal
+    note: "Los acreedores hipotecarios se pagan según las reglas de la tercera clase."
+  - from: "LEY_20720:244"
+    to: "C_TRAB:168"
+    type: pago_indemnizaciones_laborales
+    basis: literal
+    note: "Las indemnizaciones por despido reclamado se pagan con el solo mérito de la sentencia firme."
+  - from: "LEY_20720:270"
+    to: "LEY_19880:59"
+    type: reposicion_renegociacion
+    basis: literal
+    note: "Contra el término del procedimiento de renegociación procede la reposición administrativa."
+  - from: "LEY_20720:284"
+    to: "CPC:464"
+    type: oposicion_liquidacion_simplificada
+    basis: literal
+    note: "La oposición a la liquidación simplificada forzosa admite sólo excepciones ejecutivas."
+  - from: "LEY_20720:290"
+    to: "CC:2468"
+    type: revocatoria_actos_onerosos
+    basis: literal
+    note: "Los actos onerosos anteriores al concurso se revocan por la acción pauliana civil."
+  - from: "LEY_19880:65"
+    to: "CPR:19"
+    type: excepcion_silencio_negativo
+    basis: literal
+    to_subpart: "N° 14"
+    note: "El derecho de petición queda sujeto al silencio negativo."
+  - from: "DL_830:155"
+    to: "CPR:20"
+    type: incompatibilidad_proteccion_tributaria
+    basis: literal
+    note: "Interpuesta la protección constitucional no procede el procedimiento tributario de vulneración de derechos."
+  - from: "DL_830:177"
+    to: "CPC:464"
+    type: reserva_excepciones_cobro_tributario
+    basis: literal
+    note: "Las demás excepciones ejecutivas quedan reservadas para el juicio ordinario."
+  - from: "DL_830:145"
+    to: "CPC:768"
+    type: casacion_forma_tributaria
+    basis: literal
+    to_subpart: "inciso segundo"
+    note: "En reclamaciones tributarias no rige la limitación de causales de casación formal."
+  - from: "DL_830:144"
+    to: "CPC:767"
+    type: casacion_fondo_tributaria
+    basis: literal
+    note: "La casación en el fondo tributaria amplía la procedencia general del recurso."
+  - from: "DL_830:198"
+    to: "LEY_20720:117"
+    type: cesacion_pagos_tributaria
+    basis: literal
+    to_subpart: "N° 1"
+    note: "Las obligaciones tributarias de dinero se consideran mercantiles para la causal de liquidación forzosa."
+  - from: "DL_830:131"
+    to: "COT:313"
+    type: feriado_judicial_tributario
+    basis: literal
+    note: "El feriado judicial no es inhábil ante el Tribunal Tributario y Aduanero."
+  - from: "DL_830:132"
+    to: "CPC:357"
+    type: testigos_inhabiles_tributario
+    basis: literal
+    note: "No hay testigos inhábiles, salvo los notoriamente comprendidos en las inhabilidades civiles."
+  - from: "DL_830:110"
+    to: "CP:10"
+    type: error_de_derecho_tributario
+    basis: literal
+    to_subpart: "N° 12"
+    note: "La ignorancia excusable puede eximir o atenuar la responsabilidad penal tributaria."
+  - from: "DL_830:112"
+    to: "CPP:351"
+    type: reiteracion_delitos_tributarios
+    basis: literal
+    note: "Las infracciones tributarias reiteradas se penan como un solo delito con aumento de grado."
+  - from: "LEY_14908:1"
+    to: "LEY_19968:19"
+    type: curador_ad_litem_madre_menor
+    basis: literal
+    note: "Si la madre que demanda alimentos es menor, el juez ejerce la facultad de designar curador ad litem."
+  - from: "LEY_14908:3"
+    to: "CC:232"
+    type: alimentos_abuelos
+    basis: literal
+    note: "Si los alimentos decretados no se pagan, el alimentario puede demandar a los abuelos."
+  - from: "LEY_14908:13"
+    to: "C_TRAB:161"
+    type: retencion_indemnizacion_aviso
+    basis: literal
+    note: "El empleador retiene de la indemnización sustitutiva del aviso previo la pensión alimenticia."
+  - from: "LEY_14908:19"
+    to: "CC:225"
+    type: incumplimiento_y_cuidado_personal
+    basis: literal
+    from_subpart: "letra a)"
+    note: "Los apremios reiterados se consideran para resolver sobre el cuidado personal."
+  - from: "LEY_14908:29"
+    to: "CC:2472"
+    type: preferencia_alimentario
+    basis: literal
+    to_subpart: "N° 5"
+    note: "El alimentario inscrito es acreedor preferente de primera clase."
+  - from: "LEY_14908:12"
+    to: "LEY_19968:23"
+    type: notificacion_requerimiento_alimentos
+    basis: literal
+    note: "El requerimiento de pago se notifica conforme a las reglas de familia."
+  - from: "LEY_19947:40"
+    to: "CC:1723"
+    type: pacto_participacion_tras_reconciliacion
+    basis: literal
+    note: "Tras la reanudación de la vida en común los cónyuges pueden pactar participación en los gananciales."
+  - from: "LEY_19947:8"
+    to: "CC:1456"
+    type: fuerza_vicio_consentimiento_matrimonial
+    basis: literal
+    from_subpart: "N° 3"
+    note: "La fuerza que vicia el consentimiento matrimonial se aprecia según las reglas civiles."
+  - from: "LEY_19968:64 bis"
+    to: "LEY_19947:55"
+    type: divorcio_mutuo_acuerdo
+    basis: literal
+    note: "El divorcio de mutuo acuerdo puede acogerse de plano si se cumplen los requisitos de la ley de matrimonio."
+  - from: "LEY_19968:106"
+    to: "LEY_19947:54"
+    type: exclusion_mediacion_divorcio_culpa
+    basis: literal
+    note: "La mediación previa obligatoria no se aplica al divorcio por culpa."
+  - from: "LEY_17322:5"
+    to: "CPC:464"
+    type: excepciones_cobranza_previsional
+    basis: literal
+    note: "El ejecutado previsional sólo puede oponer algunas excepciones del juicio ejecutivo civil."
+  - from: "LEY_17322:6"
+    to: "C_TRAB:437"
+    type: notificacion_cobranza_previsional
+    basis: literal
+    note: "La demanda y el requerimiento de pago se notifican según la regla laboral."
+  - from: "LEY_17322:4"
+    to: "C_TRAB:420"
+    type: competencia_cobranza_previsional
+    basis: concordancia
+    to_subpart: "letra d)"
+    note: "La resolución de cobro previsional tiene mérito ejecutivo: su juicio es de competencia laboral por la letra de destino."
+  - from: "COT:63"
+    to: "CPR:58"
+    type: desafuero_competencia_corte
+    basis: literal
+    to_subpart: "incisos segundo, tercero y cuarto"
+    note: "Las Cortes de Apelaciones conocen en primera instancia de los desafueros."
+  - from: "COT:96"
+    to: "CPR:80"
+    type: referencia_historica_inaplicabilidad
+    basis: literal
+    note: "Numeración anterior a la reforma de 2005: la inaplicabilidad hoy es atribución del Tribunal Constitucional (artículo 93 N° 6) y el artículo de destino regula hoy otra materia."
+  - from: "COT:540"
+    to: "CPR:86"
+    type: referencia_historica_superintendencia
+    basis: literal
+    note: "Cita la Constitución de 1925. La superintendencia de la Corte Suprema está hoy en el artículo 82 y el artículo de destino regula otra materia."

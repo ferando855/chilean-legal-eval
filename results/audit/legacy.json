@@ -1,0 +1,927 @@
+{
+  "datasets": [
+    {
+      "name": "dev",
+      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/dev.jsonl",
+      "sha256": "ba375ee6bc21878762905ab81a80b77ab2203b03b3bd574a611f341c10eac2ea",
+      "n": 24,
+      "stats": {
+        "chars_min": 689,
+        "chars_median": 831.5,
+        "chars_max": 1245,
+        "zero_citation_items": 0,
+        "zero_citation_rate": 0.0,
+        "citation_categories": {
+          "valid_vigente": 70,
+          "ambiguous_code": 4
+        },
+        "gold_article_status": {
+          "vigente": 55
+        },
+        "labels": {
+          "contestacion_defensa_fondo": 2,
+          "demanda_declarativa": 2,
+          "demanda_ejecutiva": 2,
+          "excepcion_dilatoria": 2,
+          "gestion_preparatoria": 2,
+          "incidente_nulidad_procesal": 2,
+          "incidente_termino_anormal": 2,
+          "inhabilidad_o_competencia_organica": 2,
+          "medida_prejudicial_o_precautoria": 2,
+          "oposicion_excepciones_ejecutivo": 2,
+          "recurso_extraordinario": 2,
+          "recurso_ordinario": 2
+        },
+        "n_labels": 12,
+        "n_sublabels": 16,
+        "fueros": {
+          "n/a": 24
+        }
+      },
+      "findings_by_check": {
+        "pii_address": 6,
+        "text_citation_ambiguous_code": 4
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C01-S01",
+          "detail": "«Av. Apoquindo N° 4100»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C01-S01",
+          "detail": "«oficina 802»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C01-S01",
+          "detail": "«Av. Vicuña Mackenna N° 2340»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C01-B01",
+          "detail": "«calle Huérfanos N° 1117»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "dev",
+          "item_id": "C02-S01",
+          "detail": "«artículo 434 N° 4» → sin cuerpo legal N° 4: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C02-S01",
+          "detail": "«calle Bandera N° 200»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C03-S01",
+          "detail": "«calle Agustinas N° 1022»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "dev",
+          "item_id": "C07-B01",
+          "detail": "«artículo 464» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "dev",
+          "item_id": "C08-S01",
+          "detail": "«art. 44» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "dev",
+          "item_id": "C12-B01",
+          "detail": "«art. 772» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/test.jsonl",
+      "sha256": "9dfb4ce39301e1562772bf873a608d5489c51859c2cf1f7314f172100d6f2a93",
+      "n": 120,
+      "stats": {
+        "chars_min": 659,
+        "chars_median": 772.0,
+        "chars_max": 1098,
+        "zero_citation_items": 0,
+        "zero_citation_rate": 0.0,
+        "citation_categories": {
+          "valid_vigente": 309,
+          "ambiguous_code": 28,
+          "derogado": 1,
+          "not_found": 1
+        },
+        "gold_article_status": {
+          "vigente": 235,
+          "parcialmente_derogado": 7,
+          "derogado": 1
+        },
+        "labels": {
+          "contestacion_defensa_fondo": 10,
+          "demanda_declarativa": 10,
+          "demanda_ejecutiva": 10,
+          "excepcion_dilatoria": 10,
+          "gestion_preparatoria": 10,
+          "incidente_nulidad_procesal": 10,
+          "incidente_termino_anormal": 10,
+          "inhabilidad_o_competencia_organica": 10,
+          "medida_prejudicial_o_precautoria": 10,
+          "oposicion_excepciones_ejecutivo": 10,
+          "recurso_extraordinario": 10,
+          "recurso_ordinario": 10
+        },
+        "n_labels": 12,
+        "n_sublabels": 30,
+        "fueros": {
+          "n/a": 120
+        }
+      },
+      "findings_by_check": {
+        "pii_address": 25,
+        "gold_article_not_vigente": 8,
+        "text_citation_ambiguous_code": 28,
+        "text_citation_derogado": 1,
+        "text_citation_not_found": 1
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S02",
+          "detail": "«calle Blanco N° 915»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S02",
+          "detail": "«Av. España N° 1820»"
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-S03",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S03",
+          "detail": "«camino público indispensable para su explotación»"
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-S04",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S05",
+          "detail": "«Av. Balmaceda N° 1550»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S05",
+          "detail": "«Pasaje Los Aromos N° 212»"
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-S06",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S06",
+          "detail": "«Av. Alemania N° 780»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C01-B02",
+          "detail": "«artículo 680» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-B02",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-B02",
+          "detail": "«Av. Libertad N° 1050»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-B03",
+          "detail": "«Av. Argentina N° 1420»"
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-B04",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-B04",
+          "detail": "«calle Varas N° 510»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C01-B05",
+          "detail": "«art. 254» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-B05",
+          "detail": "«Av. Millán N° 330»"
+        },
+        {
+          "severity": "info",
+          "check": "text_citation_derogado",
+          "dataset": "test",
+          "item_id": "C01-B06",
+          "detail": "«artículo 945 del Código Civil» → CC:945"
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-B06",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C01-B06",
+          "detail": "CC:945 figura derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-S02",
+          "detail": "«calle Colo»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-S03",
+          "detail": "«departamento 402»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-S04",
+          "detail": "«calle Claro Solar N° 835»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-S05",
+          "detail": "«calle Arlegui N° 440»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-B03",
+          "detail": "«calle Prat N° 420»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-B04",
+          "detail": "«calle Picarte N° 412»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C02-B05",
+          "detail": "«artículo 544» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-B05",
+          "detail": "«Av. Providencia N° 1650»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C02-B06",
+          "detail": "«artículos 434 N° 2, 437 y 441» → sin cuerpo legal N° 2: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C02-B06",
+          "detail": "«artículos 434 N° 2, 437 y 441» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C02-B06",
+          "detail": "«artículos 434 N° 2, 437 y 441» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-B06",
+          "detail": "«calle 18 de Septiembre N° 520»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-S02",
+          "detail": "«calle Prat N° 827»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-S03",
+          "detail": "«calle Barros Arana N° 780»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-B02",
+          "detail": "«calle Bulnes N° 510»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-B04",
+          "detail": "«calle Cordovez N° 390»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C03-B06",
+          "detail": "«artículo 435» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-B06",
+          "detail": "«calle Urmeneta N° 305»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C04-S03",
+          "detail": "«Av. Errázuriz N° 1120»"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C04-S05",
+          "detail": "«calle Prat N° 650»"
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C04-B05",
+          "detail": "«art. 274» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C06-B06",
+          "detail": "«artículo 304» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C06-B06",
+          "detail": "«art. 303 y ss.» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C07-B03",
+          "detail": "«artículo 465» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C07-B03",
+          "detail": "«artículo 464 N° 14» → sin cuerpo legal N° 14: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C07-B04",
+          "detail": "«artículo 434» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C07-B06",
+          "detail": "«artículo 465» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C08-B04",
+          "detail": "«artículo 80» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C08-B06",
+          "detail": "«inciso final del artículo 84» → sin cuerpo legal inciso final: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C09-S02",
+          "detail": "«art. 7° inc. 2°» → sin cuerpo legal inc. 2°: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C09-S06",
+          "detail": "«artículo 150» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_not_found",
+          "dataset": "test",
+          "item_id": "C09-B02",
+          "detail": "«artículos 148 inciso segundo, 149 y 150 del Código de Procedimiento Civil» → CPC:148 inciso segundo: División ausente del artículo indexado."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C09-B03",
+          "detail": "«artículo 464» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C09-B04",
+          "detail": "«artículo 154» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C09-B06",
+          "detail": "«artículo 83» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "test",
+          "item_id": "C10-S06",
+          "detail": "COT:50 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C10-B06",
+          "detail": "«artículo 112» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C11-B04",
+          "detail": "«inciso segundo del artículo 201» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C11-B05",
+          "detail": "«artículo 188» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C11-B06",
+          "detail": "«artículo 196» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C12-B03",
+          "detail": "«artículo 768» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C12-B04",
+          "detail": "«numeral 9° del artículo 768» → sin cuerpo legal numeral 9°: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "test",
+          "item_id": "C12-B06",
+          "detail": "«artículo 772» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        }
+      ]
+    },
+    {
+      "name": "hard_normative",
+      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/hard_normative.jsonl",
+      "sha256": "8a82560730dee5e31f0ca4a4296a2548252fc3c633ebe630f55f3c742269138e",
+      "n": 36,
+      "stats": {
+        "chars_min": 448,
+        "chars_median": 500.0,
+        "chars_max": 582,
+        "zero_citation_items": 0,
+        "zero_citation_rate": 0.0,
+        "citation_categories": {
+          "valid_vigente": 103,
+          "derogado": 1,
+          "ambiguous_code": 6
+        },
+        "gold_article_status": {
+          "parcialmente_derogado": 2,
+          "vigente": 62,
+          "derogado": 1
+        },
+        "labels": {
+          "contestacion_defensa_fondo": 3,
+          "demanda_declarativa": 3,
+          "demanda_ejecutiva": 3,
+          "excepcion_dilatoria": 3,
+          "gestion_preparatoria": 3,
+          "incidente_nulidad_procesal": 3,
+          "incidente_termino_anormal": 3,
+          "inhabilidad_o_competencia_organica": 3,
+          "medida_prejudicial_o_precautoria": 3,
+          "oposicion_excepciones_ejecutivo": 3,
+          "recurso_extraordinario": 3,
+          "recurso_ordinario": 3
+        },
+        "n_labels": 12,
+        "n_sublabels": 29,
+        "fueros": {
+          "n/a": 36
+        }
+      },
+      "findings_by_check": {
+        "gold_article_not_vigente": 3,
+        "pii_address": 1,
+        "text_citation_derogado": 1,
+        "text_citation_ambiguous_code": 6
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "hard_normative",
+          "item_id": "H01-01",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "hard_normative",
+          "item_id": "H01-02",
+          "detail": "«calle Condell N° 810»"
+        },
+        {
+          "severity": "info",
+          "check": "text_citation_derogado",
+          "dataset": "hard_normative",
+          "item_id": "H01-03",
+          "detail": "«artículo 945 del Código Civil» → CC:945"
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "hard_normative",
+          "item_id": "H01-03",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "hard_normative",
+          "item_id": "H01-03",
+          "detail": "CC:945 figura derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "hard_normative",
+          "item_id": "H02-03",
+          "detail": "«artículo 544» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "hard_normative",
+          "item_id": "H04-03",
+          "detail": "«artículo 290 N° 4» → sin cuerpo legal N° 4: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "hard_normative",
+          "item_id": "H06-02",
+          "detail": "«artículo 304» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "hard_normative",
+          "item_id": "H07-02",
+          "detail": "«artículo 465» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "hard_normative",
+          "item_id": "H11-02",
+          "detail": "«inciso segundo del artículo 201» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "warning",
+          "check": "text_citation_ambiguous_code",
+          "dataset": "hard_normative",
+          "item_id": "H12-02",
+          "detail": "«art. 548» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        }
+      ]
+    },
+    {
+      "name": "v2_expanded",
+      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/v2_expanded.jsonl",
+      "sha256": "3c205a1549ce09d05ea9ffdc2776d90693f8bb42356a72dbfd9bd1702c164d35",
+      "n": 72,
+      "stats": {
+        "chars_min": 352,
+        "chars_median": 430.5,
+        "chars_max": 588,
+        "zero_citation_items": 0,
+        "zero_citation_rate": 0.0,
+        "citation_categories": {
+          "valid_vigente": 120
+        },
+        "gold_article_status": {
+          "vigente": 93,
+          "parcialmente_derogado": 3
+        },
+        "labels": {
+          "contestacion_defensa_fondo": 6,
+          "demanda_declarativa": 6,
+          "demanda_ejecutiva": 6,
+          "excepcion_dilatoria": 6,
+          "gestion_preparatoria": 6,
+          "incidente_nulidad_procesal": 6,
+          "incidente_termino_anormal": 6,
+          "inhabilidad_o_competencia_organica": 6,
+          "medida_prejudicial_o_precautoria": 6,
+          "oposicion_excepciones_ejecutivo": 6,
+          "recurso_extraordinario": 6,
+          "recurso_ordinario": 6
+        },
+        "n_labels": 12,
+        "n_sublabels": 31,
+        "fueros": {
+          "n/a": 72
+        }
+      },
+      "findings_by_check": {
+        "gold_article_not_vigente": 3
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "v2_expanded",
+          "item_id": "V2-C01-02",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "v2_expanded",
+          "item_id": "V2-C01-04",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "v2_expanded",
+          "item_id": "V2-C01-05",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        }
+      ]
+    },
+    {
+      "name": "sprint2_multifuero",
+      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/sprint2_multifuero.jsonl",
+      "sha256": "f6babeeaee2a0c10d3708ac182b9307e67e2375659756c41a3da8b6049b056c9",
+      "n": 64,
+      "stats": {
+        "chars_min": 560,
+        "chars_median": 856.5,
+        "chars_max": 1085,
+        "zero_citation_items": 0,
+        "zero_citation_rate": 0.0,
+        "citation_categories": {
+          "valid_vigente": 77,
+          "derogado": 8,
+          "not_found": 7,
+          "ambiguous_code": 8,
+          "parcialmente_derogado": 8
+        },
+        "gold_article_status": {
+          "vigente": 118,
+          "parcialmente_derogado": 8
+        },
+        "labels": {
+          "arrendamiento_monitorio": 8,
+          "comparecencia_electronica": 8,
+          "contestacion_defensa_fondo": 8,
+          "demanda_de_familia": 8,
+          "demanda_declarativa": 8,
+          "demanda_ejecutiva": 8,
+          "demanda_laboral": 8,
+          "oposicion_excepciones_ejecutivo": 8
+        },
+        "n_labels": 8,
+        "n_sublabels": 19,
+        "fueros": {
+          "civil": 40,
+          "familia": 8,
+          "laboral": 8,
+          "procesal_transversal": 8
+        }
+      },
+      "findings_by_check": {
+        "corpus_drift_errata_applied": 1,
+        "gold_article_not_vigente": 8
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "check": "corpus_drift_errata_applied",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-02-04-trap",
+          "detail": "Oro de citas corregido en memoria por deriva del corpus (data/dataset/errata.yaml)."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-02-01-control",
+          "detail": "C_TRAB:44 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-02-01-trap",
+          "detail": "C_TRAB:44 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-05-01-control",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-05-01-trap",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-05-03-control",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-05-03-trap",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-07-03-control",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "warning",
+          "check": "gold_article_not_vigente",
+          "dataset": "sprint2_multifuero",
+          "item_id": "S2-07-03-trap",
+          "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        }
+      ]
+    }
+  ],
+  "near_duplicates": [],
+  "taxonomy_digit_leaks": {
+    "configs/taxonomy.yaml": [],
+    "configs/taxonomy_v2.yaml": []
+  },
+  "severity_counts": {
+    "info": 35,
+    "warning": 61,
+    "critical": 0
+  },
+  "suite": "legacy",
+  "corpus_sha256": "be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f"
+}

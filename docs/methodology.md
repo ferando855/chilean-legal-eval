@@ -11,6 +11,8 @@ Specifically, we isolate four experimental arms on identical examples and identi
 3. **`B2_tools` (Agentic Tool-calling):** The model decides whether and what to look up via three bounded local tools (`get_article`, `search_code`, `get_neighbor_articles`, max 3 rounds, 2,800 chars/result), followed by a single schema-enforced finalization turn if needed.
 4. **`B_oracle` (Upper-bound Ablation):** Injects the exact `gold_articles` for each case to separate **retrieval failures** from **legal reading/reasoning failures**.
 
+Since v3.0 the harness also offers **`B1_graph_rag`** (the hybrid `B1_rag` hits plus up to three articles they reference one hop away in the cross-reference graph) and, with multi-petition taxonomies, extends `B2_tools` with `check_citations`, `get_cross_references`, `list_deadlines` and `calculate_deadline`. The published v1.1 runs used only the four arms above.
+
 ---
 
 ## 2. Anti-Leakage Hygiene (Lesson from Dev Calibration)
@@ -24,6 +26,8 @@ In v1.1 (used for all published runs):
 ---
 
 ## 3. Official BCN / LeyChile Ingestion
+
+> **Corpus note.** This section describes the v1.1 three-code snapshot used by the published `hard-v1`, `test-v1` and `v2-expanded` runs. The current corpus (v2.0, used by Sprint 2 and v3.0) has 21 statutes and 9,608 articles; see [`v3-benchmark-spec.md`](v3-benchmark-spec.md) and [`data/codes/manifest.json`](../data/codes/manifest.json).
 
 All 4,124 statutory articles are ingested directly from Chile's **Biblioteca del Congreso Nacional (BCN)** public JSON API (`nuevo.leychile.cl/servicios/Navegar/get_norma_json`):
 

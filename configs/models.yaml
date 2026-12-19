@@ -15,6 +15,7 @@ defaults:
   tool_max_rounds: 3
   tool_result_max_chars: 6000
   rag_top_k: 5
+  graph_hop_budget: 3
   rag_max_chars: 7000
 
 models:

@@ -25,3 +25,6 @@ runs/
 .DS_Store
 .vscode/
 .idea/
+
+# Raw pages from public sources (PII before anonymization); only redacted JSONL is versioned
+data/real/raw/

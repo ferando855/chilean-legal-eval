@@ -19,7 +19,7 @@ _CATALOG = yaml.safe_load(_catalog_bytes("statutes_catalog.yaml"))
 STATUTES = {row["code"]: row for row in _CATALOG["statutes"]}
 CANONICAL_REFS = _CATALOG["canonical_cross_refs"]
 
-APPROVED_DEADLINES_CATALOG_SHA256 = "a9b3cf8b186c3dc40717497abe270e00279dca199ef08ed0c163a772e7ae0e9a"
+APPROVED_DEADLINES_CATALOG_SHA256 = "f3d3bd558b6f98f20a894fd2f93f81f79bb5d13540a18a786dcdd2c1665f3f78"
 try:
     _DEADLINES_BYTES = _catalog_bytes("deadlines_catalog.yaml")
 except OSError:

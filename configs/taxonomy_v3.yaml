@@ -1,0 +1,131 @@
+version: "3.0"
+description: "Clasificación interfuero de escritos por petición principal y de solicitudes accesorias por su finalidad."
+
+classes:
+  - id: demanda_declarativa
+    fuero: civil
+    name: "Demanda declarativa civil"
+    description: "Escrito que inicia un juicio declarativo civil, ordinario o sumario, para que se declare un derecho, se resuelva un contrato, se condene a indemnizar o se restituya una cosa."
+    subclasses: [ordinaria, sumaria]
+
+  - id: demanda_ejecutiva
+    fuero: civil
+    name: "Demanda ejecutiva civil"
+    description: "Escrito que inicia un procedimiento de apremio fundado en un título ejecutivo y pide mandamiento de ejecución y embargo o el cumplimiento forzado de una obligación de dar, hacer o no hacer."
+    subclasses: [obligacion_dar, hacer_no_hacer]
+
+  - id: contestacion_defensa_fondo
+    fuero: civil
+    name: "Contestación y defensas de fondo"
+    description: "Escrito del demandado que responde la demanda civil, controvierte hechos y opone defensas o excepciones perentorias, incluidas las que pueden oponerse en cualquier estado del juicio."
+    subclasses: [contestacion, excepcion_anomala]
+
+  - id: oposicion_excepciones_ejecutivo
+    fuero: civil
+    name: "Oposición del ejecutado"
+    description: "Escrito del ejecutado que se opone a la ejecución civil invocando las excepciones taxativas del juicio ejecutivo."
+    subclasses: [prescripcion_ejecutiva, otra_ejecutiva]
+
+  - id: medida_prejudicial_o_precautoria
+    fuero: civil
+    name: "Medida prejudicial o precautoria"
+    description: "Solicitud principal destinada a preparar un juicio civil futuro o a asegurar el resultado de la acción mediante una medida cautelar."
+    subclasses: [prejudicial, precautoria]
+
+  - id: recurso_ordinario
+    fuero: civil
+    name: "Recurso ordinario civil"
+    description: "Escrito que impugna una resolución civil ante el mismo tribunal o ante su superior jerárquico por la vía de reposición o apelación."
+    subclasses: [reposicion, apelacion]
+
+  - id: recurso_extraordinario
+    fuero: civil
+    name: "Recurso extraordinario civil"
+    description: "Escrito que impugna una sentencia civil por vicios formales o por infracción de ley que influye sustancialmente en lo dispositivo, mediante casación."
+    subclasses: [casacion_forma, casacion_fondo]
+
+  - id: arrendamiento_monitorio
+    fuero: civil
+    name: "Monitorio de arrendamiento"
+    description: "Escrito del procedimiento monitorio de cobro de rentas de arrendamiento y restitución del inmueble, sea la demanda del arrendador o la oposición del arrendatario."
+    subclasses: [demanda_de_cobro, oposicion_al_requerimiento]
+
+  - id: demanda_laboral
+    fuero: laboral
+    name: "Demanda laboral o previsional"
+    description: "Escrito que inicia un juicio ante la judicatura del trabajo para cobrar prestaciones, impugnar el término del contrato o cobrar cotizaciones de seguridad social impagas."
+    subclasses: [cobro_de_prestaciones, impugnacion_del_despido, cobranza_previsional]
+
+  - id: demanda_de_familia
+    fuero: familia
+    name: "Demanda de familia"
+    description: "Escrito que inicia una causa ante el juzgado de familia sobre alimentos, cuidado personal de los hijos o término del vínculo matrimonial."
+    subclasses: [alimentos, cuidado_personal, divorcio]
+
+  - id: accion_penal
+    fuero: penal
+    name: "Acción penal"
+    description: "Escrito por el cual la víctima u otro legitimado pone en conocimiento de la justicia penal un hecho que reviste caracteres de delito, como querellante o como denunciante."
+    subclasses: [querella, denuncia]
+
+  - id: solicitud_ante_juez_garantia
+    fuero: penal
+    name: "Solicitud ante el juez de garantía"
+    description: "Escrito de un interviniente que pide al juez de garantía revisar una medida cautelar personal o poner término anticipado a la persecución penal."
+    subclasses: [revision_medida_cautelar, sobreseimiento]
+
+  - id: recurso_penal
+    fuero: penal
+    name: "Recurso en el proceso penal"
+    description: "Escrito que impugna una resolución del juez de garantía o la sentencia del juicio oral en lo penal."
+    subclasses: [apelacion_penal, nulidad_penal]
+
+  - id: accion_constitucional
+    fuero: constitucional
+    name: "Acción constitucional de tutela"
+    description: "Escrito que acciona ante la Corte de Apelaciones para restablecer el imperio del derecho frente a actos u omisiones arbitrarios o ilegales, o frente a una privación ilegal de libertad."
+    subclasses: [proteccion, amparo]
+
+  - id: denuncia_consumo
+    fuero: consumidor
+    name: "Acción de protección al consumidor"
+    description: "Escrito ante el juzgado de policía local por infracción a la ley de protección de los derechos de los consumidores, con o sin demanda civil de indemnización."
+    subclasses: [denuncia_infraccional, demanda_civil_consumo]
+
+  - id: solicitud_concursal
+    fuero: concursal
+    name: "Solicitud concursal"
+    description: "Escrito que pide abrir un procedimiento concursal de liquidación de una empresa deudora, a iniciativa del propio deudor o de un acreedor."
+    subclasses: [liquidacion_voluntaria, liquidacion_forzosa]
+
+  - id: reclamo_tributario
+    fuero: tributario
+    name: "Impugnación tributaria"
+    description: "Escrito que impugna un acto del Servicio de Impuestos Internos que determina o incide en un impuesto, ante el Tribunal Tributario y Aduanero o ante el propio Servicio."
+    subclasses: [reclamacion_judicial, reposicion_administrativa_tributaria]
+
+  - id: recurso_administrativo
+    fuero: administrativo
+    name: "Recurso administrativo"
+    description: "Escrito que impugna un acto administrativo ante el mismo órgano que lo dictó o ante su superior jerárquico."
+    subclasses: [reposicion_administrativa, jerarquico]
+
+otrosies_vocabulary:
+  - id: patrocinio_y_poder
+    description: "Constituir, delegar, acreditar o ratificar patrocinio o mandato judicial."
+  - id: notificacion_electronica
+    description: "Proponer una vía electrónica para recibir notificaciones."
+  - id: acompana_documentos
+    description: "Pedir que se incorporen al expediente documentos que presenta la parte."
+  - id: medida_precautoria_accesoria
+    description: "Solicitar una medida cautelar para asegurar el resultado de la pretensión principal."
+  - id: oficios_o_exhortos
+    description: "Solicitar que se libre una comunicación a otra autoridad, tribunal o entidad para una diligencia."
+  - id: exhibicion_o_peritaje
+    description: "Pedir que se ordene exhibir antecedentes en poder ajeno o realizar una diligencia pericial."
+  - id: reserva_acciones_o_derechos
+    description: "Formular reserva expresa del ejercicio posterior de una acción o un derecho."
+  - id: privilegio_pobreza_o_copias
+    description: "Solicitar el beneficio de pobreza o la expedición de copias de actuaciones."
+  - id: suspension_o_apercibimiento
+    description: "Pedir por separado la suspensión de una actuación o que se aperciba a un interviniente."

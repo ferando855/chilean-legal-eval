@@ -205,7 +205,7 @@ def statute_catalog() -> dict:
 def test_full_corpus_and_statute_catalog(sprint_index: LegalCodeIndex, statute_catalog: dict) -> None:
     statutes = sprint_index.list_statutes()
     expected_codes = {row["code"] for row in statute_catalog["statutes"]}
-    assert len(statutes) == len(expected_codes) == 10
+    assert len(statutes) == len(expected_codes) == 21
     by_code = {row["code"]: row for row in statutes}
     assert set(by_code) == expected_codes
     bundle = files("legal_eval").joinpath("data", "statutes_catalog.yaml")
@@ -218,11 +218,11 @@ def test_full_corpus_and_statute_catalog(sprint_index: LegalCodeIndex, statute_c
     assert by_code["C_TRAB"]["fin_vigencia"] == "2027-03-14"
     for record in sprint_index.all_articles():
         assert record["fuero"] == by_code[record["code"]]["fuero"]
-    assert len(load_corpus_articles(ROOT / "data/codes")) == 7_102
-    assert sum(row["total"] for row in statutes) == 7_102
-    assert sum(row["vigente"] for row in statutes) == 6_334
-    assert sum(row["derogado"] for row in statutes) == 738
-    assert sum(row["parcialmente_derogado"] for row in statutes) == 30
+    assert len(load_corpus_articles(ROOT / "data/codes")) == 9_608
+    assert sum(row["total"] for row in statutes) == 9_608
+    assert sum(row["vigente"] for row in statutes) == 8_714
+    assert sum(row["derogado"] for row in statutes) == 823
+    assert sum(row["parcialmente_derogado"] for row in statutes) == 71
     for statute in statute_catalog["statutes"]:
         code = statute["code"]
         sentinel = statute["sentinel_articles"][0]
@@ -238,8 +238,8 @@ def test_full_corpus_and_statute_catalog(sprint_index: LegalCodeIndex, statute_c
         assert set(spec["function"]["parameters"]["properties"]["code"]["enum"]) == expected_codes
 
     with closing(sqlite3.connect(sprint_index.db_path)) as conn:
-        assert conn.execute("SELECT COUNT(*) FROM articles").fetchone() == (7_102,)
-        assert conn.execute("SELECT COUNT(*) FROM articles_fts").fetchone() == (7_102,)
+        assert conn.execute("SELECT COUNT(*) FROM articles").fetchone() == (9_608,)
+        assert conn.execute("SELECT COUNT(*) FROM articles_fts").fetchone() == (9_608,)
         status, fuero, raw_notes = conn.execute(
             "SELECT status, fuero, editorial_notes FROM articles WHERE uid = 'CPC:680'"
         ).fetchone()
@@ -595,7 +595,7 @@ def test_citation_boundaries_ranges_and_unsupported_statute(sprint_index: LegalC
     cites = sprint_index.check_citations(text)["citations"]
     assert [c["uid"] for c in cites] == [
         "LEY_18101:18-a", "LEY_18101:18-b", "LEY_18101:18-c", "COT:323 bis a",
-        "C_AGUAS:129 bis 1 a", "LEY_18101:18-k", None, None, None,
+        "C_AGUAS:129 bis 1 a", "LEY_18101:18-k", "DL_830:420", None, None,
     ]
     assert [c["category"] for c in cites[-3:]] == ["not_found", "ambiguous_code", "ambiguous_code"]
     assert extract_citations("arts. 152-155 del CPC") == [("CPC", str(i)) for i in range(152, 156)]

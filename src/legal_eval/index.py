@@ -22,6 +22,7 @@ import numpy as np
 from legal_eval.bcn_ingest import ARTICLE_HEADER_RE, HIST_NUM_RE, article_status, read_corpus
 from legal_eval.graph import (
     CANONICAL_REFS,
+    CITATION_PARSER_VERSION,
     STATUTES,
     CODE_ALIASES as CODE_ALIASES,
     Citation,
@@ -125,7 +126,7 @@ class LegalCodeIndex:
             order.sort(key=lambda uid: self._articles_by_uid[uid]["order_idx"])
 
         self._corpus_sha256 = self._manifest["corpus_sha256"]
-        catalog_bytes = json.dumps([STATUTES, CANONICAL_REFS], sort_keys=True).encode()
+        catalog_bytes = json.dumps([STATUTES, CANONICAL_REFS, CITATION_PARSER_VERSION], sort_keys=True).encode()
         self._fingerprint = self._corpus_sha256 + ":" + hashlib.sha256(catalog_bytes).hexdigest()
 
     def _database_is_current(self) -> bool:
@@ -710,6 +711,37 @@ class LegalCodeIndex:
                 article.score = round(score, 5)
                 out.append(article)
         return self._search_results(out)
+
+    def retrieve_graph_rag(
+        self,
+        query: str,
+        *,
+        query_embedding: np.ndarray | None = None,
+        top_k: int = 5,
+        hop_budget: int = 3,
+        include_derogated: bool = True,
+    ) -> list[RetrievedArticle]:
+        """Hybrid retrieval plus one directed hop from every retrieved article.
+
+        Unlike ``retrieve_hybrid(expand_graph_hops=1)``, which only expands explicit
+        citations, the hop also starts from search hits, so filings without article
+        numbers still reach the provisions their retrieved rules refer to.
+        """
+        base = self.retrieve_hybrid(
+            query, query_embedding=query_embedding, top_k=top_k, expand_graph_hops=1,
+            include_derogated=include_derogated,
+        )
+        seeds = {
+            article.uid: [Citation(0, 0, article.code, article.article_num, uid=article.uid)]
+            for article in base if article.source != "graph"
+        }
+        base_uids = {article.uid for article in base}
+        hops = [
+            hit for hit in self._graph_hits(seeds, None, hop_budget + len(base), include_derogated=include_derogated)
+            if hit.uid not in base_uids
+        ]
+        # ``retrieve_hybrid`` already attached the dense-index warning to the first result.
+        return [*base, *hops[:hop_budget]]
 
     def _search_results(self, results: list[RetrievedArticle]) -> list[RetrievedArticle]:
         if results and self.dense_index_warning:

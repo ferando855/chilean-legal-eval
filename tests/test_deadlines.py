@@ -38,6 +38,34 @@ _ACCEPTANCE = [
     ("ltf_informe_factibilidad_monitoreo", "2025-06-16", "2025-06-23"),
     ("ltf_apelacion_sentencia_definitiva", "2026-04-01", "2026-04-15"),
     ("ley_18092_prescripcion_portador", "2025-12-24", "2026-12-24"),
+    ("cpp_apelacion", "2026-09-13", "2026-09-21"),
+    ("cpp_recurso_nulidad", "2026-12-10", "2026-12-26"),
+    ("cpp_cierre_investigacion", "2024-02-29", "2026-02-28"),
+    ("cpp_decision_post_cierre", "2026-04-23", "2026-05-04"),
+    ("cp_prescripcion_crimen", "2016-03-15", "2026-03-15"),
+    ("cp_prescripcion_simple_delito", "2021-08-31", "2026-08-31"),
+    ("cp_prescripcion_falta", "2026-08-31", "2027-02-28"),
+    ("cpr_reclamacion_nacionalidad", "2026-06-01", "2026-07-01"),
+    ("ley_19880_reposicion", "2026-04-29", "2026-05-07"),
+    ("ley_19880_jerarquico", "2026-09-14", "2026-09-22"),
+    ("ley_19880_invalidacion", "2025-03-10", "2026-03-10"),
+    ("ley_19880_duracion_maxima", "2026-03-31", "2026-09-30"),
+    ("dl830_revision_ordinaria", "2025-04-30", "2028-04-30"),
+    ("dl830_revision_extraordinaria", "2025-04-30", "2031-04-30"),
+    ("ley_19496_prescripcion_contravencional", "2025-02-28", "2027-02-28"),
+    ("ley_18287_apelacion_jpl", "2026-09-14", "2026-09-22"),
+    ("ley_20720_reposicion", "2026-12-23", "2026-12-28"),
+    ("ley_20720_apelacion", "2026-04-30", "2026-05-07"),
+    ("ley_17322_oposicion_cobranza", "2026-05-18", "2026-05-25"),
+    ("ctrab_prescripcion_derechos", "2025-01-31", "2027-01-31"),
+    ("ctrab_prescripcion_post_termino", "2026-08-31", "2027-02-28"),
+    ("ctrab_nulidad_despido", "2026-03-31", "2026-09-30"),
+    ("cc_responsabilidad_extracontractual", "2024-02-29", "2028-02-29"),
+    ("cc_honorarios_profesionales", "2025-07-15", "2027-07-15"),
+    ("ltf_reposicion", "2026-10-09", "2026-10-14"),
+    ("ley_19947_nulidad_articulo_muerte", "2026-01-01", "2027-01-01"),
+    ("ley_19947_nulidad_error_fuerza", "2025-11-20", "2028-11-20"),
+    ("ley_14908_aviso_cambio_domicilio", "2026-08-20", "2026-09-19"),
 ]
 
 
@@ -50,6 +78,20 @@ def test_spec_acceptance(deadline_id, start, expected):
     assert result["start_date"] == result["trigger_date"] == start
     assert result["catalog_version"] == "1.0"
     assert result["calendar_version"] == "cl_nacional_recurrente_v1"
+
+
+def test_monday_to_friday_business_days_skip_saturdays():
+    result = calculate_custom_deadline("2026-04-29", quantity=5, day_type="habiles_lunes_viernes")
+    assert result["status"] == "ok" and result["due_date"] == "2026-05-07"
+    assert result["skipped_saturdays"] == ["2026-05-02"]
+    assert result["skipped_sundays"] == ["2026-05-03"]
+    assert [row["date"] for row in result["skipped_holidays"]] == ["2026-05-01"]
+
+
+def test_penal_days_extend_past_holidays_only_at_the_end():
+    result = calculate_deadline("cpp_apelacion", "2026-09-13", calendar=_BASE_CALENDAR)
+    assert result["trace"]["unadjusted_end_date"] == "2026-09-18"
+    assert result["due_date"] == "2026-09-21"
 
 
 def test_packaged_catalog_matches_source_byte_for_byte():

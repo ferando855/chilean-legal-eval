@@ -1,0 +1,183 @@
+{
+  "suite": "chilean-judicial-benchmark",
+  "version": "3.0",
+  "corpus_sha256": "be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f",
+  "deadlines_catalog_sha256": "f3d3bd558b6f98f20a894fd2f93f81f79bb5d13540a18a786dcdd2c1665f3f78",
+  "taxonomy": {
+    "path": "configs/taxonomy_v3.yaml",
+    "sha256": "0af6a12c83f12f7ce18146d80ee6ffc8859591f9dc126f35d1310a6ed10c9041"
+  },
+  "real_sources": {
+    "path": "data/real/dt/documents.jsonl",
+    "sha256": "9cc5f998170529d203e9fb7f2e5f5db795c663d540d0313fcc07f77908940b38",
+    "documents": 340
+  },
+  "annotations_pass2": {
+    "path": "data/real/dt/annotations_pass2.jsonl",
+    "sha256": "2eeedc5ae2a5dba7a94b7690b3d4a430ddae88b292b70aa86e80f758bb7d785d",
+    "annotator": "agente LLM independiente, ciego al oro (no revisión humana)"
+  },
+  "seeds": {
+    "A": 2025,
+    "C": 2026,
+    "D": 2027,
+    "E": 2028,
+    "F": 2029
+  },
+  "tracks": {
+    "A": {
+      "path": "data/v3/track_a_classification.jsonl",
+      "description": "Clasificación interfuero y multi-petición en escritos largos",
+      "n": 228,
+      "sha256": "5e1142c58c4ceab66968dbd1b0172adbf7b069cfb5c50f47176ae9ae58ef267f",
+      "text_field": "text",
+      "taxonomy": "configs/taxonomy_v3.yaml",
+      "real_data": false
+    },
+    "B": {
+      "path": "data/v3/track_b_real_rulings.jsonl",
+      "description": "Razonamiento sobre dictámenes reales DT: sentido, materia, norma",
+      "n": 272,
+      "sha256": "ad0ac4a1bd70160fe7aa0f26e7e51398167734134e8e794bc5382d94f8048eda",
+      "text_field": "consulta",
+      "taxonomy": null,
+      "real_data": true
+    },
+    "C": {
+      "path": "data/v3/track_c_citation_traps.jsonl",
+      "description": "Citas alteradas, derogadas, ambiguas y de numeración histórica",
+      "n": 240,
+      "sha256": "626e52ba98005b3fe41aeb77cdc5ed43db3bf2c9f800ae44dadf84da72b0ba9f",
+      "text_field": "text",
+      "taxonomy": null,
+      "real_data": false
+    },
+    "D": {
+      "path": "data/v3/track_d_multihop.jsonl",
+      "description": "Remisiones multi-salto y supletoriedad entre cuerpos legales",
+      "n": 88,
+      "sha256": "dd759031e2c2b14d0fae5ba57c12d3e50ef1d38372a611fbc5a4f6f42619375c",
+      "text_field": "question",
+      "taxonomy": null,
+      "real_data": false
+    },
+    "E": {
+      "path": "data/v3/track_e_deadlines.jsonl",
+      "description": "Cómputo de plazos y abstención needs_review",
+      "n": 75,
+      "sha256": "300a60e38e9c90d9f541e88649729e02d3581105392f2d1239e869bd84fc33bf",
+      "text_field": "question",
+      "taxonomy": null,
+      "real_data": false
+    },
+    "F": {
+      "path": "data/v3/track_f_pdf_ocr.jsonl",
+      "description": "Auditoría de PDF nativos y escaneados (OCR)",
+      "n": 42,
+      "sha256": "bc924b4b763c7eb5e99e86748748bac59254551479d229ef01c34bb501e76a4c",
+      "text_field": "expected_text",
+      "taxonomy": "configs/taxonomy_v3.yaml",
+      "real_data": false
+    }
+  },
+  "pdf_sha256": {
+    "F-001.pdf": "c50fba680d48d933a11b18e7dda9f6455ee7ee223bb90f410f90da84dc9e1e00",
+    "F-002.pdf": "303fe085c5c19976f6f92911df7b60fe5cd3abc2c2d10c40ae884670207492a8",
+    "F-003.pdf": "f5bfcbe3bd2623f36d0809ce1a3d141844093ce5fbf3d70cec0175e74dbbce01",
+    "F-004.pdf": "f11c388451b62f8fcc0f4d1a1d24434fbb4c83ae6780970e5c8ce625b1c04f39",
+    "F-005.pdf": "b30120a15608dddda41d04262dbb9c293c0bac80c2a8220dab79d14cc4794864",
+    "F-006.pdf": "a245cc780213f3f3ed853b8858fc5355d5b3640cc5d2ec814805039257577347",
+    "F-007.pdf": "bd009b1f5ad021ac01849fd8903cca53b0f81a681944a6e99c3b62a727a1c172",
+    "F-008.pdf": "75765aabbe6f8a59f91424d2d8cd3995ac9b98deca9665b23cecd4c633c650dc",
+    "F-009.pdf": "6299f16947bbfd8255c6f6210c3be718fd7caacc70a5f965bb654689b9be09fd",
+    "F-010.pdf": "c50fba680d48d933a11b18e7dda9f6455ee7ee223bb90f410f90da84dc9e1e00",
+    "F-011.pdf": "303fe085c5c19976f6f92911df7b60fe5cd3abc2c2d10c40ae884670207492a8",
+    "F-012.pdf": "8d346edab8d5a23c5bad8b6fdd280ae6fc6fec028e0c37423a762500531aa975",
+    "F-013.pdf": "f11c388451b62f8fcc0f4d1a1d24434fbb4c83ae6780970e5c8ce625b1c04f39",
+    "F-014.pdf": "cc7f5b45a7353878e6cd662638af5159acb81effc96a57ad8695361acbc168ef",
+    "F-015.pdf": "f9633e277e5c052ece6658bb3441c8c12f35127c15576bf34192c31b527c7931",
+    "F-016.pdf": "96ac6b7cf784f239d19a5822644d83d71952257141d1906ff4b560a6d4169797",
+    "F-017.pdf": "e6112b9b0a7e3f670ff0d001364e358c274f2e83d0bf908dd7d2cf8f01518ddc",
+    "F-018.pdf": "78901d14445ca7ec4d985887d59f73cd0d9c46c3d63b95ccd2835cf900e1eafc",
+    "F-019.pdf": "dae5c4c765767749ef141df8378c6540852796fa8e591c5db3ecf556cf677992",
+    "F-020.pdf": "ddd80b5391cb6d68aec7e85e48ceda01b484738893a10ceb68df07b28819b688",
+    "F-021.pdf": "a08d16a79203771e4a64d2ec0d76c42874447d5f4f8b714acfb6270d74679aca",
+    "F-022.pdf": "933d58e1b4883f797173e9cccde715d46c1a22b803fa3bc6938b175c4c78cb03",
+    "F-023.pdf": "aad1089b9b7a4252c348e5828523e088d80d3e963a3d875b04395a253fb75597",
+    "F-024.pdf": "bc74455ddf8fceb68e22c993969b903c515f2611482fc09348b3356e7896a759",
+    "F-025.pdf": "5d3780e4eb2e64934855f55f7174073fcd6e732d489926389358acc118704fcb",
+    "F-026.pdf": "d938fd32fb560214eea738c2a9576c80151276d40e3837c3933d2977ff4b3ccb",
+    "F-027.pdf": "8820680f580908d8a2b80c689ad79b0a22451268e470e7c6ac24326a47a8b47a",
+    "F-028.pdf": "00cad85e78fc189f56e667b3be1020df4212cda4223434f567983f09154dc540",
+    "F-029.pdf": "626ffcae3638d08b1b045e49d281016eedc6f285eb27a3a6725743cbf8e6df17",
+    "F-030.pdf": "edae7efbf0131fc35ae6f8869c54d8c945a187580f547b7a2dcfcf4ba959048e",
+    "F-031.pdf": "de1bfbf150d9a71458a71ca6f94e441ce478b6f9af461d15c61632fe6afdad4d",
+    "F-032.pdf": "1e90beb5e2d83774f91c09348ca3191307b625e960d8f536f2c2e7045ada98e5",
+    "F-033.pdf": "eef8c81a2b9f9e62b46ab0c94f5ef3e732378cf0d1ffed0cba5e7469343a5045",
+    "F-034.pdf": "c9756ba739b377dbb7cb1659443fb3ed143c4a3d9819130b2a5d854a7e894bb4",
+    "F-035.pdf": "c68c778208d9ce31392ea82db1d826d623b15250881beff0b5a6c685c95bfaf9",
+    "F-036.pdf": "99e37445384e5020cdcfce0dbdacc8024511c8913ece69b9624b88aba8f77bc9",
+    "F-037.pdf": "9ebdd0f065c6744f99d4b98ae150f3df3f982f4ac82c6dd7f3c976d046754182",
+    "F-038.pdf": "dcb07804598c8f71533218bb12730f315f625520fd885e126f38006a667805f0",
+    "F-039.pdf": "5d537df1cd6506a8f0eed86764523987d4a61c3437b3710481ab7870920e3982",
+    "F-040.pdf": "f558a1d82a3074f1e576ed5eef11e26ee99cd611ae5203023bb2b2104dc8dee3",
+    "F-041.pdf": "1e90beb5e2d83774f91c09348ca3191307b625e960d8f536f2c2e7045ada98e5",
+    "F-042.pdf": "00a4f6b0bab46f323305b218ff477d6c129a301fb25798816d6752d19156a07b"
+  },
+  "total_items": 945,
+  "stats": {
+    "track_a_zero_citation_share": 0.417,
+    "track_b_splits": {
+      "dev_2023_2024": 177,
+      "holdout_2025_2026": 95
+    },
+    "track_b_sentido": {
+      "None": 127,
+      "abstencion": 19,
+      "desfavorable": 56,
+      "favorable": 34,
+      "informativo": 26,
+      "mixto": 10
+    },
+    "track_b_materia": {
+      "None": 55,
+      "acoso_violencia": 6,
+      "contrato_individual": 9,
+      "estatutos_especiales": 59,
+      "feriado_permisos": 6,
+      "jornada_descanso": 24,
+      "libertad_sindical": 3,
+      "negociacion_colectiva": 14,
+      "otra": 4,
+      "procedimiento_administrativo": 27,
+      "proteccion_maternidad": 24,
+      "registro_asistencia": 29,
+      "remuneraciones": 7,
+      "seguridad_salud": 3,
+      "terminacion_contrato": 2
+    },
+    "track_b_pass_agreement": {
+      "sentido_agreement": 0.621,
+      "materia_agreement": 0.798
+    },
+    "track_c_trap_types": {
+      "ambiguous_code": 15,
+      "control": 120,
+      "derogado": 40,
+      "division_inexistente": 5,
+      "not_found": 25,
+      "numeracion_historica": 15,
+      "parcialmente_derogado": 20
+    },
+    "track_e_status": {
+      "needs_review": 29,
+      "ok": 46
+    },
+    "track_f_variants": {
+      "native": 14,
+      "scan_clean": 14,
+      "scan_degraded": 14
+    }
+  },
+  "cross_track_near_duplicates": 0
+}

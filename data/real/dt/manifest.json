@@ -1,0 +1,974 @@
+{
+  "source_org": "Dirección del Trabajo (dt.gob.cl)",
+  "listing_base": "https://www.dt.gob.cl/legislacion/1624/",
+  "user_agent": "chilean-legal-eval/3.0 (open-data research benchmark; respects robots.txt)",
+  "robots_txt_checked": true,
+  "request_delay_seconds": 2.5,
+  "years": [
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "types": [
+    "dictamen",
+    "ordinario"
+  ],
+  "max_per_listing": 100,
+  "documents": 340,
+  "skipped": [
+    {
+      "doc_id": "123413",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123414",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123415",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123416",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123417",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123420",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123594",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123664",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123665",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123666",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123913",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123933",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123934",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "123935",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124009",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124084",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124086",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124142",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124339",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124363",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124520",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124586",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124603",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124607",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124608",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "124807",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125158",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125190",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125218",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125247",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125293",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125301",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125305",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125315",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125428",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125429",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125761",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "125762",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "126240",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127023",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127060",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127064",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127136",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127137",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127138",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127139",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127140",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127141",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127142",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127143",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127188",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127200",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127209",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127213",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127214",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127216",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127217",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127284",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127290",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127297",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127298",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127299",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127300",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127301",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127302",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127304",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127311",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127358",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "127628",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127707",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127710",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127711",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127874",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127876",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127877",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127878",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127969",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127981",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "127995",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128078",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128092",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128099",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128110",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128121",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128171",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128275",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128276",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128297",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128298",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128299",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128300",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128303",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128305",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128306",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128415",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128426",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128431",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128437",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128438",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128439",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128440",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128442",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128443",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128444",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128445",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128446",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128450",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128451",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128452",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128471",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128482",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128485",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128486",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128487",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128506",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128508",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128521",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128522",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128524",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128525",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128526",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128527",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128554",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128556",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128557",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128558",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128560",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128561",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128563",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128565",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128566",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128567",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128568",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128569",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128570",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128571",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128572",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128573",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128574",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128588",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128589",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128590",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128592",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128595",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128596",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128597",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128598",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128611",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128612",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128634",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128635",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128636",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128637",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128639",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128641",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128642",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128643",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128644",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128646",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128647",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128648",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128649",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128650",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128652",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128654",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128655",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128659",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128660",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128661",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128662",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128667",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128689",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128692",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128693",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128694",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128695",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128696",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128697",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128712",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128713",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128715",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128716",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128720",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128721",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128725",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128726",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128729",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128731",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128732",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128734",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128735",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128737",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128738",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128739",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128740",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128741",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128742",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128743",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128745",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128746",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128747",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128748",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128749",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128751",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128752",
+      "reason": "sin texto utilizable en HTML ni en la capa de texto del PDF"
+    },
+    {
+      "doc_id": "128753",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128898",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128899",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128900",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128901",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128992",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128993",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "128994",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129008",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129017",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129019",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129020",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129021",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129022",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129026",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129028",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129067",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129069",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129070",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129188",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129265",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129320",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129322",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129323",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129326",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129365",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129410",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129427",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129527",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129643",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "129963",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "130015",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    },
+    {
+      "doc_id": "130016",
+      "reason": "sin texto HTML (documento sólo en PDF adjunto)"
+    }
+  ],
+  "documents_sha256": "9cc5f998170529d203e9fb7f2e5f5db795c663d540d0313fcc07f77908940b38"
+}

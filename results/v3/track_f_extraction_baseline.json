@@ -1,0 +1,23 @@
+{
+  "method": "pdftotext text layer; otherwise pdftoppm 300 dpi + tesseract spa",
+  "by_variant": {
+    "native": {
+      "n": 14,
+      "wer_mean": 0.0,
+      "wer_median": 0.0,
+      "wer_max": 0.0
+    },
+    "scan_clean": {
+      "n": 14,
+      "wer_mean": 0.0051,
+      "wer_median": 0.0049,
+      "wer_max": 0.0081
+    },
+    "scan_degraded": {
+      "n": 14,
+      "wer_mean": 0.0359,
+      "wer_median": 0.0331,
+      "wer_max": 0.0489
+    }
+  }
+}

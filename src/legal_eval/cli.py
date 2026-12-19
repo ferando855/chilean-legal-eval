@@ -225,6 +225,49 @@ def cmd_analyze_pdf(args: argparse.Namespace) -> None:
         print(payload, end="")
 
 
+def cmd_v3_run(args: argparse.Namespace) -> None:
+    from legal_eval.v3_eval import run_v3, summarize_v3
+
+    run_id = args.run_id or datetime.now().strftime("v3_%Y%m%d_%H%M%S")
+    run_dir = Path(args.runs_dir) / run_id
+    pred_path = run_v3(
+        manifest_path=Path(args.manifest), run_dir=run_dir, models_cfg_path=Path(args.models_config),
+        codes_dir=Path(args.codes_dir), tracks=args.tracks, conditions=args.conditions, models=args.models,
+        limit=args.limit, base_url=args.base_url,
+    )
+    summary = summarize_v3(pred_path)
+    (run_dir / "metrics_v3.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    console.print(f"[green]v3 run written to {run_dir}[/green]")
+
+
+def cmd_v3_report(args: argparse.Namespace) -> None:
+    from legal_eval.v3_eval import summarize_v3
+
+    run_dir = Path(args.run_dir)
+    summary = summarize_v3(run_dir / "predictions.jsonl")
+    (run_dir / "metrics_v3.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    console.print_json(json.dumps(summary))
+
+
+def _add_v3_commands(sub: argparse._SubParsersAction) -> None:
+    p_v3 = sub.add_parser("v3-run", help="Evaluate v3.0 tracks B-F (track A: `run --taxonomy configs/taxonomy_v3.yaml`)")
+    p_v3.add_argument("--manifest", default="data/v3/manifest.json")
+    p_v3.add_argument("--run-id", default=None)
+    p_v3.add_argument("--runs-dir", default="runs")
+    p_v3.add_argument("--models-config", default="configs/models.yaml")
+    p_v3.add_argument("--codes-dir", default="data/codes")
+    p_v3.add_argument("--base-url", default=None)
+    p_v3.add_argument("--models", nargs="*", default=None)
+    p_v3.add_argument("--tracks", nargs="*", choices=["B", "C", "D", "E", "F"], default=None)
+    p_v3.add_argument("--conditions", nargs="*", choices=["A_closed", "B1_rag"], default=None)
+    p_v3.add_argument("--limit", type=int, default=None)
+    p_v3.set_defaults(func=cmd_v3_run)
+
+    p_v3r = sub.add_parser("v3-report", help="Recompute v3.0 metrics for a run directory")
+    p_v3r.add_argument("run_dir")
+    p_v3r.set_defaults(func=cmd_v3_report)
+
+
 def _add_sprint2_commands(sub: argparse._SubParsersAction) -> None:
     from legal_eval.ocr_pipeline import DEFAULT_OCR_MODEL, LOCAL_BASE_URL, PDFLimits
 
@@ -315,6 +358,7 @@ def main() -> None:
     p_rep.set_defaults(func=cmd_report)
 
     _add_sprint2_commands(sub)
+    _add_v3_commands(sub)
     args = parser.parse_args()
     if args.cmd == "analyze-pdf" and args.classify and not args.model:
         parser.error("analyze-pdf --classify requires --model")

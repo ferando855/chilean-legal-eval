@@ -269,7 +269,7 @@ def test_stdio_lists_statute_scope_version_and_fuero(corpus_dir):
     async def run():
         async with _session(corpus_dir, use_real_index=True) as session:
             result = await _payload(session, "list_statutes")
-            assert len(result["statutes"]) == 10
+            assert len(result["statutes"]) == 21
             statute = next(row for row in result["statutes"] if row["code"] == "LEY_20886")
             assert statute["scope"] == "Título I, artículos 1 a 11, sobre tramitación electrónica."
             assert statute["fecha_version"] == "2021-12-11"
@@ -359,7 +359,7 @@ def test_stdio_lists_deadlines_without_a_corpus(tmp_path):
         async with _session(missing_dir, use_real_index=True) as session:
             result = await session.call_tool("list_deadlines", {})
             assert not result.is_error
-            assert len(result.structured_content["deadlines"]) == 18
+            assert len(result.structured_content["deadlines"]) == 46
             assert json.loads(result.content[0].text) == result.structured_content
             wire = result.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
             assert len(wire) <= mcp_server._RESPONSE_BUDGET_BYTES
