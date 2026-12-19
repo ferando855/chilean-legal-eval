@@ -22,6 +22,8 @@ _DEADLINES = {row["id"]: row for row in DEADLINES_CATALOG.get("deadlines", [])}
 _CATALOG_INTEGRITY_REASON = "El catálogo de plazos no coincide con el contenido aprobado por SHA-256."
 _DAY_UNITS = {
     "habiles_lunes_sabado": "days",
+    # Administrative and tax terms (LEY_19880:25, DL_830:10) also skip Saturdays.
+    "habiles_lunes_viernes": "days",
     "corridos": "days",
     "calendario_meses": "months",
     "calendario_anios": "years",
@@ -43,6 +45,8 @@ _SOLSTICES = {
 _SOLSTICES[2024] = date(2024, 6, 20)
 _ONE_DAY = timedelta(days=1)
 _SUNDAY = _RULES.get("weekly", {}).get("weekday_iso")
+_SATURDAY = 6
+_BUSINESS_DAY_KINDS = frozenset({"habiles_lunes_sabado", "habiles_lunes_viernes"})
 
 
 @dataclass(frozen=True)
@@ -197,6 +201,7 @@ def _base_result(
         "trigger_event": row.get("trigger_event"),
         "counted_days": 0,
         "skipped_sundays": [],
+        "skipped_saturdays": [],
         "skipped_holidays": [],
         "trace": {
             "unit": row.get("unit"),
@@ -259,6 +264,8 @@ def _calculate(
     for holiday in calendar.additional_holidays:
         additional_by_date[holiday.day].append(holiday)
     omitted = []
+    kind, quantity = result["day_type"], result["quantity"]
+    saturday_off = kind == "habiles_lunes_viernes"
 
     def is_nonworking(day: date) -> bool:
         if day.year not in holidays_by_year:
@@ -269,12 +276,13 @@ def _calculate(
         additional = additional_by_date.get(day, ())
         names = holidays_by_year[day.year].get(day, ())
         sunday = day.isoweekday() == _SUNDAY
-        if not (sunday or names or additional):
+        saturday = saturday_off and day.isoweekday() == _SATURDAY
+        if not (sunday or saturday or names or additional):
             return False
 
         entry = {
             "date": day.isoformat(),
-            "reason": "domingo" if sunday else "feriado",
+            "reason": "domingo" if sunday else "sabado" if saturday and not (names or additional) else "feriado",
             "holiday_names": list(dict.fromkeys((*names, *(holiday.name for holiday in additional)))),
         }
         if additional:
@@ -285,9 +293,8 @@ def _calculate(
         omitted.append(entry)
         return True
 
-    kind, quantity = result["day_type"], result["quantity"]
     try:
-        if kind == "habiles_lunes_sabado":
+        if kind in _BUSINESS_DAY_KINDS:
             current = start
             counted = 0
             while counted < quantity:
@@ -303,7 +310,7 @@ def _calculate(
             counted = (current - start).days
 
         unadjusted = current
-        if prorrogable and kind != "habiles_lunes_sabado":
+        if prorrogable and kind not in _BUSINESS_DAY_KINDS:
             while is_nonworking(current):
                 current += _ONE_DAY
     except CalendarCoverageError as exc:
@@ -316,13 +323,14 @@ def _calculate(
         due_date=current.isoformat(),
         counted_days=counted,
         skipped_sundays=[row["date"] for row in omitted if row["reason"] == "domingo"],
+        skipped_saturdays=[row["date"] for row in omitted if row["reason"] == "sabado"],
         skipped_holidays=[
             {"date": row["date"], "name": " / ".join(row["holiday_names"])}
             for row in omitted if row["reason"] == "feriado"
         ],
     )
     result["trace"].update(omitted_dates=omitted, unadjusted_end_date=unadjusted.isoformat())
-    if calendar.version == _RULES["calendar_id"] and (kind == "habiles_lunes_sabado" or prorrogable):
+    if calendar.version == _RULES["calendar_id"] and (kind in _BUSINESS_DAY_KINDS or prorrogable):
         result["warnings"].append(
             "Calendario nacional recurrente. Confirma los feriados extraordinarios y territoriales aplicables."
         )

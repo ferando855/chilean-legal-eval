@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import re
+import time
 import unicodedata
 from collections import Counter
 from collections.abc import Iterator
@@ -76,9 +77,78 @@ BCN_CODES: dict[str, dict[str, Any]] = {
         "name": "Ley 19.968 sobre Tribunales de Familia",
         "root_prefixes": ("titulo ",),
     },
+    # --- v3 expansion: constitutional, criminal and high-volume special statutes ---
+    "CPR": {
+        "id_norma": 242302,
+        "name": "Constitución Política de la República (DTO 100, 2005)",
+        "root_prefixes": ("capitulo ",),
+    },
+    "CP": {
+        "id_norma": 1984,
+        "name": "Código Penal",
+        "root_prefixes": ("libro ",),
+        # Headings such as "ART. 32. BIS" or "ART. 161 - A." are irregular: number from estructura.
+        "numbers_from_estructura": True,
+    },
+    "CPP": {
+        "id_norma": 176595,
+        "name": "Código Procesal Penal (Ley 19.696)",
+        "root_prefixes": ("libro ",),
+    },
+    "LEY_19496": {
+        "id_norma": 61438,
+        "name": "Ley 19.496 sobre Protección de los Derechos de los Consumidores",
+        "root_prefixes": ("t i t u l o ", "titulo "),
+    },
+    "LEY_18287": {
+        "id_norma": 29705,
+        "name": "Ley 18.287 sobre Procedimiento ante los Juzgados de Policía Local",
+        "root_prefixes": ("titulo ",),
+    },
+    "LEY_20720": {
+        "id_norma": 1058072,
+        "name": "Ley 20.720 de Reorganización y Liquidación de Empresas y Personas",
+        "root_prefixes": ("capitulo ",),
+        "excluded_structure_ids": {9399082},  # Capítulo X, modificaciones a otras leyes.
+    },
+    "LEY_19880": {
+        "id_norma": 210676,
+        "name": "Ley 19.880 de Bases de los Procedimientos Administrativos",
+        "root_prefixes": ("capitulo ",),
+    },
+    "DL_830": {
+        "id_norma": 6374,
+        "name": "Código Tributario (DL 830, 1974)",
+        "permanent_container_id": 8573315,
+        "root_match": "apruebase el siguiente texto del codigo tributario",
+    },
+    "LEY_14908": {
+        # Texto refundido fijado por el artículo 7° del DFL 1 de 2000, el mismo decreto del CC.
+        "id_norma": 172986,
+        "name": "Ley 14.908 sobre Abandono de Familia y Pago de Pensiones Alimenticias (DFL 1, 2000)",
+        "permanent_container_id": 8720734,
+        "root_match": "sobre abandono de familia y pago de pensiones alimenticias",
+    },
+    "LEY_19947": {
+        "id_norma": 225128,
+        "name": "Ley 19.947 de Matrimonio Civil",
+        "permanent_container_id": 8650887,
+        "root_match": "sustituyese la ley de matrimonio civil",
+    },
+    "LEY_17322": {
+        "id_norma": 28919,
+        "name": "Ley 17.322 sobre Cobranza Judicial de Cotizaciones de Seguridad Social",
+        "root_prefixes": (),
+        "numbers_from_estructura": True,  # "Artículo 22° a)." headings.
+    },
 }
+V3_CODES = ("CPR", "CP", "CPP", "LEY_19496", "LEY_18287", "LEY_20720", "LEY_19880", "DL_830", "LEY_14908", "LEY_19947", "LEY_17322")
 
-BCN_PROFILES = {"civil-core": ("CC", "CPC", "COT"), "full": tuple(BCN_CODES)}
+BCN_PROFILES = {
+    "civil-core": ("CC", "CPC", "COT"),
+    "sprint2": tuple(code for code in BCN_CODES if code not in V3_CODES),
+    "full": tuple(BCN_CODES),
+}
 CORPUS_FILENAME = "corpus_articles.jsonl"
 
 ARTICLE_DIGITS = r"\d+(?:\.\d{3})*"
@@ -298,6 +368,26 @@ def permanent_structure_ids(code: str, structure: list[dict[str, Any]]) -> set[i
     return set(collect(structure))
 
 
+_ESTRUCTURA_ARTICLE_RE = re.compile(r"^\s*art[íi]culo\s+(?P<num>.+?)\s*$", re.IGNORECASE)
+
+
+def estructura_article_numbers(structure: list[dict[str, Any]]) -> dict[int, str]:
+    """Official article labels from BCN's structure tree ("Artículo 32 BIS" -> "32 bis")."""
+    numbers: dict[int, str] = {}
+
+    def walk(nodes: list[dict[str, Any]]) -> None:
+        for node in nodes:
+            if node.get("t") == 6 and (match := _ESTRUCTURA_ARTICLE_RE.match(node.get("n") or "")):
+                # BCN labels carry stray spaces, closing parentheses ("483 a)") and the
+                # misspelling "quárter" for "quater".
+                number = normalize_article_num(" ".join(match["num"].replace(")", " ").split()))
+                numbers[node["i"]] = re.sub(r"\bquarter\b", "quater", number)
+            walk(node.get("h") or [])
+
+    walk(structure)
+    return numbers
+
+
 def _extract_articles_from_nodes(
     code: str,
     nodes: list[dict[str, Any]],
@@ -305,6 +395,7 @@ def _extract_articles_from_nodes(
     out: list[LegalArticle],
     linked_notes: dict[str, str],
     uid_scope: str,
+    official_numbers: dict[int, str] | None = None,
 ) -> None:
     spec = BCN_CODES[code]
     for node in nodes:
@@ -321,6 +412,8 @@ def _extract_articles_from_nodes(
             if TRANSITORY_HEADING_RE.match(_fold(body)):
                 continue
             num = normalize_article_num(match["num"], match["suffix"])
+            if official_numbers and node.get("i") in official_numbers:
+                num = official_numbers[node["i"]]
             repealed_inciso_notes = _repealed_inciso_notes(notes, body)
             status = article_status(body)
             if status == "vigente" and repealed_inciso_notes:
@@ -349,7 +442,9 @@ def _extract_articles_from_nodes(
             label = text.replace("\n", " — ")
             next_hierarchy = [*hierarchy, label if len(label) <= 160 else label[:157] + "..."]
         if children:
-            _extract_articles_from_nodes(code, children, next_hierarchy, out, linked_notes, uid_scope)
+            _extract_articles_from_nodes(
+                code, children, next_hierarchy, out, linked_notes, uid_scope, official_numbers,
+            )
 
 
 def parse_norma_json(code: str, payload: dict[str, Any]) -> list[LegalArticle]:
@@ -357,13 +452,17 @@ def parse_norma_json(code: str, payload: dict[str, Any]) -> list[LegalArticle]:
     roots = select_root_nodes(code, html_nodes)
     linked_notes = _index_note_targets(html_nodes)
     scopes = BCN_CODES[code].get("uid_scopes", {})
+    official_numbers = (
+        estructura_article_numbers(payload.get("estructura") or [])
+        if BCN_CODES[code].get("numbers_from_estructura") else None
+    )
     raw_articles: list[LegalArticle] = []
     for root in roots:
         uid_scope = ""
         if scopes:
             heading = _heading_key(clean_bcn_html(root.get("t") or "")).partition("\n")[0]
             uid_scope = scopes.get(heading, "")
-        _extract_articles_from_nodes(code, [root], [], raw_articles, linked_notes, uid_scope)
+        _extract_articles_from_nodes(code, [root], [], raw_articles, linked_notes, uid_scope, official_numbers)
 
     dedup: dict[str, LegalArticle] = {}
     collisions: list[tuple[str, int | None, int | None]] = []
@@ -427,6 +526,20 @@ def verify_sentinels(articles: list[LegalArticle], profile: str) -> None:
         "C_TRAB:159": "vigente",
         "C_TRAB:446": "vigente",
         "LEY_19968:8": "vigente",
+        "CPR:20": "vigente",
+        "CPR:112": "derogado",
+        "CP:391": "vigente",
+        "CP:32 bis": "vigente",  # irregular heading "ART. 32. BIS", numbered from estructura
+        "CP:161 a": "vigente",
+        "CPP:372": "vigente",
+        "LEY_19496:3": "vigente",
+        "LEY_18287:32": "vigente",
+        "LEY_20720:117": "vigente",
+        "LEY_19880:59": "vigente",
+        "DL_830:124": "vigente",
+        "LEY_14908:3": "vigente",
+        "LEY_19947:55": "vigente",
+        "LEY_17322:22 a": "vigente",
     }
     for uid, status in expected.items():
         if uid.partition(":")[0] in codes and (uid not in by_uid or by_uid[uid].status != status):
@@ -445,6 +558,12 @@ def verify_sentinels(articles: list[LegalArticle], profile: str) -> None:
         or not any("56 del Código de Aguas" in note for note in cpc.editorial_notes)
     ):
         raise ValueError("BCN sentinel CPC:680 has misparsed editorial notes")
+
+    if "LEY_14908" in codes and "CC" in codes:
+        # Both come from DFL 1 of 2000: they must be disjoint containers of the same decree.
+        cc_ids = {a.id_parte for a in articles if a.code == "CC"}
+        if cc_ids & {a.id_parte for a in articles if a.code == "LEY_14908"}:
+            raise ValueError("LEY_14908 and CC share BCN idParte nodes")
 
     if profile == "full":
         trial_articles = {a.article_num for a in articles if a.code == "LEY_20886"}
@@ -498,6 +617,21 @@ def _status_counts(articles: list[LegalArticle]) -> dict[str, int]:
     }
 
 
+def _polite_get(client: httpx.Client, url: str, nid: int, *, attempts: int = 4, pause: float = 1.5) -> bytes:
+    """GET one BCN norm with a pause between requests and bounded retries on throttling."""
+    for attempt in range(attempts):
+        time.sleep(pause * (2 ** attempt if attempt else 1))
+        try:
+            resp = client.get(url, headers={"Referer": f"https://www.bcn.cl/leychile/navegar?idNorma={nid}"})
+        except httpx.TransportError:
+            continue
+        if resp.status_code in (429, 502, 503, 504) or not resp.content.lstrip().startswith(b"{"):
+            continue
+        resp.raise_for_status()
+        return resp.content
+    raise RuntimeError(f"BCN did not return a JSON norm for idNorma={nid} after {attempts} attempts")
+
+
 def fetch_and_ingest_codes(
     output_dir: Path,
     force: bool = False,
@@ -524,12 +658,7 @@ def fetch_and_ingest_codes(
             if cached:
                 raw_bytes = raw_path.read_bytes()
             else:
-                resp = client.get(
-                    url,
-                    headers={"Referer": f"https://www.bcn.cl/leychile/navegar?idNorma={nid}"},
-                )
-                resp.raise_for_status()
-                raw_bytes = resp.content
+                raw_bytes = _polite_get(client, url, nid)
 
             payload = json.loads(raw_bytes)
             articles = parse_norma_json(code, payload)

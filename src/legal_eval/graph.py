@@ -20,6 +20,9 @@ from legal_eval.bcn_ingest import (
 )
 from legal_eval.catalog import CANONICAL_REFS as CANONICAL_REFS, STATUTES as STATUTES
 
+# Bump when citation parsing changes, so cached reference graphs are rebuilt.
+CITATION_PARSER_VERSION = "5"
+
 
 CODE_ALIASES = {
     alias.lower(): code
@@ -30,8 +33,12 @@ CODE_ALIASES = {
 _ACCENTS = dict(zip("aeiou", ("aá", "eé", "ií", "oó", "uúü")))
 _LAW_NUMBER = r"(?:n\s*\.?\s*[°ºo]|n[úu]m(?:ero)?\.?\b\.?|n\.)"
 _LAW_RE = re.compile(rf"ley\s+(?:{_LAW_NUMBER}\s*)?(?P<number>\d+(?:\.\d{{3}})*)", re.I)
+# Statutes outside the corpus. Decrees ("decreto con fuerza de ley N° 251", "D.F.L. N° 1", "decreto supremo
+# N° 48") must be listed before plain "ley": otherwise "artículo 3° del decreto con fuerza de ley N° 251"
+# stays unattached and resolves to the citing statute's own article 3.
 _FOREIGN = (
-    rf"(?:(?:decreto\s+ley|ley)\s+(?:{_LAW_NUMBER}\s*)?\d+(?:\.\d{{3}})*"
+    rf"(?:(?:decreto\s+con\s+fuerza\s+de\s+ley|d\.\s?f\.\s?l\.?|dfl|decreto\s+supremo|d\.\s?s\.|decreto"
+    rf"|decreto\s+ley|ley)\s+(?:{_LAW_NUMBER}\s*)?\d+(?:\.\d{{3}})*"
     r"|c[óo]digo\s+(?:tributario|(?:procesal\s+)?penal|sanitario|de\s+miner[íi]a"
     r"|de\s+justicia\s+militar|aeron[áa]utico))"
 )
@@ -109,12 +116,9 @@ _HEADING_RE = re.compile(rf"\s*(?P<norm>{_NORM})\s*:\s*", re.I)
 _UNSPECIFIED_NORM_RE = re.compile(rf"\s+(?:del|de\s+la|de)\s+{_STATUTE_WORD}\b", re.I)
 _COVERAGE_RE = re.compile(_FOREIGN, re.I)
 _RELATIVE_CODE_RE = re.compile(_RELATIVE_CODE, re.I)
-_TAX_CODE = r"c[óo]digo\s+tributario"
-_CT = r"c\.?\s*t\.?"
-_CT_EXPANSION_RE = re.compile(
-    rf"(?<!\w)(?:{_TAX_CODE}\s*\(\s*{_CT}\s*\)|{_CT}\s*\(\s*{_TAX_CODE}\s*\))", re.I
-)
-_TAX_AFTER_RE = re.compile(rf"\s*\(\s*{_TAX_CODE}\s*\)", re.I)
+_CT_NAMES = r"c[óo]digo\s+(?:tributario|del?\s+trabajo)"
+_CT_NAME_RE = re.compile(rf"\b{_CT_NAMES}\b", re.I)
+_CT_AFTER_RE = re.compile(rf"\s*\(\s*(?P<name>{_CT_NAMES})\s*\)", re.I)
 
 _MARKER = r"\b(?:art[íi]culos?\.?\s+|arts?(?:\.\s*|\s+))"
 _MARKER_RE = re.compile(_MARKER, re.I)
@@ -125,8 +129,13 @@ _COMPOUND_SUFFIX = (
     rf"{LATIN_SUFFIX}(?:{ARTICLE_SUFFIX_SEPARATOR}\d+)?"
     rf"(?:{ARTICLE_SUFFIX_SEPARATOR}(?![aeyo]\s+\d){_LATIN_LETTER}\b(?:{ARTICLE_SUFFIX_SEPARATOR}{LATIN_SUFFIX}\b)?)?"
 )
+# Short code abbreviations ("art. 2446 CC") must not be read as a lettered article suffix.
+_SHORT_CODE_ALIASES = "|".join(sorted(
+    (key for key in _ALIAS_BY_KEY if key.isalpha() and len(key) <= 2), key=len, reverse=True,
+))
+_NOT_CODE_ALIAS = rf"(?!(?:{_SHORT_CODE_ALIASES})(?!\w))" if _SHORT_CODE_ALIASES else ""
 _SPACED_LETTER = (
-    rf"\s+(?![aeyo]\s+\d){ARTICLE_LETTERS}"
+    rf"\s+(?![aeyo]\s+\d){_NOT_CODE_ALIAS}{ARTICLE_LETTERS}"
     rf"(?=\s*(?:[.,;:)\n]|$)|\s+(?:del?\b|n[.°º]|inciso\b|letra\b|y\b|e\b|al\b|{_TRANSITORY}\b))"
 )
 _HYPHENATED_LETTER = rf"[^\S\n]*{ARTICLE_DASH}[^\S\n]*{ARTICLE_LETTERS}\b"
@@ -160,14 +169,21 @@ _TRANSITORY_ORDINAL_RE = re.compile(
 )
 _TRANSITORY_WARNING = "Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
 _RELATIVE_ARTICLE_RE = re.compile(r"(?P<relative>anterior|precedente|siguiente)\b", re.I)
-_ORDINAL = (
-    r"(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[ée]ptim[oa]|"
-    r"octav[oa]|noven[oa]|d[ée]cim[oa]|final|[úu]ltim[oa]|pen[úu]ltim[oa]|\d+[°º]?)"
+_WORD_ORDINALS = (
+    r"primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[ée]ptim[oa]|"
+    r"octav[oa]|noven[oa]|d[ée]cim[oa]|final|[úu]ltim[oa]|pen[úu]ltim[oa]"
 )
+_WORD_ORDINAL = rf"(?:{_WORD_ORDINALS})"
+_ORDINAL = rf"(?:{_WORD_ORDINALS}|\d+[°º]?)"
 _SUBPART = (
     r"(?:n\.?\s*[°º]s|n[úu]meros|numerales)\s*\d+[°º]?(?:\s*(?:,|y|e)\s*\d+[°º]?)*"
     r"|(?:n\.?\s*[°º]|n[úu]mero|numeral)\s*\d+[°º]?"
-    rf"|inc(?:isos?)?\.?\s*{_ORDINAL}(?:\s*(?:,|y|e)\s*{_ORDINAL})*"
+    # Plural "incisos" announces a list. After a singular "inciso" a bare number is the next
+    # article ("inciso final y 1684"), so only marked numerals ("2° y 3°") keep chaining.
+    rf"|incisos\.?\s*{_ORDINAL}(?:\s*(?:,|y|e)\s*{_ORDINAL})*"
+    rf"|inc(?:iso)?\.?\s*{_WORD_ORDINAL}(?:\s*(?:,|y|e)\s*{_WORD_ORDINAL})*"
+    r"|inc(?:iso)?\.?\s*\d+[°º](?:\s*(?:,|y|e)\s*\d+[°º])*"
+    r"|inc(?:iso)?\.?\s*\d+"
     rf"|letra\s+{_LATIN_LETTER}\s*\)?"
 )
 _SUBPARTS_RE = re.compile(rf"\s*(?P<subpart>{_SUBPART})(?!\w)", re.I)
@@ -356,10 +372,18 @@ def _resolve_norm(
 ) -> tuple[str | None, bool, int]:
     code = normalize_code_name(raw)
     if code == "C_TRAB" and _alias_key(raw) == "ct":
-        if expansion := _TAX_AFTER_RE.match(text, end):
-            return None, True, expansion.end()
-        if _CT_EXPANSION_RE.search(text, 0, end):
-            return None, "C_TRAB" not in antecedents, end
+        # A local expansion wins. Otherwise use only preceding context in this passage,
+        # including names outside citations. Keep the catalog default for a bare CT.
+        if expansion := _CT_AFTER_RE.match(text, end):
+            code = normalize_code_name(expansion["name"])
+            end = expansion.end()
+        else:
+            candidates = antecedents & {"C_TRAB", "DL_830"}
+            candidates.update(normalize_code_name(m[0]) for m in _CT_NAME_RE.finditer(text, 0, end))
+            if len(candidates) > 1:
+                return None, False, end
+            if candidates:
+                code = next(iter(candidates))
     if code:
         antecedents.add(code)
         return code, False, end

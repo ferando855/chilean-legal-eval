@@ -84,6 +84,7 @@ def build_response_format(
             },
             "citation_alerts": {"type": "array", "items": {"type": "string", "enum": list(CITATION_ALERTS)}},
             "has_problematic_citations": {"type": "boolean"},
+            "cited_articles": schema["properties"]["cited_articles"],
             "confidence": schema["properties"]["confidence"],
             "reasoning": {"type": "string"},
         }
@@ -152,10 +153,12 @@ def build_system_prompt(
             "Devuelve sólo JSON con las claves `primary_class`, `subclass`, `otrosies` "
             "(lista de IDs), `citation_alerts` (lista de categorías detectadas entre "
             f"{', '.join(CITATION_ALERTS)}), `has_problematic_citations` (booleano que indica "
-            "si hay alguna alerta), `confidence` (entre cero y uno) y `reasoning` (breve)."
+            "si hay alguna alerta), `cited_articles` (artículos que fundamentan la clasificación, "
+            "en formato 'CODIGO:NUMERO' con el identificador del cuerpo legal en mayúsculas), `confidence` "
+            "(entre cero y uno) y `reasoning` (breve)."
         )
 
-    if condition in {"B1_rag", "B_oracle"}:
+    if condition in {"B1_rag", "B1_graph_rag", "B_oracle"}:
         base += (
             "\n\n## Uso de normativa adjunta\n"
             + (
@@ -174,8 +177,13 @@ def build_system_prompt(
                 if vocabulary is not None
                 else "Dispones de herramientas locales para consultar el texto oficial del CC, CPC y COT "
             )
-            + "(`get_article`, `search_code`, `get_neighbor_articles`). "
-            "Cuando el escrito cite artículos por número o presente ambigüedad procesal, consulta "
+            + (
+                "(`get_article`, `search_code`, `get_neighbor_articles`, `check_citations`, "
+                "`get_cross_references`, `list_deadlines`, `calculate_deadline`). "
+                if vocabulary is not None
+                else "(`get_article`, `search_code`, `get_neighbor_articles`). "
+            )
+            + "Cuando el escrito cite artículos por número o presente ambigüedad procesal, consulta "
             "los artículos exactos antes de clasificar. Usa como máximo "
             + ("tres" if vocabulary is not None else "3")
             + " rondas de consulta y termina entregando ÚNICAMENTE el objeto JSON final."

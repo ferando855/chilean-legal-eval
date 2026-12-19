@@ -14,9 +14,22 @@ from typing import Any
 import numpy as np
 import yaml
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeElapsedColumn
+from rich.progress import (
+    BarColumn,
+    Progress,
+    SpinnerColumn,
+    TextColumn,
+    TimeElapsedColumn,
+)
 
-from legal_eval.index import LegalCodeIndex, RetrievedArticle, format_articles_block
+from legal_eval.catalog import STATUTES
+from legal_eval.errata import apply_corpus_drift, load_errata
+from legal_eval.index import (
+    LegalCodeIndex,
+    RetrievedArticle,
+    format_articles_block,
+    normalize_code_name,
+)
 from legal_eval.omlx_client import OMLXClient
 from legal_eval.prompts import (
     SPRINT2_FIELDS,
@@ -27,11 +40,11 @@ from legal_eval.prompts import (
     load_taxonomy,
     parse_classification_json,
 )
-from legal_eval.tools import LEGAL_TOOLS_SPEC, LegalToolExecutor
+from legal_eval.tools import EXTENDED_TOOLS_SPEC, LEGAL_TOOLS_SPEC, LegalToolExecutor
 
 console = Console()
 
-VALID_CONDITIONS = ("A_closed", "B1_rag", "B2_tools", "B_oracle")
+VALID_CONDITIONS = ("A_closed", "B1_rag", "B1_graph_rag", "B2_tools", "B_oracle")
 
 
 @dataclass(slots=True)
@@ -94,13 +107,16 @@ def load_models_config(path: Path) -> dict[str, Any]:
 
 
 def _normalize_cited_uid(raw: str) -> str:
-    s = raw.strip().upper().replace(" ", "")
-    # Normalize "CPC:464" or "CPC464" -> "CPC:464"
-    for prefix in ("CPC", "COT", "CC"):
-        if s.startswith(prefix + ":"):
-            rest = s[len(prefix) + 1 :].lower().replace("°", "").replace("º", "").replace(".", "")
-            return f"{prefix}:{rest}"
-    return raw.strip()
+    """Normalize 'CODE:NUM' answers for every catalogued statute ('c_trab:446' -> 'C_TRAB:446')."""
+    code, sep, number = raw.strip().partition(":")
+    if not sep:
+        return raw.strip()
+    key = code.strip().upper().replace(" ", "_").replace(".", "")
+    canonical = key if key in STATUTES else normalize_code_name(code.strip())
+    if canonical is None:
+        return raw.strip()
+    number = " ".join(number.lower().replace("°", "").replace("º", "").replace(".", "").split())
+    return f"{canonical}:{number}"
 
 
 def _find_hallucinated_citations(cited: list[str], index: LegalCodeIndex) -> list[str]:
@@ -161,6 +177,8 @@ def run_benchmark(
         raise ValueError("Sprint 2 datasets require --taxonomy configs/taxonomy_v2.yaml.")
 
     index = LegalCodeIndex(codes_dir)
+    errata = load_errata(dataset_path.parent / "errata.yaml")
+    dataset = apply_corpus_drift(dataset, errata, dataset_path.stem, index._corpus_sha256)
     s2_meta: dict[str, Any] = {}
     if multi_petition:
         taxonomy_classes = {row["id"]: row for row in taxonomy["classes"]}
@@ -226,7 +244,7 @@ def run_benchmark(
     ) as client:
         # Precompute query embeddings for B1_rag (cached in run_dir so re-runs are instant)
         query_embeddings: dict[str, np.ndarray] = {}
-        if ("B1_rag" in conditions or "B2_tools" in conditions) and index.has_dense_index and emb_model:
+        if {"B1_rag", "B1_graph_rag", "B2_tools"} & set(conditions) and index.has_dense_index and emb_model:
             q_cache = run_dir / "query_embeddings.npz"
             if q_cache.exists():
                 loaded = np.load(q_cache, allow_pickle=False)
@@ -249,14 +267,21 @@ def run_benchmark(
                 )
 
         # Precompute B1 retrieved articles once per dataset item (deterministic across all models!)
-        b1_retrieved_cache: dict[str, list[RetrievedArticle]] = {}
-        if "B1_rag" in conditions:
-            for ex in dataset:
-                b1_retrieved_cache[ex["id"]] = index.retrieve_hybrid(
+        b1_retrieved_cache: dict[tuple[str, str], list[RetrievedArticle]] = {}
+        for ex in dataset:
+            if "B1_rag" in conditions:
+                b1_retrieved_cache["B1_rag", ex["id"]] = index.retrieve_hybrid(
                     ex["text"],
                     query_embedding=query_embeddings.get(ex["id"]),
                     top_k=int(defaults.get("rag_top_k", 5)),
                     include_explicit_citations=True,
+                )
+            if "B1_graph_rag" in conditions:
+                b1_retrieved_cache["B1_graph_rag", ex["id"]] = index.retrieve_graph_rag(
+                    ex["text"],
+                    query_embedding=query_embeddings.get(ex["id"]),
+                    top_k=int(defaults.get("rag_top_k", 5)),
+                    hop_budget=int(defaults.get("graph_hop_budget", 3)),
                 )
 
         def embed_single(q: str) -> list[float]:
@@ -349,7 +374,7 @@ def run_benchmark(
                             condition=cond,
                             system_prompt=sys_prompt,
                             example=ex,
-                            b1_retrieved=b1_retrieved_cache.get(ex["id"]),
+                            b1_retrieved=b1_retrieved_cache.get((cond, ex["id"])),
                             extra_body=extra_body,
                             max_tokens=max_tokens,
                             temperature=float(defaults.get("temperature", 0.0)),
@@ -447,8 +472,8 @@ def _evaluate_single(
         api_error = res.error
         final_content = res.content
 
-    elif condition in {"B1_rag", "B_oracle"}:
-        if condition == "B1_rag":
+    elif condition in {"B1_rag", "B1_graph_rag", "B_oracle"}:
+        if condition != "B_oracle":
             arts = b1_retrieved or []
         else:
             arts = []
@@ -497,7 +522,7 @@ def _evaluate_single(
                 max_tokens=max_tokens,
                 temperature=temperature,
                 seed=seed,
-                tools=LEGAL_TOOLS_SPEC,
+                tools=EXTENDED_TOOLS_SPEC if "otrosies_vocabulary" in taxonomy else LEGAL_TOOLS_SPEC,
                 tool_choice="auto",
                 extra_body=extra_body,
             )

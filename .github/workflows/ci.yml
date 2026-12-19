@@ -32,6 +32,8 @@ jobs:
           uv run python scripts/build_hard_normative.py
           uv run python scripts/build_v2_expanded.py
           uv run python scripts/build_sprint2_dataset.py
+          uv run python scripts/build_v3_suite.py --check
+          uv run python scripts/audit_datasets.py --suite all --strict --out "$RUNNER_TEMP/audit-all.json"
 
       - name: Verify offline report regeneration from checked-in results
         run: |

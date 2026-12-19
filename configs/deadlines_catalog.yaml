@@ -1,5 +1,5 @@
 version: "1.0"
-corpus_sha256: "647e0b0101ba5d957cb4293fa4998ecd15856161b7badb4f2624a860affa7f97"
+corpus_sha256: "be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f"
 # La suspensión de días feriados opera al contar. La prórroga sería un traslado
 # adicional después de contar. Ninguna de estas entradas dispone ese traslado.
 deadlines:
@@ -321,6 +321,505 @@ deadlines:
     caveats: Introducir el vencimiento ya determinado según LEY_18092:51. Distinguirlo del último día del año de prescripción. Revisar
       interrupción por obligado (LEY_18092:100) y compatibilidad para pagaré (LEY_18092:107).
     verified_excerpt: es de un año, contado desde el día del vencimiento del documento.
+
+  - id: cpp_apelacion
+    name: Apelación en el proceso penal
+    fuero: penal
+    code: CPP
+    article_num: '366'
+    uid: CPP:366
+    subpart: null
+    unit: days
+    quantity: 5
+    day_type: corridos
+    direction: forward
+    trigger_event: Notificación de la resolución apelable del juez de garantía.
+    counting_basis_uid: CPP:14
+    prorrogable_si_vence_inhabil: true
+    caveats: Todos los días son hábiles en el proceso penal (CPP:14). Si vence en feriado, se amplía al día siguiente que no lo sea.
+      Las resoluciones del tribunal de juicio oral son inapelables (CPP:364).
+    verified_excerpt: El recurso de apelación deberá entablarse dentro de los cinco días siguientes a la notificación de la resolución
+      impugnada.
+
+  - id: cpp_recurso_nulidad
+    name: Recurso de nulidad penal
+    fuero: penal
+    code: CPP
+    article_num: '372'
+    uid: CPP:372
+    subpart: inciso segundo
+    unit: days
+    quantity: 15
+    day_type: corridos
+    direction: forward
+    trigger_event: Notificación de la sentencia definitiva del juicio oral.
+    counting_basis_uid: CPP:14
+    prorrogable_si_vence_inhabil: true
+    caveats: Caso base de un juicio oral de hasta cinco días. Un juicio más largo suma un día por cada dos de exceso, con tope de treinta
+      (inciso tercero). Si vence en domingo o festivo, se difiere al día siguiente hábil (inciso cuarto).
+    verified_excerpt: Deberá interponerse, por escrito, dentro de los quince días siguientes a la notificación de la sentencia definitiva
+
+  - id: cpp_cierre_investigacion
+    name: Plazo máximo para cerrar la investigación formalizada
+    fuero: penal
+    code: CPP
+    article_num: '247'
+    uid: CPP:247
+    subpart: inciso primero
+    unit: years
+    quantity: 2
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Formalización de la investigación.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: El juez de garantía puede fijar un plazo judicial menor (CPP:234). Vencido el plazo, procede el apercibimiento del inciso
+      segundo.
+    verified_excerpt: Transcurrido el plazo de dos años desde la fecha en que la investigación hubiere sido formalizada, el fiscal deberá
+      proceder a cerrarla.
+
+  - id: cpp_decision_post_cierre
+    name: Decisión del fiscal tras el cierre de la investigación
+    fuero: penal
+    code: CPP
+    article_num: '248'
+    uid: CPP:248
+    subpart: inciso primero
+    unit: days
+    quantity: 10
+    day_type: corridos
+    direction: forward
+    trigger_event: Declaración de cierre de la investigación.
+    counting_basis_uid: CPP:14
+    prorrogable_si_vence_inhabil: true
+    caveats: Dentro del plazo el fiscal debe solicitar sobreseimiento, acusar o comunicar la decisión de no perseverar.
+    verified_excerpt: el fiscal declarará cerrada la investigación y podrá, dentro de los diez días siguientes
+
+  - id: cp_prescripcion_crimen
+    name: Prescripción de la acción penal por crimen no perpetuo
+    fuero: penal
+    code: CP
+    article_num: '94'
+    uid: CP:94
+    subpart: inciso tercero
+    unit: years
+    quantity: 10
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Comisión del delito (CP:95).
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Crímenes con pena perpetua prescriben en quince años. Revisar interrupción y suspensión (CP:96) y reglas especiales para
+      delitos contra menores.
+    verified_excerpt: Respecto de los demás crímenes, en diez años.
+
+  - id: cp_prescripcion_simple_delito
+    name: Prescripción de la acción penal por simple delito
+    fuero: penal
+    code: CP
+    article_num: '94'
+    uid: CP:94
+    subpart: inciso cuarto
+    unit: years
+    quantity: 5
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Comisión del delito (CP:95).
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Revisar interrupción y suspensión (CP:96) y las prescripciones de corto tiempo para delitos determinados.
+    verified_excerpt: Respecto de los simples delitos, en cinco años.
+
+  - id: cp_prescripcion_falta
+    name: Prescripción de la acción penal por falta
+    fuero: penal
+    code: CP
+    article_num: '94'
+    uid: CP:94
+    subpart: inciso quinto
+    unit: months
+    quantity: 6
+    day_type: calendario_meses
+    direction: forward
+    trigger_event: Comisión de la falta (CP:95).
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Revisar interrupción y suspensión (CP:96).
+    verified_excerpt: Respecto de las faltas, en seis meses.
+
+  - id: cpr_reclamacion_nacionalidad
+    name: Reclamación por privación o desconocimiento de la nacionalidad
+    fuero: constitucional
+    code: CPR
+    article_num: '12'
+    uid: CPR:12
+    subpart: null
+    unit: days
+    quantity: 30
+    day_type: corridos
+    direction: forward
+    trigger_event: Notificación del acto o resolución administrativa que priva o desconoce la nacionalidad.
+    counting_basis_uid: CC:50
+    prorrogable_si_vence_inhabil: false
+    caveats: Conoce la Corte Suprema como jurado y en pleno. La interposición suspende los efectos del acto.
+    verified_excerpt: podrá recurrir, por sí o por cualquiera a su nombre, dentro del plazo de treinta días, ante la Corte Suprema
+
+  - id: ley_19880_reposicion
+    name: Recurso de reposición administrativo
+    fuero: administrativo
+    code: LEY_19880
+    article_num: '59'
+    uid: LEY_19880:59
+    subpart: inciso primero
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_viernes
+    direction: forward
+    trigger_event: Notificación del acto administrativo impugnado.
+    counting_basis_uid: LEY_19880:25
+    prorrogable_si_vence_inhabil: false
+    caveats: Sábados, domingos y festivos son inhábiles (LEY_19880:25). Puede interponerse en subsidio el recurso jerárquico.
+    verified_excerpt: El recurso de reposición se interpondrá dentro del plazo de cinco días ante el mismo órgano que dictó el acto que
+      se impugna
+
+  - id: ley_19880_jerarquico
+    name: Recurso jerárquico sin reposición previa
+    fuero: administrativo
+    code: LEY_19880
+    article_num: '59'
+    uid: LEY_19880:59
+    subpart: inciso tercero
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_viernes
+    direction: forward
+    trigger_event: Notificación del acto administrativo impugnado.
+    counting_basis_uid: LEY_19880:25
+    prorrogable_si_vence_inhabil: false
+    caveats: No procede contra actos del Presidente de la República, Ministros, jefes superiores de servicios descentralizados ni otros
+      del inciso cuarto.
+    verified_excerpt: el recurso jerárquico se interpondrá para ante el superior jerárquico de quien hubiere dictado el acto impugnado,
+      dentro de los 5 días siguientes a su notificación.
+
+  - id: ley_19880_invalidacion
+    name: Invalidación de oficio o a petición de parte
+    fuero: administrativo
+    code: LEY_19880
+    article_num: '53'
+    uid: LEY_19880:53
+    subpart: inciso primero
+    unit: years
+    quantity: 1
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Notificación o publicación del acto administrativo.
+    counting_basis_uid: LEY_19880:25
+    prorrogable_si_vence_inhabil: false
+    caveats: Exige audiencia previa del interesado. El plazo limita a la autoridad, no al particular que la solicita.
+    verified_excerpt: siempre que lo haga dentro del plazo de un año contado desde la notificación o publicación del acto.
+
+  - id: ley_19880_duracion_maxima
+    name: Duración máxima del procedimiento administrativo
+    fuero: administrativo
+    code: LEY_19880
+    article_num: '27'
+    uid: LEY_19880:27
+    subpart: null
+    unit: months
+    quantity: 6
+    day_type: calendario_meses
+    direction: forward
+    trigger_event: Iniciación del procedimiento administrativo.
+    counting_basis_uid: LEY_19880:25
+    prorrogable_si_vence_inhabil: false
+    caveats: Salvo caso fortuito o fuerza mayor. Su vencimiento no produce por sí solo la nulidad del acto.
+    verified_excerpt: el procedimiento administrativo no podrá exceder de 6 meses, desde su iniciación hasta la fecha en que se emita la
+      decisión final.
+
+  - id: dl830_revision_ordinaria
+    name: Plazo ordinario del Servicio para liquidar y girar
+    fuero: tributario
+    code: DL_830
+    article_num: '200'
+    uid: DL_830:200
+    subpart: inciso primero
+    unit: years
+    quantity: 3
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Expiración del plazo legal en que debió efectuarse el pago del impuesto.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Revisar el plazo extraordinario de seis años (inciso segundo), los aumentos del inciso tercero y la interrupción del artículo
+      201.
+    verified_excerpt: dentro del término de tres años contado desde la expiración del plazo legal en que debió efectuarse el pago.
+
+  - id: dl830_revision_extraordinaria
+    name: Plazo extendido por declaración omitida o maliciosamente falsa
+    fuero: tributario
+    code: DL_830
+    article_num: '200'
+    uid: DL_830:200
+    subpart: inciso segundo
+    unit: years
+    quantity: 6
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Expiración del plazo legal en que debió efectuarse el pago del impuesto sujeto a declaración.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Solo para impuestos sujetos a declaración cuando no se presentó o fue maliciosamente falsa.
+    verified_excerpt: El plazo señalado en el inciso anterior será de seis años para la revisión de impuestos sujetos a declaración, cuando
+      ésta no se hubiere presentado o la presentada fuere maliciosamente falsa.
+
+  - id: ley_19496_prescripcion_contravencional
+    name: Prescripción de la acción contravencional de consumo
+    fuero: consumidor
+    code: LEY_19496
+    article_num: '26'
+    uid: LEY_19496:26
+    subpart: inciso primero
+    unit: years
+    quantity: 2
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Cese de la infracción.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Se suspende por reclamo ante el servicio de atención al cliente, el mediador o el SERNAC (inciso segundo). Las acciones civiles
+      siguen las reglas del Código Civil o leyes especiales.
+    verified_excerpt: prescribirán en el plazo de dos años, contado desde que haya cesado en la infracción respectiva.
+
+  - id: ley_18287_apelacion_jpl
+    name: Apelación ante el Juzgado de Policía Local
+    fuero: policia_local
+    code: LEY_18287
+    article_num: '32'
+    uid: LEY_18287:32
+    subpart: inciso primero
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de la sentencia definitiva o de la resolución que hace imposible la continuación del juicio.
+    counting_basis_uid: LEY_18287:27
+    prorrogable_si_vence_inhabil: false
+    caveats: Los plazos de días se suspenden durante los feriados (LEY_18287:27). El recurso debe ser fundado. Aplica a causas de
+      consumo por la remisión de LEY_19496:50 b.
+    verified_excerpt: se interpondrá en el término fatal e individual de cinco días, contados desde la notificación de la resolución respectiva.
+
+  - id: ley_20720_reposicion
+    name: Reposición en procedimientos concursales
+    fuero: concursal
+    code: LEY_20720
+    article_num: '4'
+    uid: LEY_20720:4
+    subpart: numeral 1)
+    unit: days
+    quantity: 3
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de la resolución, en general por publicación en el Boletín Concursal (LEY_20720:6).
+    counting_basis_uid: LEY_20720:7
+    prorrogable_si_vence_inhabil: false
+    caveats: Son inhábiles los domingos y feriados (LEY_20720:7). Contra lo que resuelva la reposición no procede recurso alguno.
+    verified_excerpt: deberá interponerse dentro del plazo de tres días contado desde la notificación de aquélla
+
+  - id: ley_20720_apelacion
+    name: Apelación en procedimientos concursales
+    fuero: concursal
+    code: LEY_20720
+    article_num: '4'
+    uid: LEY_20720:4
+    subpart: numeral 2)
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de una resolución que la ley declara apelable.
+    counting_basis_uid: LEY_20720:7
+    prorrogable_si_vence_inhabil: false
+    caveats: Procede solo contra resoluciones que la ley señale expresamente. Si procede también la reposición, la apelación va en subsidio.
+    verified_excerpt: deberá interponerse dentro del plazo de cinco días contado desde la notificación de aquéllas.
+
+  - id: ley_17322_oposicion_cobranza
+    name: Oposición a la cobranza judicial de cotizaciones
+    fuero: laboral
+    code: LEY_17322
+    article_num: '5'
+    uid: LEY_17322:5
+    subpart: inciso tercero
+    unit: days
+    quantity: 5
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Requerimiento de pago al ejecutado.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Rige supletoriamente el juicio ejecutivo del CPC (LEY_17322:2). Solo se admiten las excepciones del inciso primero.
+    verified_excerpt: La oposición deberá ser fundada y ofrecer los medios de prueba dentro de los cinco días, contados desde el requerimiento
+      de pago.
+
+  - id: ctrab_prescripcion_derechos
+    name: Prescripción de derechos laborales
+    fuero: laboral
+    code: C_TRAB
+    article_num: '510'
+    uid: C_TRAB:510
+    subpart: inciso primero
+    unit: years
+    quantity: 2
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Fecha en que el derecho se hizo exigible.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Las acciones derivadas de los actos y contratos prescriben además en seis meses desde la terminación de los servicios (inciso
+      segundo).
+    verified_excerpt: Los derechos regidos por este Código prescribirán en el plazo de dos años contados desde la fecha en que se hicieron
+      exigibles.
+
+  - id: ctrab_prescripcion_post_termino
+    name: Prescripción de acciones laborales tras la terminación
+    fuero: laboral
+    code: C_TRAB
+    article_num: '510'
+    uid: C_TRAB:510
+    subpart: inciso segundo
+    unit: months
+    quantity: 6
+    day_type: calendario_meses
+    direction: forward
+    trigger_event: Terminación de los servicios.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Distinguir de la caducidad de sesenta días hábiles por despido injustificado (C_TRAB:168).
+    verified_excerpt: las acciones provenientes de los actos y contratos a que se refiere este Código prescribirán en seis meses contados
+      desde la terminación de los servicios.
+
+  - id: ctrab_nulidad_despido
+    name: Acción de nulidad del despido
+    fuero: laboral
+    code: C_TRAB
+    article_num: '510'
+    uid: C_TRAB:510
+    subpart: inciso tercero
+    unit: months
+    quantity: 6
+    day_type: calendario_meses
+    direction: forward
+    trigger_event: Suspensión de los servicios.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Se refiere a la nulidad por cotizaciones impagas del artículo 162.
+    verified_excerpt: la acción para reclamar la nulidad del despido, por aplicación de lo dispuesto en el artículo 162, prescribirá también
+      en el plazo de seis meses contados desde la suspensión de los servicios.
+
+  - id: cc_responsabilidad_extracontractual
+    name: Prescripción de la acción por delito o cuasidelito civil
+    fuero: civil
+    code: CC
+    article_num: '2332'
+    uid: CC:2332
+    subpart: null
+    unit: years
+    quantity: 4
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Perpetración del acto dañoso.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Es prescripción de corto tiempo; revisar suspensión (CC:2524) e interrupción. La doctrina discute si se cuenta desde el
+      daño.
+    verified_excerpt: Las acciones que concede este título por daño o dolo, prescriben en cuatro años contados desde la perpetración del
+      acto.
+
+  - id: cc_honorarios_profesionales
+    name: Prescripción de honorarios de profesiones liberales
+    fuero: civil
+    code: CC
+    article_num: '2521'
+    uid: CC:2521
+    subpart: inciso segundo
+    unit: years
+    quantity: 2
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Fecha en que el honorario se hizo exigible (CC:2514).
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Prescripción de corto tiempo. Se interrumpe en los casos de CC:2523.
+    verified_excerpt: Prescriben en dos años los honorarios de jueces, abogados, procuradores
+
+  - id: ltf_reposicion
+    name: Reposición en procedimiento de familia
+    fuero: familia
+    code: LEY_19968
+    article_num: '67'
+    uid: LEY_19968:67
+    subpart: numeral 1)
+    unit: days
+    quantity: 3
+    day_type: habiles_lunes_sabado
+    direction: forward
+    trigger_event: Notificación de una resolución dictada fuera de audiencia.
+    counting_basis_uid: CPC:66
+    prorrogable_si_vence_inhabil: false
+    caveats: Si dentro del término hay audiencia, la reposición se interpone y resuelve en ella. Contra resoluciones dictadas en audiencia
+      se interpone en el acto. Rige el CPC como norma supletoria (LEY_19968:27).
+    verified_excerpt: La solicitud de reposición deberá presentarse dentro de tercero día de notificada la resolución
+
+  - id: ley_19947_nulidad_articulo_muerte
+    name: Nulidad de matrimonio celebrado en artículo de muerte
+    fuero: familia
+    code: LEY_19947
+    article_num: '48'
+    uid: LEY_19947:48
+    subpart: letra c)
+    unit: years
+    quantity: 1
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Fallecimiento del cónyuge enfermo.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: La regla general es que la acción de nulidad no prescribe. La letra a) está suprimida.
+    verified_excerpt: prescribirá en un año, contado desde la fecha del fallecimiento del cónyuge enfermo
+
+  - id: ley_19947_nulidad_error_fuerza
+    name: Nulidad de matrimonio por error o fuerza
+    fuero: familia
+    code: LEY_19947
+    article_num: '48'
+    uid: LEY_19947:48
+    subpart: letra b)
+    unit: years
+    quantity: 3
+    day_type: calendario_anios
+    direction: forward
+    trigger_event: Desaparición del hecho que origina el vicio de error o fuerza.
+    counting_basis_uid: CC:48
+    prorrogable_si_vence_inhabil: false
+    caveats: Solo para los vicios del artículo 8. La regla general es la imprescriptibilidad.
+    verified_excerpt: la acción de nulidad prescribe en el término de tres años, contados desde que hubiere desaparecido el hecho que origina
+      el vicio de error o fuerza
+
+  - id: ley_14908_aviso_cambio_domicilio
+    name: Aviso del alimentante sobre cambio de domicilio o empleo
+    fuero: familia
+    code: LEY_14908
+    article_num: '2'
+    uid: LEY_14908:2
+    subpart: inciso segundo
+    unit: days
+    quantity: 30
+    day_type: corridos
+    direction: forward
+    trigger_event: Cambio de domicilio, de empleador o de lugar de trabajo del demandado.
+    counting_basis_uid: CC:50
+    prorrogable_si_vence_inhabil: false
+    caveats: El incumplimiento se sanciona a solicitud de parte (inciso tercero).
+    verified_excerpt: dentro de treinta días contados desde que el cambio se haya producido.
 
 holiday_rules:
   calendar_id: cl_nacional_recurrente_v1
