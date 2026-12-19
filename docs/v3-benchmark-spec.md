@@ -96,7 +96,7 @@ Los ítems D que quedaron en la suite final pasaron todos por alguna ronda con v
 
 ## Métricas
 
-Los scorers son deterministas y no usan un modelo juez ([`v3_eval.py`](../src/legal_eval/v3_eval.py)).
+El [evaluador B–F](../src/legal_eval/v3_eval.py) es determinista. Desde la versión 2 del evaluador, `parse_rate` mide la proporción de respuestas que cumplen el esquema JSON solicitado y llegan sin error de API. Una respuesta ausente o inválida cuenta como fallo en cada métrica de acierto que corresponda. La WER mide la extracción previa a la respuesta del modelo. El informe también muestra `api_errors`.
 
 | Track | Métricas |
 |---|---|
@@ -106,6 +106,23 @@ Los scorers son deterministas y no usan un modelo juez ([`v3_eval.py`](../src/le
 | D | Acierto del artículo final, *recall* de la cadena de saltos y F1 de cuerpos supletorios. |
 | E | Exactitud de estado (calcular o abstenerse), precisión y *recall* de abstención, fecha exacta en los casos calculables y artículo base. |
 | F | WER de extracción por variante y exactitud de clase y subclase sobre el texto extraído. |
+
+El informe indica el denominador de cada métrica de B y F con el sufijo `_n@<partición o variante>`. En B, el acuerdo de las dos anotaciones determina qué casos se puntúan en sentido y materia. Para las leyes y los artículos se requiere una referencia de oro no vacía.
+
+| Partición de B | Consultas | Sentido | Materia | Leyes | Artículos |
+|---|---:|---:|---:|---:|---:|
+| 2023–2024 | 177 | 99 | 135 | 135 | 68 |
+| 2025–2026 | 95 | 46 | 82 | 78 | 52 |
+
+La auditoría marca 16 casos de B con `C_TRAB:203` en el oro. El corpus clasifica el artículo completo como parcialmente derogado. En los 16 casos, el verificador clasificó como `valid_vigente` al menos un inciso citado en los metadatos o el análisis del dictamen. La métrica de artículos conserva el identificador del artículo y pierde el detalle del inciso.
+
+En C, el estado de la cita debe corresponder al código, número y sufijo completos. Si el código es ambiguo, se compara sólo el número con su sufijo. Dar varios estados contradictorios para la misma cita invalida el acierto. En D se exige coincidencia exacta del conjunto de artículos finales. En E sólo se acredita la abstención cuando se solicita revisión y la fecha queda en `null`.
+
+El parser de citas v5 usa el nombre explícito que sigue a «C.T.» entre paréntesis. Si falta, consulta el contexto anterior del mismo pasaje. Ante menciones de los códigos del Trabajo y Tributario marca `ambiguous_code`. Si no hay antecedentes, conserva el alias del catálogo para el Código del Trabajo.
+
+### Reanudación
+
+Repite `v3-run` con el mismo `--run-id` para completar una corrida. El evaluador comprueba las huellas del corpus, las tareas, la taxonomía y los PDF solicitados. También verifica la versión del evaluador, el manifiesto y la configuración de modelos y parámetros. Al reanudar puede reparar una última línea interrumpida. Si hay duplicados, daños internos o cambios incompatibles, se detiene. Las corridas anteriores sin versión sólo se pueden retomar si contienen exclusivamente registros compatibles de B. Sus parámetros originales no quedaron registrados y se deben verificar aparte.
 
 Línea base de extracción del track F, sin modelo: `pdftotext` si hay capa de texto; si no, `pdftoppm` a 300 dpi más Tesseract `spa`. Los PDF congelados se generaron con pypdf 7.3.0 y Poppler 26.10.0 (`pdftoppm`), y la línea base usó Tesseract 5.5.4. Con otras versiones, la reconstrucción puede producir PDF con otros bytes aunque el texto sea el mismo; `--check` compara los archivos congelados, no los regenera.
 

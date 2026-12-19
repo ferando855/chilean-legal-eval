@@ -38,6 +38,24 @@ def test_short_code_alias_is_not_an_article_letter(index, text, uid):
     assert _audit(index, text) == [(uid, None, "valid_vigente")]
 
 
+@pytest.mark.parametrize("context", [
+    "Código Tributario y Código del Trabajo",
+    "Código del Trabajo y Código Tributario",
+    "art. 5 del DL 830 y art. 2 del Código del Trabajo",
+])
+def test_ct_is_ambiguous_with_competing_codes(index, context):
+    text = f"{context}, según el art. 8 del C.T."
+    assert _audit(index, text)[-1] == (None, None, "ambiguous_code")
+    assert _audit(index, text + " (Código Tributario)")[-1][0] == "DL_830:8"
+    assert _audit(index, text + " (Código del Trabajo)")[-1][0] == "C_TRAB:8"
+
+
+def test_ct_context_is_local_and_carries_to_relative_references(index):
+    text = ("Código Tributario (C.T.), art. 8 del C.T. y art. 5 del mismo Código.\n\n"
+            "Art. 446 CT. OTROSÍ: art. 8 del C.T. (Código Tributario).")
+    assert [uid for uid, _, _ in _audit(index, text)] == ["DL_830:8", "DL_830:5", "C_TRAB:446", "DL_830:8"]
+
+
 def test_lettered_articles_still_parse(index):
     assert _audit(index, "art. 18 a de la Ley 18.101") == [("LEY_18101:18-a", None, "valid_vigente")]
 

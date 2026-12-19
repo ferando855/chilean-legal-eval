@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 
 import yaml
 
+from legal_eval.errata import apply_corpus_drift, load_errata
 from legal_eval.index import LegalCodeIndex
 from sprint2_cases import CASES, Pair
 
@@ -208,7 +209,6 @@ def build():
                     target_mention=target, expected_citations=mentions, expected_citation_audit=expected_summary(mentions),
                 )
                 guard_pii(json.dumps(row, ensure_ascii=False), row["id"])
-                verify_audit(row, index)
                 rows.append(row)
             control, trap = rows[-2:]
             left, right = (r["expected_citations"][r["target_mention"]] for r in (control, trap))
@@ -219,6 +219,10 @@ def build():
         raise ValueError("Expected 64 distinct filings")
     if {label for row in rows for label in row["gold_otrosies"]} != vocabulary:
         raise ValueError("Incomplete accessory coverage")
+    # Audit the same corpus-specific view as the runner, but serialize the sealed annotations.
+    errata = load_errata(DATA / "errata.yaml")
+    for row in apply_corpus_drift(rows, errata, SPLIT, index._corpus_sha256):
+        verify_audit(row, index)
     closest = check_overlap(rows)
     print("Nearest earlier filing (5-word Jaccard): %.4f %s / %s:%s" % closest)
     return rows

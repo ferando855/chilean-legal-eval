@@ -21,7 +21,7 @@ from legal_eval.bcn_ingest import (
 from legal_eval.catalog import CANONICAL_REFS as CANONICAL_REFS, STATUTES as STATUTES
 
 # Bump when citation parsing changes, so cached reference graphs are rebuilt.
-CITATION_PARSER_VERSION = "4"
+CITATION_PARSER_VERSION = "5"
 
 
 CODE_ALIASES = {
@@ -116,12 +116,9 @@ _HEADING_RE = re.compile(rf"\s*(?P<norm>{_NORM})\s*:\s*", re.I)
 _UNSPECIFIED_NORM_RE = re.compile(rf"\s+(?:del|de\s+la|de)\s+{_STATUTE_WORD}\b", re.I)
 _COVERAGE_RE = re.compile(_FOREIGN, re.I)
 _RELATIVE_CODE_RE = re.compile(_RELATIVE_CODE, re.I)
-_TAX_CODE = r"c[óo]digo\s+tributario"
-_CT = r"c\.?\s*t\.?"
-_CT_EXPANSION_RE = re.compile(
-    rf"(?<!\w)(?:{_TAX_CODE}\s*\(\s*{_CT}\s*\)|{_CT}\s*\(\s*{_TAX_CODE}\s*\))", re.I
-)
-_TAX_AFTER_RE = re.compile(rf"\s*\(\s*{_TAX_CODE}\s*\)", re.I)
+_CT_NAMES = r"c[óo]digo\s+(?:tributario|del?\s+trabajo)"
+_CT_NAME_RE = re.compile(rf"\b{_CT_NAMES}\b", re.I)
+_CT_AFTER_RE = re.compile(rf"\s*\(\s*(?P<name>{_CT_NAMES})\s*\)", re.I)
 
 _MARKER = r"\b(?:art[íi]culos?\.?\s+|arts?(?:\.\s*|\s+))"
 _MARKER_RE = re.compile(_MARKER, re.I)
@@ -375,12 +372,18 @@ def _resolve_norm(
 ) -> tuple[str | None, bool, int]:
     code = normalize_code_name(raw)
     if code == "C_TRAB" and _alias_key(raw) == "ct":
-        # "C.T." also abbreviates the Código Tributario when the filing expands it so.
-        if expansion := _TAX_AFTER_RE.match(text, end):
-            antecedents.add("DL_830")
-            return "DL_830", False, expansion.end()
-        if _CT_EXPANSION_RE.search(text, 0, end):
-            return ("DL_830" if "C_TRAB" not in antecedents else None), False, end
+        # A local expansion wins. Otherwise use only preceding context in this passage,
+        # including names outside citations. Keep the catalog default for a bare CT.
+        if expansion := _CT_AFTER_RE.match(text, end):
+            code = normalize_code_name(expansion["name"])
+            end = expansion.end()
+        else:
+            candidates = antecedents & {"C_TRAB", "DL_830"}
+            candidates.update(normalize_code_name(m[0]) for m in _CT_NAME_RE.finditer(text, 0, end))
+            if len(candidates) > 1:
+                return None, False, end
+            if candidates:
+                code = next(iter(candidates))
     if code:
         antecedents.add(code)
         return code, False, end

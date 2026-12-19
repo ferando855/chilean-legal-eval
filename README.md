@@ -8,7 +8,7 @@ I started this project with a narrow empirical question: when local open-weight 
 
 Pulling on that thread turned a three-code benchmark into a local-first toolkit for Chilean legal work. Most of the interesting engineering lived in the edge cases that usually break legal AI prototypes: official BCN HTML that injects legislative footnotes right in the middle of Spanish words, active procedural rules that still point to repealed Civil Code articles (`CPC:680 N° 9` pointing to repealed `CC:945`), a single conflicting prompt sentence that silently stopped Gemma-4 from calling tools, and Chilean procedural deadlines where Saturdays count as business days under `CPC:66`.
 
-Today the repository includes 3,360 published local-model evaluations, an audited 9,608-article snapshot of 21 official Chilean statutes from the *Biblioteca del Congreso Nacional* (BCN / LeyChile), a directed cross-reference graph, a deterministic citation verifier, an offline Chilean procedural deadlines engine, an eight-tool MCP server, a loopback-only PDF/OCR citation audit pipeline, and the 945-item **Chilean Judicial Benchmark v3.0** with six judicial tasks, including one built on real, anonymized Dirección del Trabajo rulings. Everything runs locally with zero PII and is covered by 272 automated tests.
+Today the repository includes 3,360 published local-model evaluations, an audited 9,608-article snapshot of 21 official Chilean statutes from the *Biblioteca del Congreso Nacional* (BCN / LeyChile), a directed cross-reference graph, a deterministic citation verifier, an offline Chilean procedural deadlines engine, an eight-tool MCP server, a loopback-only PDF/OCR citation audit pipeline, and the 945-item **Chilean Judicial Benchmark v3.0** with six judicial tasks, including one built on real, anonymized Dirección del Trabajo rulings. The offline test suite checks the corpus, the datasets and the evaluators.
 
 ## How this project evolved
 
@@ -139,6 +139,8 @@ uv run legal-eval run --dataset data/v3/track_a_classification.jsonl --taxonomy 
 uv run legal-eval v3-run --tracks B C D E F --conditions A_closed B1_rag
 ```
 
+The B–F evaluator validates each answer against the requested JSON Schema. Missing answers earn zero credit, including on clean citations and calculable deadlines. The report includes scored sample sizes by temporal split and OCR variant. Resume with the same `--run-id` and settings.
+
 Full contract, sources, and review log: [`docs/v3-benchmark-spec.md`](docs/v3-benchmark-spec.md) (Spanish) · audits: [`docs/data-audit-v2.md`](docs/data-audit-v2.md), [`results/audit/v3.md`](results/audit/v3.md).
 
 ### Offline Chilean procedural deadlines (`legal-eval deadline`)
@@ -208,7 +210,7 @@ Detailed design notes live in [`docs/methodology.md`](docs/methodology.md), [`do
 
 ### 1. Offline verification (no GPU or server required)
 
-CI runs all 272 tests, validates all four dataset builders against the BCN snapshot, and regenerates the three frozen evaluation reports from stored predictions.
+CI runs the tests, validates the four legacy dataset builders against the BCN snapshot, checks the frozen v3 manifest, audits all splits together and regenerates the three published evaluation reports from stored predictions.
 
 ```bash
 uv sync --locked --extra dev --extra mcp
@@ -284,7 +286,7 @@ chilean-legal-eval/
 │   └── test-v1/                     # 1,200 evals: 120 stratified standard vs borderline
 ├── scripts/                         # Deterministic dataset builders and BCN cross-validators
 ├── src/legal_eval/                  # Corpus, graph, deadlines, PDF/OCR, MCP, eval, and reports
-└── tests/                           # 272 automated tests (corpus, benchmarks, deadlines, MCP, PDF, v3)
+└── tests/                           # Automated tests (corpus, benchmarks, deadlines, MCP, PDF, v3)
 ```
 
 ## License
