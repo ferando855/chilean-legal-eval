@@ -24,8 +24,10 @@ from legal_eval.audit import (
     summarize,
     taxonomy_digit_leaks,
 )
+from legal_eval.dt_release import load_release
 from legal_eval.errata import load_errata
 from legal_eval.index import LegalCodeIndex
+from legal_eval.paths import report_path
 
 ROOT = Path(__file__).resolve().parents[1]
 # name: (path, taxonomy, text field, real data?)
@@ -132,6 +134,9 @@ def main() -> int:
         if not v3:
             print("No v3 manifest at data/v3/manifest.json", file=sys.stderr)
             return 2
+        approved = load_release(ROOT / "data/real/dt")
+        if load_jsonl(ROOT / v3["v3_track_b"][0]) != approved:
+            raise SystemExit("Unapproved Track B input. Aborting before writing reports.")
         selected.update(v3)
 
     index = LegalCodeIndex(args.codes_dir)
@@ -165,7 +170,7 @@ def main() -> int:
     if args.markdown:
         args.markdown.write_text(_markdown(summary, args.suite), encoding="utf-8")
     sev = summary["severity_counts"]
-    print(json.dumps({"out": str(out), **sev}, ensure_ascii=False))
+    print(json.dumps({"out": report_path(out), **sev}, ensure_ascii=False))
     return 1 if args.strict and sev.get("critical", 0) else 0
 
 

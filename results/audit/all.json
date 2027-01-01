@@ -2,7 +2,7 @@
   "datasets": [
     {
       "name": "dev",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/dev.jsonl",
+      "path": "data/dataset/dev.jsonl",
       "sha256": "ba375ee6bc21878762905ab81a80b77ab2203b03b3bd574a611f341c10eac2ea",
       "n": 24,
       "stats": {
@@ -39,8 +39,9 @@
         }
       },
       "findings_by_check": {
-        "pii_address": 6,
-        "text_citation_ambiguous_code": 4
+        "pii_address": 9,
+        "text_citation_ambiguous_code": 4,
+        "pii_case": 17
       },
       "findings": [
         {
@@ -48,28 +49,28 @@
           "check": "pii_address",
           "dataset": "dev",
           "item_id": "C01-S01",
-          "detail": "«Av. Apoquindo N° 4100»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "dev",
           "item_id": "C01-S01",
-          "detail": "«oficina 802»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "dev",
           "item_id": "C01-S01",
-          "detail": "«Av. Vicuña Mackenna N° 2340»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "dev",
           "item_id": "C01-B01",
-          "detail": "«calle Huérfanos N° 1117»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -83,14 +84,77 @@
           "check": "pii_address",
           "dataset": "dev",
           "item_id": "C02-S01",
-          "detail": "«calle Bandera N° 200»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C02-B01",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "dev",
           "item_id": "C03-S01",
-          "detail": "«calle Agustinas N° 1022»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C03-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C04-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "dev",
+          "item_id": "C04-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C05-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C05-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C06-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C06-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C07-S01",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -100,6 +164,13 @@
           "detail": "«artículo 464» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C07-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "dev",
@@ -107,17 +178,87 @@
           "detail": "«art. 44» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C08-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C08-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C09-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C09-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C10-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C10-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C11-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C11-B01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C12-S01",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "dev",
           "item_id": "C12-B01",
           "detail": "«art. 772» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "dev",
+          "item_id": "C12-B01",
+          "detail": "Coincidencia reservada"
         }
       ]
     },
     {
       "name": "test",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/test.jsonl",
+      "path": "data/dataset/test.jsonl",
       "sha256": "9dfb4ce39301e1562772bf873a608d5489c51859c2cf1f7314f172100d6f2a93",
       "n": 120,
       "stats": {
@@ -158,10 +299,11 @@
         }
       },
       "findings_by_check": {
-        "pii_address": 25,
+        "pii_address": 34,
         "gold_article_not_vigente": 8,
         "text_citation_ambiguous_code": 28,
         "text_citation_derogado": 1,
+        "pii_case": 78,
         "text_citation_not_found": 1
       },
       "findings": [
@@ -170,14 +312,14 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-S02",
-          "detail": "«calle Blanco N° 915»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-S02",
-          "detail": "«Av. España N° 1820»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -191,7 +333,14 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-S03",
-          "detail": "«camino público indispensable para su explotación»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S03",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -204,15 +353,29 @@
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
-          "item_id": "C01-S05",
-          "detail": "«Av. Balmaceda N° 1550»"
+          "item_id": "C01-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S04",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-S05",
-          "detail": "«Pasaje Los Aromos N° 212»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C01-S05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -226,7 +389,7 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-S06",
-          "detail": "«Av. Alemania N° 780»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -247,14 +410,14 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-B02",
-          "detail": "«Av. Libertad N° 1050»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-B03",
-          "detail": "«Av. Argentina N° 1420»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -268,7 +431,7 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-B04",
-          "detail": "«calle Varas N° 510»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -282,7 +445,7 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C01-B05",
-          "detail": "«Av. Millán N° 330»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
@@ -309,43 +472,92 @@
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
+          "item_id": "C01-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
           "item_id": "C02-S02",
-          "detail": "«calle Colo»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-S03",
-          "detail": "«departamento 402»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C02-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-S03",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-S04",
-          "detail": "«calle Claro Solar N° 835»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C02-S04",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-S05",
-          "detail": "«calle Arlegui N° 440»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C02-B02",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-B03",
-          "detail": "«calle Prat N° 420»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C02-B03",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-B04",
-          "detail": "«calle Picarte N° 412»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -359,7 +571,7 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-B05",
-          "detail": "«Av. Providencia N° 1650»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -387,35 +599,49 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C02-B06",
-          "detail": "«calle 18 de Septiembre N° 520»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C03-S02",
-          "detail": "«calle Prat N° 827»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C03-S03",
-          "detail": "«calle Barros Arana N° 780»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "test",
+          "item_id": "C03-S06",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C03-B02",
-          "detail": "«calle Bulnes N° 510»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C03-B04",
-          "detail": "«calle Cordovez N° 390»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -429,21 +655,35 @@
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C03-B06",
-          "detail": "«calle Urmeneta N° 305»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C04-S03",
-          "detail": "«Av. Errázuriz N° 1120»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
           "check": "pii_address",
           "dataset": "test",
           "item_id": "C04-S05",
-          "detail": "«calle Prat N° 650»"
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C04-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C04-B04",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -451,6 +691,160 @@
           "dataset": "test",
           "item_id": "C04-B05",
           "detail": "«art. 274» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C04-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-B02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-B05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C05-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-B02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-B05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -467,6 +861,55 @@
           "detail": "«art. 303 y ss.» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C06-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-B02",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
@@ -481,11 +924,32 @@
           "detail": "«artículo 464 N° 14» → sin cuerpo legal N° 14: La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
           "item_id": "C07-B04",
           "detail": "«artículo 434» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-B05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -495,11 +959,81 @@
           "detail": "«artículo 465» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C07-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-B02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
           "item_id": "C08-B04",
           "detail": "«artículo 80» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-B05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -509,11 +1043,46 @@
           "detail": "«inciso final del artículo 84» → sin cuerpo legal inciso final: La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C08-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
           "item_id": "C09-S02",
           "detail": "«art. 7° inc. 2°» → sin cuerpo legal inc. 2°: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-S05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -523,11 +1092,25 @@
           "detail": "«artículo 150» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_not_found",
           "dataset": "test",
           "item_id": "C09-B02",
           "detail": "«artículos 148 inciso segundo, 149 y 150 del Código de Procedimiento Civil» → CPC:148 inciso segundo: División ausente del artículo indexado."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-B02",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -537,11 +1120,32 @@
           "detail": "«artículo 464» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
           "item_id": "C09-B04",
           "detail": "«artículo 154» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-B05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -551,11 +1155,74 @@
           "detail": "«artículo 83» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C09-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "test",
           "item_id": "C10-S06",
           "detail": "COT:50 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-B02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-B05",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -565,11 +1232,74 @@
           "detail": "«artículo 112» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C10-B06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-S02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-S03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-S04",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-S05",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-S06",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-B02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-B03",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
           "item_id": "C11-B04",
           "detail": "«inciso segundo del artículo 201» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-B04",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -579,11 +1309,25 @@
           "detail": "«artículo 188» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-B05",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
           "item_id": "C11-B06",
           "detail": "«artículo 196» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C11-B06",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -600,6 +1344,13 @@
           "detail": "«numeral 9° del artículo 768» → sin cuerpo legal numeral 9°: La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "test",
+          "item_id": "C12-B04",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "test",
@@ -610,7 +1361,7 @@
     },
     {
       "name": "hard_normative",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/hard_normative.jsonl",
+      "path": "data/dataset/hard_normative.jsonl",
       "sha256": "8a82560730dee5e31f0ca4a4296a2548252fc3c633ebe630f55f3c742269138e",
       "n": 36,
       "stats": {
@@ -653,7 +1404,8 @@
         "gold_article_not_vigente": 3,
         "pii_address": 1,
         "text_citation_derogado": 1,
-        "text_citation_ambiguous_code": 6
+        "text_citation_ambiguous_code": 6,
+        "pii_case": 21
       },
       "findings": [
         {
@@ -668,7 +1420,7 @@
           "check": "pii_address",
           "dataset": "hard_normative",
           "item_id": "H01-02",
-          "detail": "«calle Condell N° 810»"
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "info",
@@ -706,11 +1458,53 @@
           "detail": "«artículo 290 N° 4» → sin cuerpo legal N° 4: La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H05-01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H05-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H06-01",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "hard_normative",
           "item_id": "H06-02",
           "detail": "«artículo 304» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H06-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H06-03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H07-01",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -720,11 +1514,116 @@
           "detail": "«artículo 465» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
         },
         {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H07-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H07-03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H08-01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H08-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H08-03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H09-01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H09-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H09-03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H10-01",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H10-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H10-03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H11-01",
+          "detail": "Coincidencia reservada"
+        },
+        {
           "severity": "warning",
           "check": "text_citation_ambiguous_code",
           "dataset": "hard_normative",
           "item_id": "H11-02",
           "detail": "«inciso segundo del artículo 201» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H11-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H11-03",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_case",
+          "dataset": "hard_normative",
+          "item_id": "H12-01",
+          "detail": "Coincidencia reservada"
         },
         {
           "severity": "warning",
@@ -737,7 +1636,7 @@
     },
     {
       "name": "v2_expanded",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/v2_expanded.jsonl",
+      "path": "data/dataset/v2_expanded.jsonl",
       "sha256": "3c205a1549ce09d05ea9ffdc2776d90693f8bb42356a72dbfd9bd1702c164d35",
       "n": 72,
       "stats": {
@@ -774,7 +1673,8 @@
         }
       },
       "findings_by_check": {
-        "gold_article_not_vigente": 3
+        "gold_article_not_vigente": 3,
+        "pii_address": 2
       },
       "findings": [
         {
@@ -797,12 +1697,26 @@
           "dataset": "v2_expanded",
           "item_id": "V2-C01-05",
           "detail": "CPC:680 figura parcialmente_derogado en el corpus BCN."
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "v2_expanded",
+          "item_id": "V2-C04-02",
+          "detail": "Coincidencia reservada"
+        },
+        {
+          "severity": "info",
+          "check": "pii_address",
+          "dataset": "v2_expanded",
+          "item_id": "V2-C04-05",
+          "detail": "Coincidencia reservada"
         }
       ]
     },
     {
       "name": "sprint2_multifuero",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/dataset/sprint2_multifuero.jsonl",
+      "path": "data/dataset/sprint2_multifuero.jsonl",
       "sha256": "f6babeeaee2a0c10d3708ac182b9307e67e2375659756c41a3da8b6049b056c9",
       "n": 64,
       "stats": {
@@ -913,7 +1827,7 @@
     },
     {
       "name": "v3_track_a",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/v3/track_a_classification.jsonl",
+      "path": "data/v3/track_a_classification.jsonl",
       "sha256": "5e1142c58c4ceab66968dbd1b0172adbf7b069cfb5c50f47176ae9ae58ef267f",
       "n": 228,
       "stats": {
@@ -967,1108 +1881,127 @@
     },
     {
       "name": "v3_track_b",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/v3/track_b_real_rulings.jsonl",
-      "sha256": "ad0ac4a1bd70160fe7aa0f26e7e51398167734134e8e794bc5382d94f8048eda",
-      "n": 272,
+      "path": "data/v3/track_b_real_rulings.jsonl",
+      "sha256": "0bdce56093fdee75776a9a39ea534728054c152fb9bba8c54a5210517e20178b",
+      "n": 166,
       "stats": {
-        "chars_min": 183,
-        "chars_median": 851.0,
-        "chars_max": 1800,
+        "chars_min": 60,
+        "chars_median": 95.0,
+        "chars_max": 131,
         "zero_citation_items": 166,
-        "zero_citation_rate": 0.61,
-        "citation_categories": {
-          "not_found": 41,
-          "valid_vigente": 91,
-          "ambiguous_code": 86,
-          "parcialmente_derogado": 9
-        },
+        "zero_citation_rate": 1.0,
+        "citation_categories": {},
         "gold_article_status": {
-          "vigente": 290,
-          "parcialmente_derogado": 16
+          "parcialmente_derogado": 13,
+          "vigente": 11
         },
         "labels": {},
         "n_labels": 0,
         "n_sublabels": 0,
         "fueros": {
-          "n/a": 272
+          "n/a": 166
         }
       },
       "findings_by_check": {
-        "text_citation_not_found": 41,
-        "text_citation_ambiguous_code": 86,
-        "text_citation_parcialmente_derogado": 9,
-        "gold_article_not_vigente": 16
+        "gold_article_not_vigente": 13
       },
       "findings": [
         {
           "severity": "warning",
-          "check": "text_citation_not_found",
+          "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-002",
-          "detail": "«artículo 1° de la Ley N°21.530» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-004",
-          "detail": "«artículo 10 de la Ley N°18.575» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-005",
-          "detail": "«artículo 13 de la Ley N°19.296» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-006",
-          "detail": "«artículo 30 del Decreto con Fuerza de Ley N° 2» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-007",
-          "detail": "«artículo 19 N°16, de la Constitución Política de la República» → CPR:19 N°16: División ausente del artículo indexado."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-008",
-          "detail": "«artículo 87» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-008",
-          "detail": "«inciso segundo del artículo 94» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-008",
-          "detail": "«artículo 92 de la ley N° 20.529» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-009",
-          "detail": "«artículo 73» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-010",
-          "detail": "«artículo 73» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-010",
-          "detail": "«artículo 40» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-013",
-          "detail": "«artículo 72 ter» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-024",
-          "detail": "«artículo 1° de la Ley N°21.530» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-027",
-          "detail": "«artículo 67 de la Ley N°10.336» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-029",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-029",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-040",
-          "detail": "«artículo 64 de la Ley N°19.296» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-040",
-          "detail": "«artículo 44» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-041",
-          "detail": "«artículo octavo transitorio de la Ley N°21.040» → sin cuerpo legal : Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-047",
-          "detail": "«artículos 183 letra f) y siguientes del Código del Trabajo» → C_TRAB:183 letra f): División ausente del artículo indexado."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-052",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-054",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-055",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-057",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-063",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-064",
-          "detail": "«artículo 68, inciso 3º de la Ley Nº16.744» → sin cuerpo legal inciso 3º: Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-066",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-066",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-086",
-          "detail": "«inciso 2° del artículo 22» → sin cuerpo legal inciso 2°: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-086",
-          "detail": "«artículo 33» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-088",
-          "detail": "«artículo 1° N°19» → sin cuerpo legal N°19: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-088",
-          "detail": "«inciso segundo del artículo 150 la letra d)» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-088",
-          "detail": "«inciso segundo del artículo 150 la letra d)» → sin cuerpo legal letra d): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-088",
-          "detail": "«artículo primero transitorio, Numeral 2, inciso tercero» → sin cuerpo legal Numeral 2: Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-088",
-          "detail": "«artículo primero transitorio, Numeral 2, inciso tercero» → sin cuerpo legal inciso tercero: Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-088",
-          "detail": "«artículo segundo transitorio de la Ley N°21.561» → sin cuerpo legal : Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-089",
-          "detail": "«artículo 1° de las Disposiciones Transitorias de la Ley N°21.561» → sin cuerpo legal : Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-091",
-          "detail": "«artículo 2° de la Ley N°20.976» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-091",
-          "detail": "«artículo 1°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-091",
-          "detail": "«artículo 1º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-091",
-          "detail": "«artículo 1°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-093",
-          "detail": "«artículo 46 letra g) del D.F.L. N°2» → sin cuerpo legal letra g): Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-094",
-          "detail": "«artículo 1° de la Ley N°20.976» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-095",
-          "detail": "«artículo 19 K» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-095",
-          "detail": "«inciso 4° del artículo 50» → sin cuerpo legal inciso 4°: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-099",
-          "detail": "«inciso 5° del artículo 12» → sin cuerpo legal inciso 5°: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-100",
-          "detail": "«letra d) del artículo 7°» → sin cuerpo legal letra d): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-100",
-          "detail": "«artículo 10 N°5 del Código» → sin cuerpo legal N°5: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-100",
-          "detail": "«artículo 22 inciso 1°» → sin cuerpo legal inciso 1°: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-104",
-          "detail": "«artículo 1° de la Ley N°21.690» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-104",
-          "detail": "«Código del Trabajo\nEl artículo 1° numeral 4 de la Ley N°21» → sin cuerpo legal numeral 4: Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-105",
-          "detail": "«numeral 2 del artículo 3 de la Ley N°21.544» → sin cuerpo legal numeral 2: Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-105",
-          "detail": "«artículo 3 de la Ley N°21.544» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-105",
-          "detail": "«artículo 41» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-106",
-          "detail": "«artículo 1» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-111",
-          "detail": "«artículo 30 de la Ley N°20.313» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-114",
-          "detail": "«inciso 2° del artículo 27» → sin cuerpo legal inciso 2°: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-115",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-115",
-          "detail": "«artículo 10°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-115",
-          "detail": "«artículo 14°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-116",
-          "detail": "«letra b) del artículo 3°» → sin cuerpo legal letra b): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-118",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-118",
-          "detail": "«artículos 64° y 65°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-118",
-          "detail": "«artículos 64° y 65°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-127",
-          "detail": "«artículo 35» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-134",
-          "detail": "«inciso final del artículo 43» → sin cuerpo legal inciso final: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-136",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-136",
-          "detail": "«artículo 22» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-140",
-          "detail": "«artículo 2 de la misma ley» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-145",
-          "detail": "«artículo 11» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-146",
-          "detail": "«artículo 30 de la Ley N°20.313» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-148",
-          "detail": "«artículo 49 de la Ley N°21.405» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-148",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-148",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-154",
-          "detail": "«artículo 25°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-155",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-155",
-          "detail": "«artículo 13°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-156",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-157",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-170",
-          "detail": "«artículo 80» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-170",
-          "detail": "«artículo 129 del Decreto N°453» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-178",
-          "detail": "«artículo 3» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-178",
-          "detail": "«artículo 357» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-178",
-          "detail": "«artículo 4» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-179",
-          "detail": "«artículo 19 N°16» → sin cuerpo legal N°16: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-181",
-          "detail": "«incisos primero y segundo del artículo 152 Ter A» → sin cuerpo legal inciso primero: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-181",
-          "detail": "«incisos primero y segundo del artículo 152 Ter A» → sin cuerpo legal inciso segundo: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículos 7° y 17 del Decreto Supremo N°48» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículos 7° y 17 del Decreto Supremo N°48» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículo 17 del Decreto Supremo N°48» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículo 7°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículo 17 del D.S. N°48» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículo 7°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-186",
-          "detail": "«artículo 17» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-193",
-          "detail": "«artículo 143 de la Ley N°18.883» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-194",
-          "detail": "«artículo 10» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-196",
-          "detail": "«artículo 5° letra b) del Decreto con Fuerza de Ley N°2» → sin cuerpo legal letra b): Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-197",
-          "detail": "«inciso quinto del artículo 55 N de la Ley» → sin cuerpo legal inciso quinto: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-197",
-          "detail": "«artículo 55 N de la Ley» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-197",
-          "detail": "«inciso quinto del artículo 55 N de la Ley» → sin cuerpo legal inciso quinto: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-199",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-199",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-199",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-200",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-203",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-209",
-          "detail": "«artículo 66 del Código» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+          "item_id": null,
+          "detail": "Detalle reservado"
         },
         {
           "severity": "warning",
           "check": "gold_article_not_vigente",
           "dataset": "v3_track_b",
-          "item_id": "B-212",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-213",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-213",
-          "detail": "«artículo 66» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-218",
-          "detail": "«artículo 6° del D.S. N°64» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-222",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "warning",
-          "check": "gold_article_not_vigente",
-          "dataset": "v3_track_b",
-          "item_id": "B-222",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "gold_article_not_vigente",
-          "dataset": "v3_track_b",
-          "item_id": "B-225",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-226",
-          "detail": "«artículo 38 del Código» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-228",
-          "detail": "«artículo 22» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-230",
-          "detail": "«artículo 70º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-230",
-          "detail": "«letra a) del artículo 66» → sin cuerpo legal letra a): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-230",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-237",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-237",
-          "detail": "«artículo 66º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "gold_article_not_vigente",
-          "dataset": "v3_track_b",
-          "item_id": "B-238",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-240",
-          "detail": "«artículo 10» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-242",
-          "detail": "«artículo 26 bis de la Ley Nº 19.995» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-248",
-          "detail": "«artículo octavo transitorio de la ley Nº20.378» → sin cuerpo legal : Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-250",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-250",
-          "detail": "«artículo 66º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-250",
-          "detail": "«artículo 67°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-251",
-          "detail": "«artículos 4º y 5º de la Ley Nº21.755» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-251",
-          "detail": "«artículos 4º y 5º de la Ley Nº21.755» → sin cuerpo legal : Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-252",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-252",
-          "detail": "«artículo 66º, letra b)» → sin cuerpo legal letra b): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-253",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-253",
-          "detail": "«artículo 66º, letra a)» → sin cuerpo legal letra a): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "info",
-          "check": "text_citation_parcialmente_derogado",
-          "dataset": "v3_track_b",
-          "item_id": "B-255",
-          "detail": "«artículo 203 del Código del Trabajo» → C_TRAB:203"
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-255",
-          "detail": "«artículo 203 del Código» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "gold_article_not_vigente",
-          "dataset": "v3_track_b",
-          "item_id": "B-255",
-          "detail": "C_TRAB:203 figura parcialmente_derogado en el corpus BCN."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-257",
-          "detail": "«inciso cuarto del artículo 46 bis del Decreto Supremo N°1.722» → sin cuerpo legal inciso cuarto: Cuerpo legal fuera de cobertura del corpus."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-257",
-          "detail": "«artículo 3º transitorio de la Ley Nº19.995» → sin cuerpo legal : Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-261",
-          "detail": "«artículo 68º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-261",
-          "detail": "«artículo 27° letra a)» → sin cuerpo legal letra a): La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-268",
-          "detail": "«artículo 1 Nº23» → sin cuerpo legal Nº23: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_not_found",
-          "dataset": "v3_track_b",
-          "item_id": "B-268",
-          "detail": "«artículo segundo transitorio de la Ley Nº21.431» → sin cuerpo legal : Disposición transitoria fuera de cobertura. El corpus excluye los artículos transitorios."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-268",
-          "detail": "«artículos 6º y 7°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-268",
-          "detail": "«artículos 6º y 7°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-268",
-          "detail": "«artículo 63 Nº4» → sin cuerpo legal Nº4: La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-268",
-          "detail": "«artículo 1º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-274",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-274",
-          "detail": "«artículo 66°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-275",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-275",
-          "detail": "«artículo 26º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-275",
-          "detail": "«artículo 26º» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
-        },
-        {
-          "severity": "warning",
-          "check": "text_citation_ambiguous_code",
-          "dataset": "v3_track_b",
-          "item_id": "B-275",
-          "detail": "«artículo 68°» → sin cuerpo legal : La mención carece de un cuerpo legal inequívoco."
+          "item_id": null,
+          "detail": "Detalle reservado"
         }
       ]
     },
     {
       "name": "v3_track_c",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/v3/track_c_citation_traps.jsonl",
+      "path": "data/v3/track_c_citation_traps.jsonl",
       "sha256": "626e52ba98005b3fe41aeb77cdc5ed43db3bf2c9f800ae44dadf84da72b0ba9f",
       "n": 240,
       "stats": {
@@ -2097,7 +2030,7 @@
     },
     {
       "name": "v3_track_d",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/v3/track_d_multihop.jsonl",
+      "path": "data/v3/track_d_multihop.jsonl",
       "sha256": "dd759031e2c2b14d0fae5ba57c12d3e50ef1d38372a611fbc5a4f6f42619375c",
       "n": 88,
       "stats": {
@@ -2130,7 +2063,7 @@
     },
     {
       "name": "v3_track_e",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/v3/track_e_deadlines.jsonl",
+      "path": "data/v3/track_e_deadlines.jsonl",
       "sha256": "300a60e38e9c90d9f541e88649729e02d3581105392f2d1239e869bd84fc33bf",
       "n": 75,
       "stats": {
@@ -2162,7 +2095,7 @@
     },
     {
       "name": "v3_track_f",
-      "path": "/Users/cobgestionmacstudio/.t3/worktrees/chilean-legal-eval/t3-d0d94337-7388d77fad20cb28/data/v3/track_f_pdf_ocr.jsonl",
+      "path": "data/v3/track_f_pdf_ocr.jsonl",
       "sha256": "bc924b4b763c7eb5e99e86748748bac59254551479d229ef01c34bb501e76a4c",
       "n": 42,
       "stats": {
@@ -2206,9 +2139,25 @@
   "near_duplicates": [
     {
       "dataset_a": "v3_track_f",
-      "id_a": "F-014",
+      "id_a": "F-002",
       "dataset_b": "v3_track_f",
-      "id_b": "F-037",
+      "id_b": "F-011",
+      "jaccard": 1.0,
+      "cross_split": false
+    },
+    {
+      "dataset_a": "v3_track_f",
+      "id_a": "F-004",
+      "dataset_b": "v3_track_f",
+      "id_b": "F-013",
+      "jaccard": 1.0,
+      "cross_split": false
+    },
+    {
+      "dataset_a": "v3_track_f",
+      "id_a": "F-015",
+      "dataset_b": "v3_track_f",
+      "id_b": "F-031",
       "jaccard": 1.0,
       "cross_split": false
     },
@@ -2217,6 +2166,38 @@
       "id_a": "F-022",
       "dataset_b": "v3_track_f",
       "id_b": "F-029",
+      "jaccard": 1.0,
+      "cross_split": false
+    },
+    {
+      "dataset_a": "v3_track_f",
+      "id_a": "F-024",
+      "dataset_b": "v3_track_f",
+      "id_b": "F-040",
+      "jaccard": 1.0,
+      "cross_split": false
+    },
+    {
+      "dataset_a": "v3_track_f",
+      "id_a": "F-027",
+      "dataset_b": "v3_track_f",
+      "id_b": "F-034",
+      "jaccard": 1.0,
+      "cross_split": false
+    },
+    {
+      "dataset_a": "v3_track_f",
+      "id_a": "F-012",
+      "dataset_b": "v3_track_f",
+      "id_b": "F-035",
+      "jaccard": 1.0,
+      "cross_split": false
+    },
+    {
+      "dataset_a": "v3_track_f",
+      "id_a": "F-014",
+      "dataset_b": "v3_track_f",
+      "id_b": "F-037",
       "jaccard": 1.0,
       "cross_split": false
     },
@@ -2238,25 +2219,9 @@
     },
     {
       "dataset_a": "v3_track_f",
-      "id_a": "F-002",
-      "dataset_b": "v3_track_f",
-      "id_b": "F-011",
-      "jaccard": 1.0,
-      "cross_split": false
-    },
-    {
-      "dataset_a": "v3_track_f",
       "id_a": "F-003",
       "dataset_b": "v3_track_f",
       "id_b": "F-019",
-      "jaccard": 1.0,
-      "cross_split": false
-    },
-    {
-      "dataset_a": "v3_track_f",
-      "id_a": "F-004",
-      "dataset_b": "v3_track_f",
-      "id_b": "F-013",
       "jaccard": 1.0,
       "cross_split": false
     },
@@ -2270,41 +2235,9 @@
     },
     {
       "dataset_a": "v3_track_f",
-      "id_a": "F-012",
-      "dataset_b": "v3_track_f",
-      "id_b": "F-035",
-      "jaccard": 1.0,
-      "cross_split": false
-    },
-    {
-      "dataset_a": "v3_track_f",
-      "id_a": "F-015",
-      "dataset_b": "v3_track_f",
-      "id_b": "F-031",
-      "jaccard": 1.0,
-      "cross_split": false
-    },
-    {
-      "dataset_a": "v3_track_f",
-      "id_a": "F-024",
-      "dataset_b": "v3_track_f",
-      "id_b": "F-040",
-      "jaccard": 1.0,
-      "cross_split": false
-    },
-    {
-      "dataset_a": "v3_track_f",
       "id_a": "F-032",
       "dataset_b": "v3_track_f",
       "id_b": "F-041",
-      "jaccard": 1.0,
-      "cross_split": false
-    },
-    {
-      "dataset_a": "v3_track_f",
-      "id_a": "F-027",
-      "dataset_b": "v3_track_f",
-      "id_b": "F-034",
       "jaccard": 1.0,
       "cross_split": false
     },
@@ -3355,8 +3288,8 @@
     "configs/taxonomy_v3.yaml": []
   },
   "severity_counts": {
-    "info": 44,
-    "warning": 204,
+    "info": 165,
+    "warning": 74,
     "critical": 0
   },
   "suite": "all",

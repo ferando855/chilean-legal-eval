@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build and freeze the Chilean Judicial Benchmark v3.0 suite (tracks A-F).
+"""Build and freeze the Chilean Judicial Benchmark v3.1 suite (tracks A-F).
 
     uv run python scripts/build_v3_suite.py            # (re)build data/v3 and its manifest
     uv run python scripts/build_v3_suite.py --check    # verify files on disk match the frozen manifest
     uv run python scripts/build_v3_suite.py --verify-rebuild  # rebuild in a temp dir, compare bytes
 
 Every track is built from fixed seeds against a fixed BCN corpus SHA-256 and a fixed snapshot of
-anonymized Dirección del Trabajo rulings, so a rebuild is byte-identical.
+generalized Dirección del Trabajo questions, so a rebuild is byte-identical.
 """
 
 from __future__ import annotations
@@ -27,7 +27,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from v3_tracks import (
     build_track_a,
-    build_track_b,
     build_track_c,
     build_track_d,
     build_track_e,
@@ -41,9 +40,10 @@ from legal_eval.catalog import (
     DEADLINES_CATALOG_SHA256,
     verify_deadlines_catalog,
 )
+from legal_eval.dt_release import load_release
 from legal_eval.index import LegalCodeIndex
 
-VERSION = "3.0"
+VERSION = "3.1"
 SEEDS = {"A": 2025, "C": 2026, "D": 2027, "E": 2028, "F": 2029}
 TAXONOMY = "configs/taxonomy_v3.yaml"
 DT_DOCUMENTS = "data/real/dt/documents.jsonl"
@@ -53,7 +53,7 @@ DT_ANNOTATIONS = "data/real/dt/annotations_pass2.jsonl"
 TRACKS = {
     "A": ("track_a_classification.jsonl", "Clasificación interfuero y multi-petición en escritos largos",
           "text", TAXONOMY, False),
-    "B": ("track_b_real_rulings.jsonl", "Razonamiento sobre dictámenes reales DT: sentido, materia, norma",
+    "B": ("track_b_real_rulings.jsonl", "Preguntas generales derivadas de dictámenes DT: sentido, materia, norma",
           "consulta", None, True),
     "C": ("track_c_citation_traps.jsonl", "Citas alteradas, derogadas, ambiguas y de numeración histórica",
           "text", None, False),
@@ -80,7 +80,7 @@ def build(out_dir: Path) -> dict:
         raise RuntimeError("deadlines catalog does not match its approved SHA-256")
     index = LegalCodeIndex(ROOT / "data/codes")
     taxonomy = yaml.safe_load((ROOT / TAXONOMY).read_text(encoding="utf-8"))
-    documents = load_jsonl(ROOT / DT_DOCUMENTS)
+    questions = load_release((ROOT / DT_DOCUMENTS).parent)
     out_dir.mkdir(parents=True, exist_ok=True)
     pdf_dir = out_dir / "pdf"
     for stale in pdf_dir.glob("*.pdf"):
@@ -88,9 +88,7 @@ def build(out_dir: Path) -> dict:
 
     rows: dict[str, list[dict]] = {}
     rows["A"] = build_track_a(index, random.Random(SEEDS["A"]), taxonomy)
-    second_pass = {row["doc_id"]: row for row in load_jsonl(ROOT / DT_ANNOTATIONS)}
-    rows["B"] = [row for row in build_track_b(index, documents, second_pass)
-                 if row["gold_sentido"] or row["gold_materia"] or row["gold_laws"] or row["gold_articles"]]
+    rows["B"] = questions
     rows["C"] = build_track_c(index, random.Random(SEEDS["C"]))
     rows["D"] = build_track_d(index, random.Random(SEEDS["D"]))
     rows["E"] = build_track_e(random.Random(SEEDS["E"]))
@@ -108,7 +106,7 @@ def build(out_dir: Path) -> dict:
         "corpus_sha256": index._corpus_sha256,
         "deadlines_catalog_sha256": APPROVED_DEADLINES_CATALOG_SHA256,
         "taxonomy": {"path": TAXONOMY, "sha256": sha256_file(ROOT / TAXONOMY)},
-        "real_sources": {"path": DT_DOCUMENTS, "sha256": sha256_file(ROOT / DT_DOCUMENTS), "documents": len(documents)},
+        "real_sources": {"path": DT_DOCUMENTS, "sha256": sha256_file(ROOT / DT_DOCUMENTS), "documents": len(questions)},
         "annotations_pass2": {"path": DT_ANNOTATIONS, "sha256": sha256_file(ROOT / DT_ANNOTATIONS),
                               "annotator": "agente LLM independiente, ciego al oro (no revisión humana)"},
         "seeds": SEEDS,
@@ -129,9 +127,9 @@ def build(out_dir: Path) -> dict:
         "track_b_splits": dict(sorted(Counter(r["split"] for r in rows["B"]).items())),
         "track_b_sentido": dict(sorted(Counter(str(r["gold_sentido"]) for r in rows["B"]).items())),
         "track_b_materia": dict(sorted(Counter(str(r["gold_materia"]) for r in rows["B"]).items())),
-        "track_b_pass_agreement": {
-            key: round(sum(r["annotation"][key] for r in rows["B"]) / len(rows["B"]), 3)
-            for key in ("sentido_agreement", "materia_agreement")
+        "track_b_scored": {
+            field: sum(bool(r[field]) for r in rows["B"])
+            for field in ("gold_sentido", "gold_materia", "gold_laws", "gold_articles")
         },
         "track_c_trap_types": dict(sorted(Counter(r.get("trap_type") or "control" for r in rows["C"]).items())),
         "track_e_status": dict(sorted(Counter(r["expected_status"] for r in rows["E"]).items())),
@@ -152,6 +150,12 @@ def check(out_dir: Path) -> list[str]:
     """Differences between files on disk and the frozen manifest (empty list: suite intact)."""
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     problems = []
+    try:
+        approved = load_release((ROOT / DT_DOCUMENTS).parent)
+        if load_jsonl(out_dir / TRACKS["B"][0]) != approved:
+            problems.append("Track B differs from the approved DT release")
+    except (OSError, ValueError):
+        problems.append("Invalid DT release")
     for track, entry in manifest["tracks"].items():
         path = out_dir / Path(entry["path"]).name
         if not path.is_file() or sha256_file(path) != entry["sha256"]:

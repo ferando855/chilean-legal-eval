@@ -70,11 +70,11 @@ def test_slices_report_scored_denominators_and_ocr_variants(tmp_path):
             f.write(json.dumps({"model": "stub", "condition": "A_closed", "track": row["track"],
                                 "id": row["id"], "split": row["split"], "score": score, "parse_ok": True}) + "\n")
     report = summarize_v3(path)["stub"]["A_closed"]
-    assert report["B"]["n@holdout_2025_2026"] == 95
-    assert report["B"]["sentido_correct_n@holdout_2025_2026"] == 46
-    assert report["B"]["materia_correct_n@holdout_2025_2026"] == 82
-    assert report["B"]["laws_f1_n@holdout_2025_2026"] == 78
-    assert report["B"]["articles_f1_n@holdout_2025_2026"] == 52
+    assert report["B"]["n@holdout_2025_2026"] == 59
+    assert report["B"]["sentido_correct_n@holdout_2025_2026"] == 19
+    assert report["B"]["materia_correct_n@holdout_2025_2026"] == 41
+    assert report["B"]["laws_f1_n@holdout_2025_2026"] == 38
+    assert report["B"]["articles_f1_n@holdout_2025_2026"] == 9
     assert report["F"]["extraction_wer@scan_degraded"] == 0.125
     assert report["F"]["label_correct_n@scan_degraded"] == 14
 

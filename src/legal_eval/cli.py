@@ -250,7 +250,7 @@ def cmd_v3_report(args: argparse.Namespace) -> None:
 
 
 def _add_v3_commands(sub: argparse._SubParsersAction) -> None:
-    p_v3 = sub.add_parser("v3-run", help="Evaluate v3.0 tracks B-F (track A: `run --taxonomy configs/taxonomy_v3.yaml`)")
+    p_v3 = sub.add_parser("v3-run", help="Evaluate v3.1 tracks B-F (track A: `run --taxonomy configs/taxonomy_v3.yaml`)")
     p_v3.add_argument("--manifest", default="data/v3/manifest.json")
     p_v3.add_argument("--run-id", default=None)
     p_v3.add_argument("--runs-dir", default="runs")
@@ -263,7 +263,7 @@ def _add_v3_commands(sub: argparse._SubParsersAction) -> None:
     p_v3.add_argument("--limit", type=int, default=None)
     p_v3.set_defaults(func=cmd_v3_run)
 
-    p_v3r = sub.add_parser("v3-report", help="Recompute v3.0 metrics for a run directory")
+    p_v3r = sub.add_parser("v3-report", help="Recompute v3 metrics for a run directory")
     p_v3r.add_argument("run_dir")
     p_v3r.set_defaults(func=cmd_v3_report)
 

@@ -8,7 +8,7 @@ I started this project with a narrow empirical question: when local open-weight 
 
 Pulling on that thread turned a three-code benchmark into a local-first toolkit for Chilean legal work. Most of the interesting engineering lived in the edge cases that usually break legal AI prototypes: official BCN HTML that injects legislative footnotes right in the middle of Spanish words, active procedural rules that still point to repealed Civil Code articles (`CPC:680 N° 9` pointing to repealed `CC:945`), a single conflicting prompt sentence that silently stopped Gemma-4 from calling tools, and Chilean procedural deadlines where Saturdays count as business days under `CPC:66`.
 
-Today the repository includes 3,360 published local-model evaluations, an audited 9,608-article snapshot of 21 official Chilean statutes from the *Biblioteca del Congreso Nacional* (BCN / LeyChile), a directed cross-reference graph, a deterministic citation verifier, an offline Chilean procedural deadlines engine, an eight-tool MCP server, a loopback-only PDF/OCR citation audit pipeline, and the 945-item **Chilean Judicial Benchmark v3.0** with six judicial tasks, including one built on real, anonymized Dirección del Trabajo rulings. The offline test suite checks the corpus, the datasets and the evaluators.
+Today the repository includes 3,360 published local-model evaluations, an audited 9,608-article snapshot of 21 official Chilean statutes from the *Biblioteca del Congreso Nacional* (BCN / LeyChile), a directed cross-reference graph, a deterministic citation verifier, an offline Chilean procedural deadlines engine, an eight-tool MCP server, a loopback-only PDF/OCR citation audit pipeline, and the 839-item **Chilean Judicial Benchmark v3.1** with six judicial tasks, including one built on generalized questions derived from Dirección del Trabajo rulings. The offline test suite checks the corpus, the datasets and the evaluators.
 
 ## How this project evolved
 
@@ -20,7 +20,7 @@ Each stage grew out of a concrete failure or gap exposed by the previous one:
 | **v1.1 benchmark** | 4,163 collision-free BCN articles, `hard-v1`, `test-v1`, `v2-expanded` (3,360 total evals across 5 models) | Wanted statistically tested answers (stratified bootstrap CIs, exact McNemar + Holm-Bonferroni) on whether small 17-22 GB local models + retrieval beat a 104 GB model closed-book. |
 | **10-statute graph & MCP** | 7,102 articles across 10 BCN statutes, 2,882 directed `article_refs` edges, `check_citations`, `chilean-legal-mcp` | Real filings cross between civil, commercial, water, lease, labor, and family law, and routinely cite repealed or partial provisions. Needed deterministic verification and reusable local tools. |
 | **Multi-fuero, deadlines & local PDF** | Taxonomy v2.0 (16 classes, 41 subclasses, 9 *otrosíes*), 64-case paired citation-trap split, 18 BCN-verified deadlines, `analyze-pdf` | Real court filings bundle accessory petitions (*otrosíes*), arrive as PDFs or scans that cannot leave the host, and carry statutory deadlines where guessing a date is unacceptable. |
-| **v3.0 judicial benchmark** | 21-statute corpus (9,608 articles), 46 deadlines, taxonomy v3 (18 classes, 38 subclasses), 945 frozen items across six tracks, real DT rulings with a 2025-2026 temporal holdout | Classification alone had saturated (4 of 5 models at 100% L1 under `B2_tools`). A strong judicial benchmark also needs real rulings, citation auditing, multi-hop references, deadline computation with abstention, and scanned documents. |
+| **v3.1 judicial benchmark** | 21-statute corpus (9,608 articles), 46 deadlines, taxonomy v3 (18 classes, 38 subclasses), 839 frozen items across six tracks, generalized DT questions with a 2025-2026 temporal holdout | Classification alone had saturated (4 of 5 models at 100% L1 under `B2_tools`). A strong judicial benchmark also needs real rulings, citation auditing, multi-hop references, deadline computation with abstention, and scanned documents. |
 
 ---
 
@@ -117,22 +117,23 @@ uv run legal-eval run --run-id sprint2-multifuero \
   --dataset data/dataset/sprint2_multifuero.jsonl
 ```
 
-### Chilean Judicial Benchmark v3.0 (`data/v3/`)
+### Chilean Judicial Benchmark v3.1 (`data/v3/`)
 
-The v3.0 suite has **945 items** across six tracks, frozen by SHA-256 in [`data/v3/manifest.json`](data/v3/manifest.json) and rebuilt byte for byte from fixed seeds. It leaves the v1, v2 and Sprint 2 splits untouched (corpus drift in their gold labels is recorded in [`data/dataset/errata.yaml`](data/dataset/errata.yaml) and applied in memory only).
+The v3.1 suite has **839 items** across six tracks, frozen by SHA-256 in [`data/v3/manifest.json`](data/v3/manifest.json) and rebuilt byte for byte from fixed seeds. It leaves the v1, v2 and Sprint 2 splits untouched (corpus drift in their gold labels is recorded in [`data/dataset/errata.yaml`](data/dataset/errata.yaml) and applied in memory only).
 
 | Track | N | Task |
 |---|---:|---|
 | A | 228 | Classify long cross-fuero filings (taxonomy v3: 18 classes, 38 subclasses, nine *fueros*); 41.7% cite no article at all. |
-| B | 272 | Predict the outcome, subject, and decisive laws/articles of **real Dirección del Trabajo rulings** (2023-2026) from the anonymized consultation; `holdout_2025_2026` split (95 items). |
+| B | 166 | Predict outcome, subject and decisive laws/articles from generalized questions derived from Dirección del Trabajo rulings. The 2025–2026 holdout has 59 items. |
 | C | 240 | Audit citations in 120 control/trap pairs: repealed, non-existent, partially repealed, ambiguous code, historical CPC numbering, non-existent *inciso*. |
 | D | 88 | Follow two-hop express references, cross-statute references, and supplementary-law rules. |
 | E | 75 | Compute 46 deadlines exactly and abstain with `needs_review` on 29 cases that require facts the filing does not give. |
 | F | 42 | Classify filings delivered as native PDF, clean scan, and degraded scan (WER baseline included). |
 
-Real data comes only from sources whose `robots.txt` allows it, with no CAPTCHA or login bypass; `juris.pjud.cl` and `contraloria.cl` disallow crawling and were excluded. A deterministic pipeline strips recipients and signatures, redacts file numbers, RUT, emails, phones and personal names, and drops any document with residual PII (0 residual). B labels come from the ruling's own metadata plus a blind second pass by an independent LLM agent (not human lawyers); only items where both passes agree are scored (145 outcome labels, 217 subject labels). Synthetic tracks went through five rounds of doctrinal review against the BCN text; every disagreement was fixed in the generator, not patched item by item. Scorers are deterministic and use no LLM judge.
+**Privacy and comparability.** Earlier releases included identifying details despite automatic redaction. Track B now ships rewritten questions, internal keys and selected labels. The original documents, case links, dates, signatures and reviewer notes are excluded. The 166 questions retain 77 outcome labels and 106 subject labels with agreement between the original rule-based pass and an independent LLM pass. These passes evaluated the original rulings. The shorter prompts may omit decisive facts, and matching against external sources may still be possible. Use a new run ID and report v3.1 separately from v3.0. See the [selection and scoring limits](docs/v3-benchmark-spec.md#track-b) before interpreting results.
 
 ```bash
+uv run python scripts/check_release.py                  # DT data, derived files and local paths
 uv run python scripts/build_v3_suite.py --check            # files on disk match the frozen manifest
 uv run python scripts/audit_datasets.py --suite v3 --strict # 0 critical findings, 0 cross-split near-duplicates
 uv run legal-eval run --dataset data/v3/track_a_classification.jsonl --taxonomy configs/taxonomy_v3.yaml
@@ -178,7 +179,7 @@ When OCR runs on a page that already had native text, the pipeline checks for cr
 Keeping an honest record of what broke along the way mattered more to me than polishing away the rough edges:
 
 - **Prompt leakage during `dev` calibration (v1.0 → v1.1).** Early `A_closed` runs hit 100% accuracy because subclass IDs and descriptions included article numbers (`CPC art. 303`, `otra_464`). I removed every digit from `taxonomy.yaml` and `taxonomy_v2.yaml` and added a unit test that fails CI if any article number creeps back into closed-book prompts.
-- **BCN mid-word footnotes and colliding identifiers.** LeyChile inserts `<span class="n">` modification notes right inside words (`Deroga<span class="n">...</span>do.`) and repeats numbers across hyphenated, lettered, and Book IV articles (`CC:1792-8`, `COT:323 bis A`, `C_COM:libro-iv/1`, `LEY_19968:102 a`). Fixing the HTML cleaner, unifying normalization, and adding fail-closed `id_parte` checks recovered 39 colliding articles in v1.1 and verified round-trip lookup across all 7,102 UIDs (9,608 after the v3.0 expansion).
+- **BCN mid-word footnotes and colliding identifiers.** LeyChile inserts `<span class="n">` modification notes right inside words (`Deroga<span class="n">...</span>do.`) and repeats numbers across hyphenated, lettered, and Book IV articles (`CC:1792-8`, `COT:323 bis A`, `C_COM:libro-iv/1`, `LEY_19968:102 a`). Fixing the HTML cleaner, unifying normalization, and adding fail-closed `id_parte` checks recovered 39 colliding articles in v1.1 and verified round-trip lookup across all 7,102 UIDs (9,608 after the v3.1 expansion).
 - **Silent tool-calling refusal and concurrency empty completions.** `gemma-4-26B` made zero tool calls in `hard-v1` because the user prompt contradicted `tool_choice="auto"`, and long `CPC:464` prompts triggered occasional 0-token completions under concurrency. Separating the tool-loop prompt, raising `tool_result_max_chars` to `6,000` (so 18-numeral articles like `COT:196` and `CPC:464` are never truncated), and adding schema-checked retries fixed both.
 - **Frozen `v1` dataset errata.** After an independent legal audit of `v1`, four doctrinal quirks surfaced in the original splits: `H01-03`/`C01-B06` cite repealed `CC:945` (now `C_AGUAS:56`), `C03-S06` maps to `CPC:438 N° 3` rather than N° 2 (and `H03-03`/`C03-B05` cite `CPC:439` without a partly liquid debt), `C11-B04`/`H11-02` direct `CPC:201 inc. 2°` reconsideration to a *Juzgado Civil* instead of the *Corte de Apelaciones*, and `C01-B02`/`C07-B02` pair a promissory note with `CC:2515` instead of `LEY_18092:98/107`. Rather than quietly mutating published v1 numbers, I kept `dev`/`test`/`hard_normative` frozen and addressed every one in `v2_expanded` (72 cases) and `sprint2_multifuero` (64 cases).
 
@@ -194,7 +195,7 @@ flowchart LR
     Deadlines["deadlines.py<br/>46 BCN terms + 2024-2030 holidays"] --> MCP
     Index --> PDF["ocr_pipeline.py<br/>Loopback PDF / OCR citation audit"]
     Deadlines --> PDF
-    Dataset["Zero-PII Datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72) · sprint2_multifuero (64) · v3 (945)"] --> Runner["runner.py (Resumable)"]
+    Dataset["Benchmark datasets<br/>dev (24) · test (120) · hard_normative (36) · v2_expanded (72) · sprint2_multifuero (64) · v3 (839)"] --> Runner["runner.py (Resumable)"]
     Index -->|"B1_rag / B1_graph_rag / B_oracle"| Runner
     Index -->|"B2_tools (3 tools; 7 with citation, graph and deadline tools)"| Runner
     Runner --> OMLX["Local OpenAI-Compatible Server<br/>(oMLX / vLLM / Ollama)"]
@@ -269,15 +270,15 @@ chilean-legal-eval/
 │   │   ├── v2_expanded.jsonl        # 72 cataloged cases (24 borderline / 24 adversarial / 24 strict)
 │   │   ├── sprint2_multifuero.jsonl # 64 synthetic filings in 32 control/trap citation pairs
 │   │   └── errata.yaml              # Corpus-drift errata for frozen splits (applied in memory)
-│   ├── real/dt/                     # Anonymized DT rulings (documents.jsonl) and blind second-pass labels
-│   └── v3/                          # 945-item v3.0 suite (six tracks, PDFs) + frozen manifest
+│   ├── real/dt/                     # Generalized DT questions and minimized labels
+│   └── v3/                          # 839-item v3.1 suite (six tracks, PDFs) + frozen manifest
 ├── docs/
 │   ├── data-audit-v2.md             # Deterministic audit of the 316 legacy cases
 │   ├── mcp-server.md                # Local MCP server setup and 8-tool reference
 │   ├── methodology.md               # Anti-leakage design, BCN HTML parsing, statistical tests
 │   ├── sprint1-legal-spec.md        # 10-statute corpus, citation verifier, and graph contract
 │   ├── sprint2-legal-spec.md        # Multi-petition, deadlines, and local PDF/OCR contract
-│   └── v3-benchmark-spec.md         # v3.0 tracks, real-data sources, anonymization, review log
+│   └── v3-benchmark-spec.md         # v3.1 tracks, real-data sources, anonymization, review log
 ├── results/
 │   ├── audit/                       # Dataset audits (legacy, v3, combined)
 │   ├── v3/                          # Track F extraction baseline
@@ -291,4 +292,4 @@ chilean-legal-eval/
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Statutory texts in `data/codes/corpus_articles.jsonl.gz` are public-domain Chilean legislation sourced from the *Biblioteca del Congreso Nacional* (BCN). Rulings in `data/real/dt/` are public administrative acts of the Dirección del Trabajo (Ley 20.285), anonymized and linked to their source URL.
+MIT — see [`LICENSE`](LICENSE). Statutory texts in `data/codes/corpus_articles.jsonl.gz` are public-domain Chilean legislation sourced from the *Biblioteca del Congreso Nacional* (BCN). Questions in `data/real/dt/` are derived from administrative acts of the [Dirección del Trabajo](https://www.dt.gob.cl/). Attribution is institutional. No open license for the underlying rulings is implied.

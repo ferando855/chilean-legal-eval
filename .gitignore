@@ -26,5 +26,5 @@ runs/
 .vscode/
 .idea/
 
-# Raw pages from public sources (PII before anonymization); only redacted JSONL is versioned
+# Private source pages and parsed candidates, including automatically redacted text
 data/real/raw/

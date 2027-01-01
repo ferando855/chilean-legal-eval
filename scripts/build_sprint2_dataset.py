@@ -12,6 +12,7 @@ import yaml
 
 from legal_eval.errata import apply_corpus_drift, load_errata
 from legal_eval.index import LegalCodeIndex
+from legal_eval.paths import LOCAL_PATH_RE
 from sprint2_cases import CASES, Pair
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +49,7 @@ PII_PATTERNS = {
     "RUT": r"(?<!\d)(?:\d{7,8}|\d{1,2}\.\d{3}\.\d{3})\s*[-‐‑–]\s*[\dkK](?!\w)",
     "email": r"[\w.%+-]+@[\w.-]+\.[^\W\d_]{2,}",
     "Chilean phone": r"(?<!\d)(?:\+?56[ ().-]*)?[2-9](?:[ ().-]*\d){8}(?!\d)",
-    "local home directory": r"/Users/",
+    "local machine path": LOCAL_PATH_RE.pattern,
     "court docket": r"\b[A-Z]{1,4}-\d{1,8}-\d{4}\b",
 }
 
