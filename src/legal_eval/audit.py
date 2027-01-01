@@ -17,6 +17,7 @@ import yaml
 
 from legal_eval.errata import apply_corpus_drift
 from legal_eval.index import LegalCodeIndex
+from legal_eval.paths import report_path
 from legal_eval.pii import find_pii, is_valid_rut
 
 SHINGLE_SIZE = 5
@@ -117,8 +118,15 @@ def audit_dataset(
     text_field: str = "text", synthetic: bool = True, errata: list[dict[str, Any]] | None = None,
 ) -> DatasetAudit:
     rows = apply_corpus_drift(load_jsonl(path), errata or [], path.stem, index._corpus_sha256)
-    report = DatasetAudit(name, str(path), hashlib.sha256(path.read_bytes()).hexdigest(), len(rows))
-    add = report.findings.append
+    report = DatasetAudit(name, report_path(path), hashlib.sha256(path.read_bytes()).hexdigest(), len(rows))
+
+    def add(finding: Finding) -> None:
+        if not synthetic:
+            # Never echo excerpts, source IDs or other untrusted values in public reports.
+            finding.detail = "Detalle reservado"
+            finding.item_id = None
+        report.findings.append(finding)
+
     for row in rows:
         if row.get("errata_applied"):
             add(Finding("info", "corpus_drift_errata_applied", name, str(row["id"]),
@@ -183,9 +191,11 @@ def audit_dataset(
             if match.kind == "rut" and synthetic and not is_valid_rut(match.value):
                 continue
             severity = "critical" if match.kind in {"rut", "email", "phone", "account"} else "warning"
-            if synthetic and match.kind in {"address", "plate"}:
+            if not synthetic:
+                severity = "critical"
+            elif match.kind in {"address", "plate", "case"}:
                 severity = "info"
-            add(Finding(severity, f"pii_{match.kind}", name, item_id, f"«{match.value}»"))
+            add(Finding(severity, f"pii_{match.kind}", name, item_id, "Coincidencia reservada"))
 
     report.stats = {
         "chars_min": min(lengths) if lengths else 0,

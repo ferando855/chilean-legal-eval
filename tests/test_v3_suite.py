@@ -34,9 +34,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data/v3/manifest.json"
 
 
-def _page(body_html: str, title: str = "Ordinario N°1271") -> str:
+def _page(body_html: str, title: str = "Ordinario N°0002") -> str:
     return (
-        '<html><span class="iso8601-20231003T000000"></span>'
+        '<html><span class="iso8601-20991003T000000"></span>'
         f'<h3 class="titulo">{title}</h3>'
         '<div id="article_i__w3_ar_ArticuloCompleto_cuerpo_1" class="articulo">'
         f"{body_html}</div><!--end-box--></html>"
@@ -46,20 +46,20 @@ def _page(body_html: str, title: str = "Ordinario N°1271") -> str:
 CURRENT = _page(
     "<p>ACTUACIÓN: Fija criterio.</p><p>MATERIA: Jornada de trabajo. Descanso dominical.</p>"
     "<p>RESUMEN: Resulta procedente otorgar el descanso compensatorio.</p>"
-    "<p>ANTECEDENTES: Presentación de 01.09.2026.</p><p>FUENTES: Código del Trabajo, artículo 38.</p>"
-    "<p>SANTIAGO, 30 NOV 2026</p><p>DE: DIRECTOR DEL TRABAJO</p><p>A: SR. XXXXX XXXXXX</p>"
+    "<p>ANTECEDENTES: Presentación de 01.09.2099.</p><p>FUENTES: Código del Trabajo, artículo 38.</p>"
+    "<p>SANTIAGO, 30 NOV 2099</p><p>DE: DIRECTOR DEL TRABAJO</p><p>A: SR. XXXXX XXXXXX</p>"
     "<p>xxxxxxxxxx@xxxxx.cl</p>"
     "<p>Mediante presentación del antecedente, don Juan Pérez Soto, RUT 12.345.678-5, consulta si "
     "procede el descanso compensatorio. Puede ser contactado en juan.perez@example.com.</p>"
     "<p>Al respecto, cumplo con informar a Ud. lo siguiente: el artículo 38 del Código del Trabajo "
     "regula la materia.</p><p>Saluda atentamente a Ud.,</p><p>XXXXX XXXXX</p>",
-    title="Dictamen N°512/12",
+    title="Dictamen N°0001/00",
 )
 LEGACY = _page(
-    "<p>DEPARTAMENTO JURÍDICO</p><p>E. 140855(1694)2023</p><p>ORD. Nº1271</p>"
+    "<p>DEPARTAMENTO JURÍDICO</p><p>E. 000001(0000)2099</p><p>ORD. Nº0002</p>"
     "<p>MAT.: Sindicato con más de un contrato colectivo vigente.</p>"
     "<p>RORD.: No resulta procedente que el sindicato negocie anticipadamente.</p>"
-    "<p>ANTS.: 1) Presentación de 07.06.2023, de Sindicato. SANTIAGO, 03.10.2023</p>"
+    "<p>ANTS.: 1) Presentación de 07.06.2099, de Sindicato. SANTIAGO, 03.10.2099</p>"
     "<p>DE :JEFA DEPARTAMENTO JURÍDICO (S)</p><p>A : SR. XXXXX XXXXXX XXXXXX.</p>"
     "<p>PRESIDENTE SINDICATO EMPRESA</p><p>XXXXXXXXXXXXXXXXXXX</p>"
     "<p>Mediante presentación citada en el antecedente 1) requiere un pronunciamiento sobre la "
@@ -71,7 +71,7 @@ LEGACY = _page(
 def test_dt_parser_current_format_and_anonymization() -> None:
     doc = parse_dt_page(CURRENT, doc_id="1", source_url="https://www.dt.gob.cl/x")
     assert doc.doc_type == "dictamen"
-    assert doc.doc_date == "2023-10-03"
+    assert doc.doc_date == "2099-10-03"
     assert doc.actuacion_label == "fija_criterio"
     assert doc.materias == "Jornada de trabajo. Descanso dominical."
     assert doc.fuentes == "Código del Trabajo, artículo 38."
@@ -86,24 +86,24 @@ def test_dt_parser_current_format_and_anonymization() -> None:
 def test_dt_parser_legacy_abbreviated_labels() -> None:
     doc = parse_dt_page(LEGACY, doc_id="2", source_url="")
     assert doc.doc_type == "ordinario"
-    assert doc.number == "1271"
+    assert doc.number == "0002"
     assert doc.materias == "Sindicato con más de un contrato colectivo vigente."
     assert doc.resumen.startswith("No resulta procedente")
     assert doc.antecedentes.endswith("de Sindicato.")
     assert doc.body.startswith("Mediante presentación citada")
-    assert "140855" not in doc.body + (doc.antecedentes or "")
+    assert "000001" not in doc.body + (doc.antecedentes or "")
     assert classify_sentido(doc.resumen) == "desfavorable"
     assert classify_materia(doc.materias) == "negociacion_colectiva"
 
 
 def test_listing_ids_skip_portal_navigation() -> None:
     page = (
-        '<a href="/portal/1626/w3-article-102544.html">nav</a><div class="menu-lateral recuadros">'
-        '<a href="w3-article-125046.html">a</a>'
-        '<a href="https://www.dt.gob.cl/legislacion/1624/w3-article-125047.html">b</a>'
-        '<a href="w3-article-125046.html">dup</a></div>'
+        '<a href="/portal/1626/w3-article-000001.html">nav</a><div class="menu-lateral recuadros">'
+        '<a href="w3-article-000002.html">a</a>'
+        '<a href="https://www.dt.gob.cl/legislacion/1624/w3-article-000003.html">b</a>'
+        '<a href="w3-article-000002.html">dup</a></div>'
     )
-    assert listing_article_ids(page) == ["125046", "125047"]
+    assert listing_article_ids(page) == ["000002", "000003"]
 
 
 @pytest.mark.parametrize(("resumen", "expected"), [
@@ -235,7 +235,7 @@ def test_v3_suite_is_frozen_and_complete() -> None:
 
 
 PDF_TEXT = """Departamento Jurídico
-E73090(1118)2024
+E000002(0000)2099
 DICTAMEN N°:
 ACTUACIÓN:
 Fija doctrina.
@@ -249,7 +249,7 @@ SANTIAGO,
 
 1
 
-2 1 ENE 2025
+2 1 ENE 2099
 
 DE:
 
@@ -272,7 +272,7 @@ Saluda atentamente a Ud.,
 
 
 def test_dt_parser_pdf_text_layer() -> None:
-    page = _page("<p>estatuto salud, asignación desempeño difícil,</p>", title="Dictamen N°01/2025")
+    page = _page("<p>estatuto salud, asignación desempeño difícil,</p>", title="Dictamen N°0001/00")
     doc = parse_dt_page(page, doc_id="3", source_url="", pdf_text=PDF_TEXT, pdf_bytes=b"%PDF-1.6")
     assert doc.text_source == "pdf_text_layer" and len(doc.sha256_pdf) == 64
     assert doc.actuacion_label == "fija_criterio"

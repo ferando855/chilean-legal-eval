@@ -1,8 +1,9 @@
-# Chilean Judicial Benchmark v3.0 · Especificación
+# Chilean Judicial Benchmark v3.1 · Especificación
 
-La suite v3.0 amplía el benchmark de clasificación de escritos (v1–Sprint 2) a seis tareas judiciales y agrega jurisprudencia administrativa real. Tiene 945 ítems congelados por SHA-256 en [`data/v3/manifest.json`](../data/v3/manifest.json), construidos con semillas fijas contra el corpus BCN `be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f`. Las particiones v1, v2 y Sprint 2 no se modifican. Las desviaciones de sus oros por la actualización del corpus se registran en [`data/dataset/errata.yaml`](../data/dataset/errata.yaml) y se aplican sólo en memoria. [Metodología](methodology.md) · [Auditoría v2](data-audit-v2.md) · [Auditoría v3](../results/audit/v3.md)
+La suite v3.1 amplía el benchmark de clasificación de escritos (v1–Sprint 2) a seis tareas judiciales y agrega preguntas derivadas de jurisprudencia administrativa. Tiene 839 ítems congelados por SHA-256 en [`data/v3/manifest.json`](../data/v3/manifest.json), construidos con semillas fijas contra el corpus BCN `be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f`. Las particiones v1, v2 y Sprint 2 no se modifican. Las desviaciones de sus oros por la actualización del corpus se registran en [`data/dataset/errata.yaml`](../data/dataset/errata.yaml) y se aplican sólo en memoria. [Metodología](methodology.md) · [Auditoría v2](data-audit-v2.md) · [Auditoría v3](../results/audit/v3.md)
 
 ```bash
+uv run python scripts/check_release.py
 uv run python scripts/build_v3_suite.py --check           # archivos en disco = manifiesto congelado
 uv run python scripts/build_v3_suite.py --verify-rebuild  # reconstrucción byte a byte idéntica
 uv run python scripts/audit_datasets.py --suite v3 --strict --markdown results/audit/v3.md
@@ -15,7 +16,7 @@ uv run legal-eval v3-run --tracks B C D E F --conditions A_closed B1_rag
 | Track | Archivo | N | Qué mide | Oro |
 |---|---|---:|---|---|
 | A | `track_a_classification.jsonl` | 228 | Clase, subclase y otrosíes de escritos largos interfuero (18 clases y 38 subclases de la [taxonomía v3](../configs/taxonomy_v3.yaml); civil, laboral, familia, penal, constitucional, consumidor, concursal, tributario y administrativo). El 41,7 % no cita ningún artículo. | Plantillas revisadas; cada cita se verifica `valid_vigente` contra BCN. |
-| B | `track_b_real_rulings.jsonl` | 272 | Anticipar el pronunciamiento de la Dirección del Trabajo ante una consulta real: sentido, materia, leyes y artículos decisivos. | Metadatos del propio dictamen (RESUMEN, MATERIA, FUENTES) y doble anotación; ver más abajo. |
+| B | `track_b_real_rulings.jsonl` | 166 | Anticipar el sentido, materia y normas de una respuesta de la Dirección del Trabajo a partir de una pregunta generalizada. | Selección de etiquetas de las dos pasadas originales y de referencias normativas. |
 | C | `track_c_citation_traps.jsonl` | 240 | Auditar citas: 120 pares control/trampa con artículos derogados, inexistentes, parcialmente derogados, cuerpo legal ambiguo, numeración histórica del CPC e inciso inexistente. | `check_citations` sobre el texto: el par difiere sólo en la mención objetivo. |
 | D | `track_d_multihop.jsonl` | 88 | Seguir remisiones expresas en dos saltos, remisiones entre cuerpos legales y reglas de supletoriedad. | Aristas `literal` del grafo de remisiones con destino único y ambos extremos vigentes. |
 | E | `track_e_deadlines.jsonl` | 75 | Calcular plazos procesales y sustantivos (46) y abstenerse con `needs_review` cuando el caso lo exige (29). | Motor de plazos con el catálogo verificado de 46 plazos. |
@@ -23,7 +24,7 @@ uv run legal-eval v3-run --tracks B C D E F --conditions A_closed B1_rag
 
 Los escritos del track F salen de un conjunto propio (semilla 2029), distinto del track A, para que ningún texto se repita entre tracks. La auditoría confirma 0 casi-duplicados entre tracks y entre v3 y las particiones legacy (Jaccard de 5-gramas ≥ 0,80).
 
-## Track B: jurisprudencia administrativa real
+## Track B
 
 ### Fuentes y exclusiones
 
@@ -43,30 +44,31 @@ Se probó el `robots.txt` de cada fuente candidata antes de cualquier descarga. 
 
 El cliente de [`scripts/fetch_open_sources.py`](../scripts/fetch_open_sources.py) se identifica, revisa `robots.txt` antes de cada URL, espera 2,5 s entre solicitudes y guarda las páginas crudas en `data/real/raw/`, que está en `.gitignore`. Se seleccionaron los 100 documentos más recientes de cada combinación de tipo (dictamen, ordinario) y año (2023–2026): 578 páginas. De ellas, 340 tienen texto utilizable. Las demás publican el pronunciamiento sólo como PDF adjunto. En 2025 se leyó la capa de texto de esos PDF: 129 de 143 eran escaneos firmados sin capa de texto, y no se les aplicó OCR para no introducir errores en el oro. Por eso 2025 tiene pocos ítems y el *holdout* temporal descansa sobre todo en 2026.
 
-### Anonimización y procedencia
+### Privacidad y procedencia
 
-Cada documento pasa por un pipeline determinista ([`real_sources.py`](../src/legal_eval/real_sources.py), [`pii.py`](../src/legal_eval/pii.py)):
+La primera versión de B conservaba datos identificatorios a pesar de los filtros. En v3.1 se retiran los 340 textos completos, las consultas literales y las notas libres de las 276 anotaciones. Se conserva la atribución a la [Dirección del Trabajo](https://www.dt.gob.cl/) y la partición de dos años. No se distribuyen enlaces individuales, fechas exactas, títulos, huellas de los originales, entidades consultantes, registros de exclusión individuales ni tablas de correspondencia.
 
-1. Se separan los campos del encabezado (ACTUACIÓN, MATERIA, RESUMEN, ANTECEDENTES, FUENTES, CONCORDANCIA y sus abreviaturas antiguas `MAT.`, `RORD.`, `RDIC.`, `ANTS.`) del cuerpo. Se eliminan el bloque DE/A, los destinatarios y la firma.
-2. Los números de expediente pasan a `[EXPEDIENTE]` y los nombres que la DT ya enmascara (`XXXXX`) a `[PERSONA]`. RUT, correos, teléfonos, cuentas, domicilios, patentes y nombres de personas naturales se redactan con `pii.redact`.
-3. Un documento con cualquier RUT, correo, teléfono o cuenta residual se descarta. Resultado: 0 descartes y 0 PII residual. La auditoría v3 corre además el detector de nombres sobre el texto real.
-4. Cada registro conserva la URL de origen, el SHA-256 de la página cruda (y del PDF, si corresponde), la fecha de obtención y una nota de licencia.
+La descarga y el análisis de candidatos se limitan a `data/real/raw/`, excluido de Git. El parser separa encabezados y destinatarios, recorta despedidas y aplica [reglas de redacción](../src/legal_eval/pii.py) a los campos de texto, incluido el título. Se descartan candidatos con coincidencias residuales. Los datos de procedencia y el texto procesado siguen siendo privados. Las expresiones regulares pueden omitir nombres y confundir términos jurídicos con datos personales.
 
-Se mantienen los nombres de personas jurídicas (empresas, sindicatos, corporaciones municipales), que no son datos personales según la Ley 19.628.
+De las 272 consultas originales, se excluyeron 29 por indicios de sumario, causa judicial o RUT en el documento asociado. Se descartaron otras 55 al seleccionar temas que admitían una pregunta general sin reproducir circunstancias particulares. Se redactaron preguntas nuevas a partir de conceptos jurídicos de la consulta y los metadatos. La última selección excluyó 22 preguntas sin un conjunto de etiquetas compartido. Quedaron 166, ordenadas por el texto nuevo, con claves internas nuevas y una anotación por pregunta.
 
-### Tarea, oro y doble anotación
+Para evitar combinaciones únicas, se conservaron subconjuntos de etiquetas iguales en al menos dos preguntas de la misma partición. Se priorizaron los conjuntos con más campos y, entre conjuntos del mismo tamaño, las referencias a artículos y el sentido. Se omite el conjunto completo de leyes o artículos si se suprime esa dimensión. La regla se aplica a los metadatos, no al significado del texto. Una materia infrecuente o una copia anterior aún pueden facilitar el enlace con la fuente. No se garantiza anonimato absoluto.
 
-El modelo lee sólo la **consulta**: el cuerpo del documento hasta el primer marcador de respuesta («Al respecto…», «cumplo con informar…»). Se descartan las consultas que comparten más de la mitad de sus 5-gramas con el RESUMEN, para evitar fugas. También se descartan los casi-duplicados entre consultas y se limitan a cuatro los documentos con el mismo texto de MATERIA, como las aprobaciones de sistemas de asistencia.
+La reconstrucción pública parte de las preguntas y anotaciones congeladas, no de una descarga. [El control de distribución](../scripts/check_release.py) contrasta sus huellas con las aprobadas en [dt_release.py](../src/legal_eval/dt_release.py), comprueba campos, grupos y referencias y compara el archivo de B completo. Revisa también los informes y las rutas de máquina en el árbol. Para cambiar la selección hay que revisar las nuevas preguntas, volver a verificar etiquetas y riesgos de cruce y actualizar expresamente las huellas y manifiestos. Nunca se debe copiar un archivo de candidatos a los datos distribuidos.
 
-| Campo | Definición | Fuente del oro |
-|---|---|---|
-| `gold_sentido` | `favorable`, `desfavorable`, `mixto`, `abstencion` o `informativo`, según la polaridad de la conclusión. | Pasada 1: expresiones regulares sobre el RESUMEN. Pasada 2: anotación ciega independiente. Se puntúa sólo si ambas coinciden y la pasada 2 no marcó un problema de la fuente. |
-| `gold_materia` | 13 categorías temáticas más `otra`, con prioridad fija. | Pasada 1 sobre MATERIA (o RESUMEN si falta) y pasada 2 ciega. Se puntúa si ambas coinciden: el problema de fuente que marca la pasada 2 se refiere a la polaridad del RESUMEN y no invalida la materia. |
-| `gold_laws` | Leyes y códigos decisivos (`LEY_21530`, `C_TRAB`…). | MATERIA, RESUMEN y FUENTES; si no hay, las leyes citadas dos o más veces en el análisis. F1 por ítem. |
-| `gold_articles` | Artículos del corpus BCN decisivos. | Citas `valid_vigente` de FUENTES y RESUMEN, más los artículos que el análisis cita dos o más veces. F1 por ítem. |
-| `split` | `dev_2023_2024` o `holdout_2025_2026`. | Fecha del documento. |
+### Tarea y etiquetas
 
-La pasada 2 la hizo un agente LLM independiente, ciego a la pasada 1. **No es una revisión de abogados humanos.** Concordancia sobre los 272 ítems: sentido 62,1 %, materia 79,8 %. Los desacuerdos quedan en el campo `annotation`, con ambas lecturas, y no se puntúan (145 ítems con sentido puntuable y 217 con materia puntuable). La pasada 2 queda congelada en [`data/real/dt/annotations_pass2.jsonl`](../data/real/dt/annotations_pass2.jsonl) y su hash está en el manifiesto.
+El modelo lee solo la pregunta generalizada. Las anotaciones proceden de las consultas originales, con una primera pasada por reglas y una segunda pasada ciega de un agente LLM. No hubo una nueva validación jurídica de las reformulaciones. La generalización puede quitar contexto decisivo, en especial para anticipar el sentido. Los resultados no son directamente comparables con v3.0. Inicia una corrida nueva.
+
+| Campo | Fuente y criterio de puntuación |
+|---|---|
+| `gold_sentido` | Polaridad del resumen. Exige coincidencia de ambas pasadas y ausencia de problemas de fuente. |
+| `gold_materia` | Categoría del encabezado o resumen. Exige coincidencia de ambas pasadas. |
+| `gold_laws` | Leyes y códigos de los metadatos originales o, en su defecto, citados al menos dos veces en el análisis. |
+| `gold_articles` | Artículos identificados como vigentes en las citas del encabezado o citados al menos dos veces en el análisis. |
+| `split` | `dev_2023_2024` u `holdout_2025_2026`, según el período del pronunciamiento. |
+
+Solo se conservan etiquetas puntuables que también pasan el filtro de grupos. Los indicadores de acuerdo en `annotation` señalan si se publica un consenso. Un valor falso puede corresponder a desacuerdo o supresión. No se puede estimar la concordancia original con esta selección. La [segunda pasada minimizada](../data/real/dt/annotations_pass2.jsonl) se enlaza por clave interna.
 
 ## Segunda pasada doctrinal de los tracks sintéticos
 
@@ -107,14 +109,14 @@ El [evaluador B–F](../src/legal_eval/v3_eval.py) es determinista. Desde la ver
 | E | Exactitud de estado (calcular o abstenerse), precisión y *recall* de abstención, fecha exacta en los casos calculables y artículo base. |
 | F | WER de extracción por variante y exactitud de clase y subclase sobre el texto extraído. |
 
-El informe indica el denominador de cada métrica de B y F con el sufijo `_n@<partición o variante>`. En B, el acuerdo de las dos anotaciones determina qué casos se puntúan en sentido y materia. Para las leyes y los artículos se requiere una referencia de oro no vacía.
+El informe indica el denominador de cada métrica de B y F con el sufijo `_n@<partición o variante>`. En B, se requiere un consenso publicado para puntuar en sentido y materia. Para las leyes y los artículos se requiere una referencia de oro no vacía.
 
 | Partición de B | Consultas | Sentido | Materia | Leyes | Artículos |
 |---|---:|---:|---:|---:|---:|
-| 2023–2024 | 177 | 99 | 135 | 135 | 68 |
-| 2025–2026 | 95 | 46 | 82 | 78 | 52 |
+| 2023–2024 | 107 | 58 | 65 | 56 | 10 |
+| 2025–2026 | 59 | 19 | 41 | 38 | 9 |
 
-La auditoría marca 16 casos de B con `C_TRAB:203` en el oro. El corpus clasifica el artículo completo como parcialmente derogado. En los 16 casos, el verificador clasificó como `valid_vigente` al menos un inciso citado en los metadatos o el análisis del dictamen. La métrica de artículos conserva el identificador del artículo y pierde el detalle del inciso.
+La auditoría marca 13 casos de B con `C_TRAB:203` en el oro. El corpus clasifica el artículo completo como parcialmente derogado. En los 13 casos, el verificador clasificó como `valid_vigente` al menos un inciso citado en los metadatos o el análisis del dictamen. La métrica de artículos conserva el identificador del artículo y pierde el detalle del inciso.
 
 En C, el estado de la cita debe corresponder al código, número y sufijo completos. Si el código es ambiguo, se compara sólo el número con su sufijo. Dar varios estados contradictorios para la misma cita invalida el acierto. En D se exige coincidencia exacta del conjunto de artículos finales. En E sólo se acredita la abstención cuando se solicita revisión y la fecha queda en `null`.
 

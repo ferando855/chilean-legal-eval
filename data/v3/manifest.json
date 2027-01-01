@@ -1,6 +1,6 @@
 {
   "suite": "chilean-judicial-benchmark",
-  "version": "3.0",
+  "version": "3.1",
   "corpus_sha256": "be1e24e3e42cb762e4855bac7ae5b54b7a851198298724f2443a777e7d49367f",
   "deadlines_catalog_sha256": "f3d3bd558b6f98f20a894fd2f93f81f79bb5d13540a18a786dcdd2c1665f3f78",
   "taxonomy": {
@@ -9,12 +9,12 @@
   },
   "real_sources": {
     "path": "data/real/dt/documents.jsonl",
-    "sha256": "9cc5f998170529d203e9fb7f2e5f5db795c663d540d0313fcc07f77908940b38",
-    "documents": 340
+    "sha256": "927ab8dfc06a715898d954787ec8297c174219cb1a1b8fa654c9ab8fb1dc6fc5",
+    "documents": 166
   },
   "annotations_pass2": {
     "path": "data/real/dt/annotations_pass2.jsonl",
-    "sha256": "2eeedc5ae2a5dba7a94b7690b3d4a430ddae88b292b70aa86e80f758bb7d785d",
+    "sha256": "4595d7386781674af557b21a6c25c910e3e21083b87588426b86b95313122be5",
     "annotator": "agente LLM independiente, ciego al oro (no revisión humana)"
   },
   "seeds": {
@@ -36,9 +36,9 @@
     },
     "B": {
       "path": "data/v3/track_b_real_rulings.jsonl",
-      "description": "Razonamiento sobre dictámenes reales DT: sentido, materia, norma",
-      "n": 272,
-      "sha256": "ad0ac4a1bd70160fe7aa0f26e7e51398167734134e8e794bc5382d94f8048eda",
+      "description": "Preguntas generales derivadas de dictámenes DT: sentido, materia, norma",
+      "n": 166,
+      "sha256": "0bdce56093fdee75776a9a39ea534728054c152fb9bba8c54a5210517e20178b",
       "text_field": "consulta",
       "taxonomy": null,
       "real_data": true
@@ -124,41 +124,39 @@
     "F-041.pdf": "1e90beb5e2d83774f91c09348ca3191307b625e960d8f536f2c2e7045ada98e5",
     "F-042.pdf": "00a4f6b0bab46f323305b218ff477d6c129a301fb25798816d6752d19156a07b"
   },
-  "total_items": 945,
+  "total_items": 839,
   "stats": {
     "track_a_zero_citation_share": 0.417,
     "track_b_splits": {
-      "dev_2023_2024": 177,
-      "holdout_2025_2026": 95
+      "dev_2023_2024": 107,
+      "holdout_2025_2026": 59
     },
     "track_b_sentido": {
-      "None": 127,
-      "abstencion": 19,
-      "desfavorable": 56,
-      "favorable": 34,
-      "informativo": 26,
-      "mixto": 10
+      "None": 89,
+      "abstencion": 9,
+      "desfavorable": 25,
+      "favorable": 21,
+      "informativo": 19,
+      "mixto": 3
     },
     "track_b_materia": {
-      "None": 55,
-      "acoso_violencia": 6,
-      "contrato_individual": 9,
-      "estatutos_especiales": 59,
-      "feriado_permisos": 6,
-      "jornada_descanso": 24,
-      "libertad_sindical": 3,
-      "negociacion_colectiva": 14,
-      "otra": 4,
-      "procedimiento_administrativo": 27,
-      "proteccion_maternidad": 24,
-      "registro_asistencia": 29,
-      "remuneraciones": 7,
-      "seguridad_salud": 3,
-      "terminacion_contrato": 2
+      "None": 60,
+      "acoso_violencia": 2,
+      "contrato_individual": 4,
+      "estatutos_especiales": 43,
+      "jornada_descanso": 15,
+      "negociacion_colectiva": 4,
+      "procedimiento_administrativo": 13,
+      "proteccion_maternidad": 18,
+      "registro_asistencia": 3,
+      "remuneraciones": 2,
+      "seguridad_salud": 2
     },
-    "track_b_pass_agreement": {
-      "sentido_agreement": 0.621,
-      "materia_agreement": 0.798
+    "track_b_scored": {
+      "gold_sentido": 77,
+      "gold_materia": 106,
+      "gold_laws": 94,
+      "gold_articles": 19
     },
     "track_c_trap_types": {
       "ambiguous_code": 15,

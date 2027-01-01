@@ -1,4 +1,4 @@
-"""Evaluator for the v3.0 suite: per-track prompts, JSON schemas and deterministic scorers.
+"""Evaluator for the v3.1 suite: per-track prompts, JSON schemas and deterministic scorers.
 
 Track A runs through the classic runner (``legal-eval run --taxonomy configs/taxonomy_v3.yaml``).
 Tracks B-F run here under two conditions: ``A_closed`` (no context) and ``B1_rag`` (hybrid retrieval
@@ -111,7 +111,7 @@ def build_task(row: dict[str, Any], taxonomy: dict[str, Any] | None = None) -> t
     track = row["track"]
     if track == "B":
         prompt = (
-            "Una persona u organización formuló esta consulta a la Dirección del Trabajo. Anticipa el "
+            "Esta pregunta generaliza una consulta a la Dirección del Trabajo. Anticipa el "
             "pronunciamiento del Servicio.\n\n"
             f"CONSULTA:\n{row['consulta']}\n\n"
             "Devuelve: sentido (favorable si acoge lo pedido, desfavorable si lo rechaza, mixto si acoge en "

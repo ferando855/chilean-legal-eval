@@ -31,6 +31,7 @@ from legal_eval.index import (
     normalize_code_name,
 )
 from legal_eval.omlx_client import OMLXClient
+from legal_eval.paths import report_path
 from legal_eval.prompts import (
     SPRINT2_FIELDS,
     MultiPetitionPrediction,
@@ -298,7 +299,7 @@ def run_benchmark(
         meta = {
             "run_id": run_id,
             "base_url": base_url,
-            "dataset_path": str(dataset_path),
+            "dataset_path": report_path(dataset_path),
             "dataset_size": len(dataset),
             "conditions": conditions,
             "models": [m["id"] for m in models_list],

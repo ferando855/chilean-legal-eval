@@ -551,7 +551,7 @@ def build_track_a(index: LegalCodeIndex, rng: random.Random, taxonomy: dict, per
     return rows
 
 
-# --------------------------------------------------------------------------- Track B
+# --------------------------------------------------------------------------- Track B (private selection only)
 B_HOLDOUT_FROM_YEAR = 2025
 B_MAX_PER_MATERIA_TEXT = 4  # caps template-like rulings (e.g. attendance-system approvals)
 B_NEAR_DUP_JACCARD = 0.6
@@ -571,10 +571,10 @@ def _decisive_articles(index: LegalCodeIndex, ruling_meta: str, analysis: str) -
     return list(dict.fromkeys([*meta, *(uid for uid, n in counts.most_common() if n >= 2)]))
 
 
-def build_track_b(
+def private_candidates(
     index: LegalCodeIndex, documents: list[dict[str, Any]], second_pass: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Reasoning over real, anonymized DT rulings: sentido, materia and decisive norms.
+    """Private candidates only. Restrict access even after heuristic redaction.
 
     The model reads only the consultation; every gold label comes from the ruling's own metadata
     (RESUMEN, MATERIA, FUENTES) or its analysis, so labels are deterministic and never in the input.
@@ -619,11 +619,11 @@ def build_track_b(
         if second_pass is not None:
             review = second_pass.get(doc["doc_id"])
             if review is None:
-                raise RuntimeError(f"Track B doc {doc['doc_id']} lacks a second-pass annotation")
+                raise RuntimeError("Missing private DT annotation")
             usable = not review["label_problem"]
             annotation = {
                 "pass1": {"sentido": sentido, "materia": materia, "method": "regex"},
-                "pass2": {k: review[k] for k in ("sentido", "materia", "label_problem", "note")},
+                "pass2": {k: review[k] for k in ("sentido", "materia", "label_problem")},
                 "sentido_agreement": review["sentido"] == sentido,
                 "materia_agreement": review["materia"] == materia,
             }
@@ -633,18 +633,10 @@ def build_track_b(
         per_materia_text[materia_key] += 1
         kept_shingles.append(query_shingles)
         rows.append({
-            "id": f"B-{len(rows) + 1:03d}", "track": "B",
             "split": "holdout_2025_2026" if year >= B_HOLDOUT_FROM_YEAR else "dev_2023_2024",
-            "source_doc_id": doc["doc_id"], "source_url": doc["source_url"], "source_org": doc["source_org"],
-            "license_note": doc["license_note"], "doc_type": doc["doc_type"], "doc_date": doc["doc_date"],
-            "consulta": consulta,
-            "gold_sentido": gold_sentido,
-            "gold_materia": gold_materia,
-            "gold_laws": laws,
-            "gold_articles": _decisive_articles(index, meta, analysis),
-            "gold_actuacion": doc["actuacion_label"] if doc.get("actuacion") else None,
-            "source_materia": doc.get("materias"), "source_resumen": doc.get("resumen"),
-            "label_method": "deterministic regex over the ruling's own RESUMEN/MATERIA/FUENTES",
+            "doc_id": doc["doc_id"], "consulta": consulta,
+            "gold_sentido": gold_sentido, "gold_materia": gold_materia,
+            "gold_laws": laws, "gold_articles": _decisive_articles(index, meta, analysis),
             "annotation": annotation,
         })
     return rows

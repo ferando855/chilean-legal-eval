@@ -1,7 +1,7 @@
 """Parse and anonymize public Chilean administrative case law (Dirección del Trabajo).
 
-Every document keeps its provenance (source URL, retrieval time, SHA-256 of the raw page) and is
-redacted deterministically with ``legal_eval.pii`` before it leaves ``data/real/raw/``.
+Parsed documents retain provenance and are private, even after automatic redaction.
+Only separately curated abstractions may enter the public benchmark.
 """
 
 from __future__ import annotations
@@ -12,13 +12,13 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from legal_eval.pii import redact, residual_pii
+from legal_eval.pii import SIGNATURE_RE, redact, residual_pii
 
 DT_SOURCE_ORG = "Dirección del Trabajo (dt.gob.cl)"
 # DT publishes its rulings as public acts (Ley 20.285, art. 5); it grants no explicit open license.
 DT_LICENSE_NOTE = (
     "Acto administrativo público (Ley 20.285, arts. 5 y 7). Sin licencia abierta explícita: "
-    "se redistribuye sólo texto anonimizado con atribución y enlace a la fuente."
+    "las preguntas son reformulaciones generales con atribución institucional."
 )
 # Current pages use full labels ("MATERIA:"); 2023-2024 pages use abbreviations ("MAT.:", "RORD.:").
 _FIELD_ALIASES = {  # keys: label upper-cased, without accents, dots or spaces
@@ -42,8 +42,6 @@ _PLACE_DATE_RE = re.compile(
     re.MULTILINE,
 )
 _HEADER_LINE_RE = re.compile(r"^(?:DE|A)\s*:.*$", re.MULTILINE)
-_SIGNOFF_RE = re.compile(r"^\s*Saluda\s+(?:atentamente|a\s+Ud)", re.MULTILINE | re.IGNORECASE)
-_FILE_NUMBER_RE = re.compile(r"\b(?:[A-Z]\d{4,8}\s*/\s*\d{4}|E\.?\s*\d{4,8}\s*\(\d+\)\s*\d{4})(?!\d)")
 _MASKED_NAME_RE = re.compile(r"\b[Xx]{3,}(?:\s+[Xx]{3,})*\b")
 _ISO_DATE_RE = re.compile(r"iso8601-(\d{4})(\d{2})(\d{2})T")
 _NUMBER_RE = re.compile(r"\b(?:ORDINARIO|DICTAMEN|ORD\.?)\s*:?\s*N?[°º]?\s*:?\s*(\d[\d/\-]*)", re.IGNORECASE)
@@ -141,7 +139,6 @@ def _split_fields(head: str) -> dict[str, str]:
 
 
 def anonymize(text: str) -> tuple[str, dict[str, int]]:
-    text = _FILE_NUMBER_RE.sub("[EXPEDIENTE]", text)
     text, masked = _MASKED_NAME_RE.subn("[PERSONA]", text)
     text, counts = redact(text, include_names=True)
     counts["masked_by_source"] += masked
@@ -177,7 +174,7 @@ def _join_wrapped(body: str) -> str:
 def parse_dt_page(
     page: str, *, doc_id: str, source_url: str, pdf_text: str | None = None, pdf_bytes: bytes | None = None,
 ) -> DTDocument:
-    """Parse a dt.gob.cl article page into anonymized, provenance-tagged fields.
+    """Parse a dt.gob.cl article page into private, heuristically redacted fields.
 
     Pages that publish the ruling only as a PDF attachment pass that PDF's text layer as ``pdf_text``.
     """
@@ -190,10 +187,9 @@ def parse_dt_page(
     place = _PLACE_DATE_RE.search(text)
     head, rest = (text[:place.start()], text[place.end():]) if place else (text, "")
     fields = _split_fields(head)
-    signoff = _SIGNOFF_RE.search(rest)
-    body = rest[:signoff.start()] if signoff else rest
-    body = _HEADER_LINE_RE.sub("", body).strip()
-    body = _strip_recipient_block(body)
+    body = _strip_recipient_block(_HEADER_LINE_RE.sub("", rest).strip())
+    if signoff := SIGNATURE_RE.search(body):
+        body = body[:signoff.start()].rstrip()
     if pdf_text is not None:
         body = _join_wrapped(body)
 
@@ -215,7 +211,7 @@ def parse_dt_page(
         doc_id=doc_id,
         doc_type=doc_type,
         number=number.group(1) if number else None,
-        title=title,
+        title=clean(title) or "",
         doc_date=doc_date,
         actuacion=clean(actuacion),
         actuacion_label=classify_actuacion(actuacion),
@@ -234,11 +230,11 @@ def parse_dt_page(
 
 
 def residual_pii_fields(doc: DTDocument) -> list[tuple[str, str]]:
-    """Return (field, match) pairs of RUT/email/phone/account that survived anonymization."""
+    """Report fields and categories only. Provenance is private by construction."""
     hits = []
-    for name in ("actuacion", "materias", "resumen", "antecedentes", "fuentes", "concordancia", "body"):
+    for name in ("title", "actuacion", "materias", "resumen", "antecedentes", "fuentes", "concordancia", "body"):
         for match in residual_pii(getattr(doc, name) or ""):
-            hits.append((name, match.value))
+            hits.append((name, match.kind))
     return hits
 
 

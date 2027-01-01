@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Download public Dirección del Trabajo rulings politely and store anonymized, provenance-tagged records.
+"""Download public Dirección del Trabajo rulings politely and stage private candidates for review.
 
 Policy: every URL is checked against robots.txt before the request, requests are spaced (default 2.5 s),
 the client identifies itself, and nothing behind a login or CAPTCHA is touched. Raw pages stay in the
-git-ignored ``data/real/raw/`` cache; only anonymized text is written to ``data/real/dt/documents.jsonl``.
+git-ignored ``data/real/raw/`` cache along with parsed candidates. Nothing is released automatically.
 
 Pages that publish the ruling only as a PDF attachment are read from that PDF's own text layer
 (``pdftotext``) for the years in ``--pdf-years``; PDFs without a text layer are skipped, never OCR'd.
@@ -12,14 +12,13 @@ Pages that publish the ruling only as a PDF attachment are read from that PDF's 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
 import sys
 import time
 import urllib.robotparser
-from datetime import UTC, datetime
+from collections import Counter
 from pathlib import Path
 
 import httpx
@@ -64,7 +63,7 @@ class PoliteClient:
             except (httpx.TransportError, httpx.HTTPStatusError) as exc:
                 status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
                 if attempt == 3 or (status is not None and status not in RETRYABLE_STATUSES):
-                    raise  # 403/404/410 will not change on retry
+                    raise  # handled without printing the request URL
                 backoff = self.delay * 2 ** (attempt + 1)
                 retry_after = exc.response.headers.get("Retry-After", "") if status == 429 else ""
                 time.sleep(max(backoff, float(retry_after)) if retry_after.isdigit() else backoff)
@@ -78,7 +77,7 @@ class PoliteClient:
 
     def get_response(self, url: str) -> httpx.Response:
         if not self.robots.can_fetch(USER_AGENT, url):
-            raise PermissionError(f"robots.txt disallows {url}")
+            raise PermissionError("robots.txt disallows request")
         time.sleep(self.delay)
         self.requests += 1
         return self._fetch(url)
@@ -115,11 +114,15 @@ def main() -> int:
     parser.add_argument("--max-per-listing", type=int, default=150,
                         help="Most recent documents kept per (type, year) listing.")
     parser.add_argument("--delay", type=float, default=2.5)
-    parser.add_argument("--out-dir", type=Path, default=ROOT / "data/real/dt")
+    parser.add_argument("--out-dir", type=Path, default=ROOT / "data/real/raw/candidates")
     parser.add_argument("--raw-dir", type=Path, default=ROOT / "data/real/raw/dt")
     parser.add_argument("--pdf-years", nargs="*", default=["2025"],
                         help="Years whose PDF-only rulings are read from the PDF text layer.")
     args = parser.parse_args()
+    private = ROOT / "data/real/raw"
+    for directory in (args.raw_dir, args.out_dir):
+        if not directory.resolve().is_relative_to(private) or private.resolve() != private:
+            parser.error("DT downloads and candidates must stay under data/real/raw/")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     args.raw_dir.mkdir(parents=True, exist_ok=True)
 
@@ -139,8 +142,8 @@ def main() -> int:
             for doc_id in ids:
                 selected.setdefault(doc_id, (doc_type, year))
 
-    records, skipped = [], []
-    for n, (doc_id, (listed_type, listed_year)) in enumerate(sorted(selected.items()), 1):
+    records, skipped = [], Counter()
+    for n, (doc_id, (_, listed_year)) in enumerate(sorted(selected.items()), 1):
         url = f"{BASE}w3-article-{doc_id}.html"
         raw_path = args.raw_dir / f"{doc_id}.html"
         if raw_path.is_file():
@@ -149,52 +152,36 @@ def main() -> int:
             try:
                 page = client.get(url)
             except httpx.HTTPStatusError as exc:
-                skipped.append({"doc_id": doc_id, "reason": f"HTTP {exc.response.status_code}"})
+                skipped[f"HTTP {exc.response.status_code}"] += 1
                 continue
             raw_path.write_text(page, encoding="utf-8")
         try:
             doc = parse_dt_page(page, doc_id=doc_id, source_url=url)
-        except ValueError as exc:
-            skipped.append({"doc_id": doc_id, "reason": str(exc)})
+        except ValueError:
+            skipped["parse_error"] += 1
             continue
         if len(doc.body) < MIN_BODY_CHARS and listed_year in args.pdf_years:
             doc = _pdf_document(client, page, doc_id, url, args.raw_dir) or doc
         if len(doc.body) < MIN_BODY_CHARS:
             reason = ("sin texto utilizable en HTML ni en la capa de texto del PDF"
                       if listed_year in args.pdf_years else "sin texto HTML (documento sólo en PDF adjunto)")
-            skipped.append({"doc_id": doc_id, "reason": reason})
+            skipped[reason] += 1
             continue
-        if leaks := residual_pii_fields(doc):
-            skipped.append({"doc_id": doc_id, "reason": f"PII residual tras anonimizar: {sorted({f for f, _ in leaks})}"})
+        if residual_pii_fields(doc):
+            skipped["residual_pii"] += 1
             continue
-        record = doc.to_dict()
-        retrieved = datetime.fromtimestamp(raw_path.stat().st_mtime, UTC)
-        record.update(listing_type=listed_type, listing_year=listed_year,
-                      retrieved_at=retrieved.strftime("%Y-%m-%dT%H:%M:%SZ"))
-        records.append(record)
+        records.append(doc.to_dict())
         if n % 25 == 0:
             print(f"  {n}/{len(selected)} processed ({client.requests} requests)", file=sys.stderr)
 
-    records.sort(key=lambda r: (r["doc_date"] or "", r["doc_id"]))
-    out = args.out_dir / "documents.jsonl"
+    out = args.out_dir / "private_candidates.jsonl"
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
-    manifest = {
-        "source_org": "Dirección del Trabajo (dt.gob.cl)",
-        "listing_base": BASE,
-        "user_agent": USER_AGENT,
-        "robots_txt_checked": True,
-        "request_delay_seconds": client.delay,
-        "years": args.years,
-        "types": args.types,
-        "max_per_listing": args.max_per_listing,
-        "documents": len(records),
-        "skipped": skipped,
-        "documents_sha256": hashlib.sha256(out.read_bytes()).hexdigest(),
-    }
-    (args.out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: manifest[k] for k in ("documents", "documents_sha256")} | {"skipped": len(skipped)}))
+    print(json.dumps({"private_candidates": len(records), "skipped": skipped}))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (httpx.HTTPError, OSError, subprocess.SubprocessError, ValueError):
+        raise SystemExit("Private DT acquisition failed. Check network, cache and PDF tooling.") from None
